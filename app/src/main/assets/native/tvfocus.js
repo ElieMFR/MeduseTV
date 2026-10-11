@@ -32,8 +32,20 @@
 
     const pageTarget = () => {
         const page = document.querySelector('.page:not(.hide), .mainAnimatedPage:not(.hide)') || document.body;
-        return [...page.querySelectorAll(FOCUSABLE)].find((el) => isVisible(el) && !el.closest('.skinHeader')) || null;
+        const visible = (el) => isVisible(el) && !el.closest('.skinHeader');
+        // Prefer the content (cards) over side widgets like the alphabet picker
+        return [...page.querySelectorAll('.card')].find(visible)
+            || [...page.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.closest('.alphaPicker'))
+            || null;
     };
+
+    // New page with nothing focused (e.g. opening a folder): focus its first item
+    window.addEventListener('hashchange', () => {
+        setTimeout(() => {
+            const a = document.activeElement;
+            if ((!a || a === document.body) && !location.hash.startsWith('#/video')) pageTarget()?.focus();
+        }, 1200);
+    });
 
     // Home "editor's choice" banner: focus sits on the slide's "Regarder" button and
     // Left/Right switch slides (the on-screen arrows are hidden, see style below)
@@ -98,7 +110,7 @@
     // would leave them for the page behind: navigate inside the topmost open modal instead
     // A jellyfin dialog (e.g. the list opened by a <select>) on top of the modal handles its own keys
     const jellyfinDialogOpen = () => [...document.querySelectorAll('.dialogContainer .dialog')].some((d) => d.getBoundingClientRect().width > 0 && getComputedStyle(d).visibility !== 'hidden');
-    const openModal = () => (jellyfinDialogOpen() ? null : [...document.querySelectorAll('.jellyseerr-season-modal.show, [class*="-modal"].show, [class*="-modal"][open]')]
+    const openModal = () => (jellyfinDialogOpen() ? null : [...document.querySelectorAll('.jellyseerr-season-modal.show, [class*="-modal"].show, [class*="-modal"][open], #jellyfin-enhanced-panel')]
         .filter((m) => getComputedStyle(m).display !== 'none' && m.querySelector(FOCUSABLE))
         .pop() || null);
 
@@ -195,10 +207,79 @@
         }
     }, true);
 
+    // Panels opened from a header button (NotifySync bell, active streams...): plugins show them
+    // as floating boxes, not dialogs. Focus goes inside, arrows stay inside, Back closes them.
+    let panel = null; // { el, opener }
+    const panelOpen = () => {
+        if (!panel) return null;
+        const cs = getComputedStyle(panel.el);
+        if (!document.contains(panel.el) || cs.display === 'none' || cs.visibility === 'hidden'
+            || cs.opacity === '0' || panel.el.getBoundingClientRect().width === 0) {
+            panel = null;
+            return null;
+        }
+        return panel;
+    };
+    const floatingBoxes = () => [...document.querySelectorAll('body *')].filter((e) => {
+        const cs = getComputedStyle(e);
+        if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+        const r = e.getBoundingClientRect();
+        return r.width > 150 && r.height > 80 && r.width < window.innerWidth * 0.9 && !e.closest('.skinHeader');
+    });
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const opener = document.activeElement;
+        if (!opener?.closest?.('.skinHeader') || opener.classList.contains('emby-tab-button')) return;
+        const before = new Set(floatingBoxes());
+        setTimeout(() => {
+            const el = floatingBoxes().find((b) => !before.has(b) && b.querySelector(FOCUSABLE + ', .dropdown-item, .filter-pill'));
+            if (!el) return;
+            panel = { el, opener };
+            const first = [...el.querySelectorAll(FOCUSABLE + ', .dropdown-item, .filter-pill')].find(isVisible);
+            if (first) {
+                if (first.tabIndex < 0 && !first.hasAttribute('tabindex')) first.tabIndex = 0;
+                first.focus();
+            }
+        }, 450);
+    }, true);
+    window.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        const p = dir && panelOpen();
+        if (!p) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const items = FOCUSABLE + ', .dropdown-item, .filter-pill';
+        p.el.querySelectorAll(items).forEach((i) => { if (!i.hasAttribute('tabindex') && i.tabIndex < 0) i.tabIndex = 0; });
+        const container = { querySelectorAll: () => p.el.querySelectorAll(items) };
+        const target = moveInside(container, document.activeElement, dir);
+        if (target) {
+            target.focus();
+            target.scrollIntoView({ block: 'nearest' });
+        }
+    }, true);
+    const closePanel = () => {
+        const p = panelOpen();
+        if (!p) return false;
+        // The panel's own close button, not the per-item ones (e.g. "dismiss notification")
+        const close = [...p.el.querySelectorAll('button')].find((b) => isVisible(b)
+            && !b.closest('.dropdown-item, .list-container, [class*="-item"], [class*="card"]')
+            && (/close|fermer/i.test(`${b.className} ${b.title} ${b.getAttribute('aria-label') || ''}`) || (b.innerText || '').trim() === 'close'));
+        if (close) close.click();
+        else p.opener.click();
+        panel = null;
+        if (document.contains(p.opener)) p.opener.focus();
+        return true;
+    };
+
     // When a plugin modal closes by itself (Annuler, Demander...), give the focus back
     let modalWasOpen = false;
     setInterval(() => {
-        const open = !!openModal();
+        const modal = openModal();
+        const open = !!modal;
+        // Just opened and the focus stayed on the page behind: move it inside
+        if (open && !modalWasOpen && !modal.contains(document.activeElement)) {
+            [...modal.querySelectorAll(FOCUSABLE)].find(isVisible)?.focus();
+        }
         if (modalWasOpen && !open) {
             const a = document.activeElement;
             if ((!a || a === document.body) && focusBeforeModal && document.contains(focusBeforeModal)) focusBeforeModal.focus();
@@ -212,10 +293,20 @@
                 closePicker();
                 return true;
             }
+            if (closePanel()) return true;
+            // Dialogs shown in jellyfin's dialog container by plugins (e.g. InPlayerEpisodePreview)
+            // have no history entry: Back would leave the page. Close the top one like a click
+            // outside it does (jellyfin's own dialogs handle that the same way).
+            const backdrops = [...document.querySelectorAll('.dialogBackdropOpened')]
+                .filter((b) => getComputedStyle(b).display !== 'none');
+            if (backdrops.length) {
+                backdrops[backdrops.length - 1].click();
+                return true;
+            }
             const modal = openModal();
             if (!modal) return false;
             const close = [...modal.querySelectorAll('button')].find((b) => isVisible(b)
-                && (/close|cancel/i.test(b.className) || /^(annuler|fermer|cancel|close)$/i.test((b.innerText || b.title || '').trim())));
+                && (/close|cancel/i.test(b.className) || /^(annuler|fermer|cancel|close|×|✕)$/i.test((b.innerText || b.title || '').trim())));
             if (close) close.click();
             else modal.classList.remove('show');
             if (focusBeforeModal && document.contains(focusBeforeModal)) focusBeforeModal.focus();
@@ -234,6 +325,35 @@
         if (target) {
             target.focus();
             target.scrollIntoView({ block: 'nearest' });
+        }
+    }, true);
+
+    // Video player: when the controls show up the focus goes to Play/Pause (not the seek bar),
+    // Up from the seek bar and Down from the top bar come back to it
+    const visibleOsd = () => (location.hash.startsWith('#/video')
+        ? document.querySelector('.videoOsdBottom:not(.videoOsdBottom-hidden)') : null);
+    let osdWasVisible = false;
+    setInterval(() => {
+        const osd = visibleOsd();
+        if (osd && !osdWasVisible) {
+            const a = document.activeElement;
+            if (!a || a === document.body || a.classList.contains('osdPositionSlider')) osd.querySelector('.btnPause')?.focus();
+        }
+        osdWasVisible = !!osd;
+    }, 200);
+    window.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        const osd = dir && visibleOsd();
+        if (!osd || inOverlay(document.activeElement) && !document.activeElement.closest('.videoOsdBottom')) return;
+        const a = document.activeElement;
+        const play = osd.querySelector('.btnPause');
+        if (!play) return;
+        if ((dir === 'up' && a?.classList.contains('osdPositionSlider'))
+            || (dir === 'down' && a?.closest?.('.skinHeader'))
+            || !a || a === document.body) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            play.focus();
         }
     }, true);
 

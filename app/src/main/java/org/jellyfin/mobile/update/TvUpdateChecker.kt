@@ -53,6 +53,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     }
 
     private fun fetchLatestRelease(): Release? {
+        // "latest" = newest published release (drafts and pre-releases are skipped)
         val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases/latest") ?: return null
         val root = Json.parseToJsonElement(json).jsonObject
         val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
@@ -154,15 +155,12 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     companion object {
         private const val TIMEOUT_MS = 15_000
 
-        /** Same scheme as tvVersionCode() in app/build.gradle.kts: 2.7.3-tv.4 -> 2070399 * 100 + 4 */
+        /** Same scheme as tvVersionCode() in app/build.gradle.kts: 2.7.4 -> 2070400, 2.7.4.3 -> 2070403 */
         @Suppress("MagicNumber")
         fun versionCodeOf(versionName: String): Int {
-            val base = versionName.substringBefore("-tv.")
-            val tvBuild = versionName.substringAfter("-tv.", "0").toIntOrNull() ?: 0
-            val core = base.substringBefore('-')
-            val pre = base.substringAfter('-', "").substringAfterLast('.').toIntOrNull()
-            val (major, minor, patch) = (core.split('.').mapNotNull(String::toIntOrNull) + listOf(0, 0, 0)).take(3)
-            return (major * 1_000_000 + minor * 10_000 + patch * 100 + (pre ?: 99)) * 100 + tvBuild
+            val parts = versionName.split('.').map { it.toIntOrNull() ?: 0 }
+            val (major, minor, patch, build) = (parts + listOf(0, 0, 0, 0)).take(4)
+            return major * 1_000_000 + minor * 10_000 + patch * 100 + build.coerceIn(0, 99)
         }
     }
 }

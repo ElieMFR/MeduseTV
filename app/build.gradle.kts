@@ -33,7 +33,7 @@ android {
     defaultConfig {
         // Separate package so the TV build installs next to the official mobile app
         applicationId = "org.jellyfin.mobile.tv"
-        // Releases (tag vX.Y.Z-tv.N + APK asset) checked by the in-app updater
+        // Releases (tag vX.Y.Z or vX.Y.Z.N + APK asset, all stable) checked by the in-app updater
         buildConfigField("String", "UPDATE_REPO_API", "\"https://gitlab.bmeouchi.fr/api/v1/repos/Elie/jellyfin-web-tv\"")
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
@@ -231,11 +231,11 @@ tasks {
 }
 
 /**
- * TV build version code: upstream code * 100 + TV build number,
- * e.g. 2.7.3-tv.4 -> 2070399 * 100 + 4 = 207039904 (see TvUpdateChecker.versionCodeOf)
+ * TV build version code, X.Y.Z or X.Y.Z.N (N = release counter, 0..99), all stable releases
+ * (see TvUpdateChecker.versionCodeOf): 2.7.4 -> 2070400, 2.7.4.3 -> 2070403
  */
 fun tvVersionCode(versionName: String): Int {
-    val base = versionName.substringBefore("-tv.")
-    val tvBuild = versionName.substringAfter("-tv.", "0").toIntOrNull() ?: 0
-    return getVersionCode(base) * 100 + tvBuild
+    val parts = versionName.split('.').map { it.toIntOrNull() ?: 0 }
+    val (major, minor, patch, build) = (parts + listOf(0, 0, 0, 0)).take(4)
+    return major * 1_000_000 + minor * 10_000 + patch * 100 + build.coerceIn(0, 99)
 }
