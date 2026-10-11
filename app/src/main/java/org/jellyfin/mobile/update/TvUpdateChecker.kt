@@ -67,9 +67,16 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             versionName = versionName,
             versionCode = versionCodeOf(versionName),
             apkUrl = url,
-            notes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            notes = plainText(root["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
         )
     }
+
+    /** Release notes are Markdown on Gitea, the dialog shows plain text */
+    private fun plainText(markdown: String) = markdown
+        .replace(Regex("""\*\*|__|`"""), "")
+        .replace(Regex("""(?m)^#+\s*"""), "")
+        .replace(Regex("""(?m)^\s*[-*]\s+"""), "• ")
+        .trim()
 
     private fun showUpdateDialog(release: Release) {
         if (activity.isFinishing) return
@@ -86,7 +93,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     private fun downloadAndInstall(release: Release) {
         if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) {
-            // Android 8+: the user has to allow this app to install packages once
+            // Android 8+: the user has to allow this app to install packages once,
+            // the update resumes when they come back (see resumePending)
+            pendingRelease = release
             toast(R.string.tv_update_allow_install)
             try {
                 activity.startActivity(
@@ -154,6 +163,17 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     companion object {
         private const val TIMEOUT_MS = 15_000
+
+        /** Update waiting for the "install unknown apps" permission */
+        private var pendingRelease: Release? = null
+
+        /** Called from MainActivity.onResume: continue the update once the permission is granted */
+        fun resumePending(activity: AppCompatActivity) {
+            val release = pendingRelease ?: return
+            if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) return
+            pendingRelease = null
+            TvUpdateChecker(activity).downloadAndInstall(release)
+        }
 
         /** Same scheme as tvVersionCode() in app/build.gradle.kts: 2.7.4 -> 2070400, 2.7.4.3 -> 2070403 */
         @Suppress("MagicNumber")

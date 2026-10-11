@@ -155,6 +155,12 @@ class MainActivity : AppCompatActivity() {
         orientationListener.enable()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // TV build: back from the "install unknown apps" setting, continue a pending update
+        TvUpdateChecker.resumePending(this)
+    }
+
     private fun handleServerState(state: ServerState) {
         with(supportFragmentManager) {
             val currentFragment = findFragmentById(R.id.fragment_container)

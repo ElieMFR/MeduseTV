@@ -297,10 +297,21 @@
             // Dialogs shown in jellyfin's dialog container by plugins (e.g. InPlayerEpisodePreview)
             // have no history entry: Back would leave the page. Close the top one like a click
             // outside it does (jellyfin's own dialogs handle that the same way).
-            const backdrops = [...document.querySelectorAll('.dialogBackdropOpened')]
-                .filter((b) => getComputedStyle(b).display !== 'none');
-            if (backdrops.length) {
-                backdrops[backdrops.length - 1].click();
+            // Escape is what jellyfin's dialogs (e.g. the subtitles/audio menus) close on; the
+            // click on the backdrop covers plugin dialogs that ignore it.
+            const openDialogs = () => [...document.querySelectorAll('.dialogContainer .dialog')]
+                .filter((d) => d.getBoundingClientRect().width > 0);
+            const dialogs = openDialogs();
+            if (dialogs.length) {
+                const top = dialogs[dialogs.length - 1];
+                const target = top.contains(document.activeElement) ? document.activeElement : top;
+                target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+                setTimeout(() => {
+                    if (!openDialogs().includes(top)) return;
+                    const backdrops = [...document.querySelectorAll('.dialogBackdropOpened')]
+                        .filter((b) => getComputedStyle(b).display !== 'none');
+                    backdrops[backdrops.length - 1]?.click();
+                }, 300);
                 return true;
             }
             const modal = openModal();
