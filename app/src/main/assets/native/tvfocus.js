@@ -47,6 +47,54 @@
         }, 1200);
     });
 
+    // Header avatar: the server always sends user images at 1024px (size parameters are ignored)
+    // and the WebView shrinks them ~20x without smoothing, which looks jagged on the TV. Downscale
+    // them once on a canvas, by halves with high quality smoothing, and show that instead.
+    const avatarCache = new Map();
+    const downscaled = (url, size) => {
+        if (!avatarCache.has(url)) {
+            avatarCache.set(url, new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    let src = img;
+                    let w = img.naturalWidth;
+                    let h = img.naturalHeight;
+                    while (w / 2 >= size) {
+                        w = Math.round(w / 2);
+                        h = Math.round(h / 2);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(src, 0, 0, w, h);
+                        src = canvas;
+                    }
+                    try {
+                        resolve(src === img ? null : src.toDataURL('image/png'));
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = url;
+            }));
+        }
+        return avatarCache.get(url);
+    };
+    // Jellyfin rewrites the header button (user change, page change): check it regularly
+    setInterval(() => {
+        document.querySelectorAll('.headerUserButton .headerUserButtonRound').forEach((el) => {
+            const match = /url\(["']?(https?:[^"')]+)["']?\)/.exec(el.style.backgroundImage);
+            if (!match) return;
+            // 2x the size it is drawn at on the screen
+            const onScreen = el.getBoundingClientRect().width * devicePixelRatio * (window.visualViewport?.scale || 1);
+            downscaled(match[1], Math.max(64, Math.ceil(onScreen * 2))).then((data) => {
+                if (data && el.style.backgroundImage.includes(match[1])) el.style.backgroundImage = `url("${data}")`;
+            });
+        });
+    }, 1000);
+
     // Home "editor's choice" banner: focus sits on the slide's "Regarder" button and
     // Left/Right switch slides (the on-screen arrows are hidden, see style below)
     const bannerOf = (el) => el?.closest?.('.editorsChoiceContainer .splide');
