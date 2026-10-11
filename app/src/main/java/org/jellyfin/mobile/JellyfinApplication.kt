@@ -20,11 +20,9 @@ class JellyfinApplication : Application() {
         // Setup logging
         Timber.plant(JellyTree())
 
-        if (BuildConfig.DEBUG) {
-            // Enable WebView debugging
-            if (isWebViewSupported()) {
-                WebView.setWebContentsDebuggingEnabled(true)
-            }
+        // Enable WebView debugging (TV build: always on, used to inspect focus issues over ADB)
+        if (isWebViewSupported()) {
+            WebView.setWebContentsDebuggingEnabled(true)
         }
 
         startKoin {

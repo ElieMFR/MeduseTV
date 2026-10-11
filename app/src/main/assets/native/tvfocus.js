@@ -1,0 +1,309 @@
+// TV build: safety net for D-pad navigation on top of jellyfin-web's focusManager.
+// - Up on the top row of a page reaches the header (tabs, search, user menu) even when a
+//   full-bleed banner starts under the header, which hides it from spatial navigation.
+// - Down from the header goes back into the page.
+// - Focus is never left on <body> (nothing highlighted, remote seems dead).
+(() => {
+    const FOCUSABLE = 'button:not([disabled]), a[href], input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
+    const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+    const isVisible = (el) => {
+        if (!el || el.offsetParent === null) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
+            && r.right > 0 && r.left < window.innerWidth
+            && getComputedStyle(el).visibility !== 'hidden';
+    };
+
+    const inOverlay = (el) => !!el?.closest('.dialogContainer, .dialog, .actionSheet, .videoOsdBottom, .upNextDialog');
+
+    const header = () => document.querySelector('.skinHeader');
+
+    const headerTarget = () => {
+        const h = header();
+        if (!h) return null;
+        const candidates = [
+            ...h.querySelectorAll('.emby-tab-button-active'),
+            ...h.querySelectorAll('.emby-tab-button'),
+            ...h.querySelectorAll(FOCUSABLE),
+        ];
+        return candidates.find(isVisible) || null;
+    };
+
+    const pageTarget = () => {
+        const page = document.querySelector('.page:not(.hide), .mainAnimatedPage:not(.hide)') || document.body;
+        return [...page.querySelectorAll(FOCUSABLE)].find((el) => isVisible(el) && !el.closest('.skinHeader')) || null;
+    };
+
+    // Home "editor's choice" banner: focus sits on the slide's "Regarder" button and
+    // Left/Right switch slides (the on-screen arrows are hidden, see style below)
+    const bannerOf = (el) => el?.closest?.('.editorsChoiceContainer .splide');
+    const focusBannerButton = (splide) => {
+        const slide = splide.querySelector('.splide__slide.is-active');
+        (slide?.querySelector('.editorsChoiceItemButton') || slide)?.focus();
+    };
+
+    const style = document.createElement('style');
+    style.textContent = [
+        '.layout-tv .editorsChoiceScrollButtonsContainer, .layout-tv .editorsChoicePlayPause { display: none !important; }',
+        // Seerr cards are focused on their poster, give them the same frame as regular cards
+        '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
+    ].join('\n');
+    document.head.appendChild(style);
+
+    document.addEventListener('focusin', (e) => {
+        if (e.target.matches?.('.editorsChoiceItemBanner')) {
+            const btn = e.target.querySelector('.editorsChoiceItemButton');
+            if (btn) btn.focus();
+        }
+    });
+
+    // Autoplay can switch slides while one is focused: keep the focus on the visible slide
+    setInterval(() => {
+        const splide = bannerOf(document.activeElement);
+        if (splide && !document.activeElement.closest('.splide__slide.is-active')) focusBannerButton(splide);
+    }, 400);
+
+    // Jellyfin Enhanced Seerr cards: the poster is the focus target (not the small title link,
+    // which only opens the Seerr website), OK shows the overview and focuses "Demander"
+    let seerrPending = false;
+    const fixSeerrCards = () => {
+        seerrPending = false;
+        document.querySelectorAll('.jellyseerr-card .jellyseerr-poster-image:not(.focusable)').forEach((p) => p.classList.add('focusable'));
+        // Links to the Seerr website: there is no browser on a TV box
+        document.querySelectorAll('.jellyseerr-card a.jellyseerr-more-info-link[href], a.je-request-external-link[href]').forEach((a) => {
+            a.dataset.tvHref = a.getAttribute('href');
+            a.removeAttribute('href');
+            a.tabIndex = -1;
+        });
+    };
+    new MutationObserver(() => {
+        if (!seerrPending) {
+            seerrPending = true;
+            requestAnimationFrame(fixSeerrCards);
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const poster = document.activeElement?.closest?.('.jellyseerr-poster-image');
+        const btn = poster?.closest('.jellyseerr-card')?.querySelector('.jellyseerr-overview .jellyseerr-request-button');
+        if (!btn || !isVisible(btn)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        btn.focus();
+    }, true);
+
+    // Plugin modals (e.g. Seerr request dialog) are not jellyfin dialogs, so spatial navigation
+    // would leave them for the page behind: navigate inside the topmost open modal instead
+    // A jellyfin dialog (e.g. the list opened by a <select>) on top of the modal handles its own keys
+    const jellyfinDialogOpen = () => [...document.querySelectorAll('.dialogContainer .dialog')].some((d) => d.getBoundingClientRect().width > 0 && getComputedStyle(d).visibility !== 'hidden');
+    const openModal = () => (jellyfinDialogOpen() ? null : [...document.querySelectorAll('.jellyseerr-season-modal.show, [class*="-modal"].show, [class*="-modal"][open]')]
+        .filter((m) => getComputedStyle(m).display !== 'none' && m.querySelector(FOCUSABLE))
+        .pop() || null);
+
+    const moveInside = (container, current, dir) => {
+        const items = [...container.querySelectorAll(FOCUSABLE)].filter(isVisible);
+        if (!items.includes(current)) return items[0];
+        const c = current.getBoundingClientRect();
+        const cx = c.left + c.width / 2;
+        const cy = c.top + c.height / 2;
+        let best = null;
+        let bestScore = Infinity;
+        for (const el of items) {
+            if (el === current) continue;
+            const r = el.getBoundingClientRect();
+            const x = r.left + r.width / 2;
+            const y = r.top + r.height / 2;
+            const dx = x - cx;
+            const dy = y - cy;
+            const ok = (dir === 'up' && dy < -1) || (dir === 'down' && dy > 1)
+                || (dir === 'left' && dx < -1) || (dir === 'right' && dx > 1);
+            if (!ok) continue;
+            const main = dir === 'up' || dir === 'down' ? Math.abs(dy) : Math.abs(dx);
+            const cross = dir === 'up' || dir === 'down' ? Math.abs(dx) : Math.abs(dy);
+            const score = main + cross * 2;
+            if (score < bestScore) {
+                bestScore = score;
+                best = el;
+            }
+        }
+        return best;
+    };
+
+    // Remember where the focus was before a modal opened, to restore it on close
+    let focusBeforeModal = null;
+    document.addEventListener('focusin', (e) => {
+        if (!openModal()?.contains(e.target)) focusBeforeModal = e.target;
+    });
+
+    // <select> inside a plugin modal: jellyfin's own list closes through history.back(), which
+    // also closes the plugin modal. Use a small list drawn inside the modal instead.
+    let picker = null;
+    const closePicker = (apply) => {
+        if (!picker) return;
+        const { el, select } = picker;
+        if (apply !== undefined && select.value !== apply) {
+            select.value = apply;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        el.remove();
+        picker = null;
+        select.focus();
+    };
+    const openPicker = (select, modal) => {
+        const el = document.createElement('div');
+        el.className = 'tv-select-picker';
+        const r = select.getBoundingClientRect();
+        const m = modal.getBoundingClientRect();
+        el.style.cssText = `position:fixed;left:${r.left}px;top:${Math.max(m.top, 40)}px;width:${Math.max(r.width, 320)}px;max-height:${window.innerHeight - 80}px;overflow:auto;`
+            + 'z-index:100000;background:#1c2230;border:2px solid #fff;border-radius:8px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);';
+        for (const opt of select.options) {
+            if (opt.disabled) continue;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = opt.textContent;
+            b.dataset.value = opt.value;
+            b.style.cssText = 'display:block;width:100%;text-align:left;padding:12px 16px;margin:2px 0;border:0;border-radius:6px;'
+                + `font:inherit;font-size:1.1em;color:#fff;background:${opt.value === select.value ? 'rgba(255,255,255,.18)' : 'transparent'};`;
+            b.addEventListener('focus', () => { b.style.outline = '3px solid #fff'; });
+            b.addEventListener('blur', () => { b.style.outline = 'none'; });
+            b.addEventListener('click', () => closePicker(opt.value));
+            el.appendChild(b);
+        }
+        modal.appendChild(el);
+        picker = { el, select };
+        (el.querySelector(`[data-value="${CSS.escape(select.value)}"]`) || el.querySelector('button'))?.focus();
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const select = document.activeElement;
+        const modal = openModal();
+        if (!modal || select?.tagName !== 'SELECT' || !modal.contains(select)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openPicker(select, modal);
+    }, true);
+    // Block the mouse/touch path too (jellyfin opens its list on click)
+    document.addEventListener('click', (e) => {
+        const modal = openModal();
+        if (modal && e.target.tagName === 'SELECT' && modal.contains(e.target)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            openPicker(e.target, modal);
+        }
+    }, true);
+
+    // When a plugin modal closes by itself (Annuler, Demander...), give the focus back
+    let modalWasOpen = false;
+    setInterval(() => {
+        const open = !!openModal();
+        if (modalWasOpen && !open) {
+            const a = document.activeElement;
+            if ((!a || a === document.body) && focusBeforeModal && document.contains(focusBeforeModal)) focusBeforeModal.focus();
+        }
+        modalWasOpen = open;
+    }, 300);
+
+    window.TvFocus = {
+        closeTopModal() {
+            if (picker) {
+                closePicker();
+                return true;
+            }
+            const modal = openModal();
+            if (!modal) return false;
+            const close = [...modal.querySelectorAll('button')].find((b) => isVisible(b)
+                && (/close|cancel/i.test(b.className) || /^(annuler|fermer|cancel|close)$/i.test((b.innerText || b.title || '').trim())));
+            if (close) close.click();
+            else modal.classList.remove('show');
+            if (focusBeforeModal && document.contains(focusBeforeModal)) focusBeforeModal.focus();
+            return true;
+        },
+    };
+
+    window.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        if (!dir) return;
+        const modal = openModal();
+        if (!modal) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const target = moveInside(picker ? picker.el : modal, document.activeElement, dir);
+        if (target) {
+            target.focus();
+            target.scrollIntoView({ block: 'nearest' });
+        }
+    }, true);
+
+    // Video OSD: Left/Right walk the row of buttons instead of jumping onto the full-width
+    // progress slider placed under them
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const current = document.activeElement;
+        const osd = current?.closest?.('.videoOsdBottom');
+        if (!osd || current.tagName !== 'BUTTON') return;
+        const cr = current.getBoundingClientRect();
+        const cy = cr.top + cr.height / 2;
+        const row = [...osd.querySelectorAll('button')]
+            .filter((b) => {
+                if (!isVisible(b) || b.disabled) return false;
+                const r = b.getBoundingClientRect();
+                return Math.abs(r.top + r.height / 2 - cy) < Math.max(cr.height, r.height) / 2;
+            })
+            .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+        const next = row[row.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1)];
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        next?.focus();
+    }, true);
+
+    // Down from the header lands on the banner when it is on screen (its slides start under
+    // the header, so spatial navigation would skip it)
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' || !document.activeElement?.closest?.('.skinHeader')) return;
+        const splide = [...document.querySelectorAll('.editorsChoiceContainer .splide')].find((s) => {
+            const r = s.getBoundingClientRect();
+            return s.offsetParent !== null && r.height > 0 && r.top < window.innerHeight / 2 && r.bottom > 0;
+        });
+        if (!splide) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        focusBannerButton(splide);
+    }, true);
+
+    window.addEventListener('keydown', (e) => {
+        const splide = bannerOf(document.activeElement);
+        if (!splide || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        splide.querySelector(e.key === 'ArrowLeft' ? '.splide__arrow--prev' : '.splide__arrow--next')?.click();
+        setTimeout(() => focusBannerButton(splide), 150);
+    }, true);
+
+    document.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        if (!dir) return;
+        const before = document.activeElement;
+
+        // Let jellyfin-web move the focus first, then check whether it actually moved
+        setTimeout(() => {
+            const now = document.activeElement;
+            const lost = !now || now === document.body;
+            if (!lost && now !== before) return;
+            if (inOverlay(before)) return;
+
+            const fromHeader = !!before?.closest?.('.skinHeader');
+            let target = null;
+            if (dir === 'up' && !fromHeader) target = headerTarget();
+            else if (dir === 'down' && fromHeader) target = pageTarget();
+            else if (lost) target = pageTarget() || headerTarget();
+
+            if (target) {
+                target.focus();
+                if (!fromHeader && dir === 'up') window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }, 60);
+    }, true);
+})();

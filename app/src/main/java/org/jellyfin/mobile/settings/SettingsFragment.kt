@@ -8,7 +8,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.RecyclerView
 import de.Maxr1998.modernpreferences.Preference
 import de.Maxr1998.modernpreferences.PreferencesAdapter
 import de.Maxr1998.modernpreferences.helpers.categoryHeader
@@ -27,6 +29,7 @@ import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.app.StorageManager
 import org.jellyfin.mobile.databinding.FragmentSettingsBinding
 import org.jellyfin.mobile.downloads.DownloadMethod
+import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.applyWindowInsetsAsMargins
@@ -78,6 +81,26 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
         binding.recyclerView.adapter = settingsAdapter
+        // TV build: highlight the row focused with the remote
+        if (AndroidVersion.isAtLeastM) {
+            binding.recyclerView.addOnChildAttachStateChangeListener(
+                object : RecyclerView.OnChildAttachStateChangeListener {
+                    override fun onChildViewAttachedToWindow(view: View) {
+                        if (view.isClickable) view.isFocusable = true
+                        view.foreground = ContextCompat.getDrawable(view.context, R.drawable.tv_focus_highlight)
+                    }
+
+                    override fun onChildViewDetachedFromWindow(view: View) = Unit
+                },
+            )
+        }
+        // TV build: take the remote focus away from the WebView kept behind this screen
+        binding.recyclerView.post {
+            val first = (0 until binding.recyclerView.childCount)
+                .map(binding.recyclerView::getChildAt)
+                .firstOrNull { it.isFocusable && it.isEnabled }
+            (first ?: binding.recyclerView).requestFocus()
+        }
         return binding.root
     }
 
@@ -119,7 +142,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         )
         singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
             titleRes = R.string.pref_video_player_type_title
-            initialSelection = VideoPlayerType.EXO_PLAYER
+            initialSelection = VideoPlayerType.WEB_PLAYER
             defaultOnSelectionChange { selection ->
                 startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER

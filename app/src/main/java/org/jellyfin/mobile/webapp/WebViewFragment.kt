@@ -44,7 +44,6 @@ import org.jellyfin.mobile.utils.extensions.getParcelableCompat
 import org.jellyfin.mobile.utils.extensions.replaceFragment
 import org.jellyfin.mobile.utils.fadeIn
 import org.jellyfin.mobile.utils.isOutdated
-import org.jellyfin.mobile.utils.requestNoBatteryOptimizations
 import org.jellyfin.mobile.utils.runOnUiThread
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
@@ -103,7 +102,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                     webViewBinding.loadingContainer.isVisible = false
                     webView.fadeIn()
                 }
-                requestNoBatteryOptimizations(webViewBinding.root)
+                // TV build: no battery optimization prompt, the box is always plugged in
             }
 
             override fun onErrorReceived() {

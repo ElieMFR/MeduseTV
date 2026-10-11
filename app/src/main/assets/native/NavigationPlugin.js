@@ -6,6 +6,10 @@ export class NavigationPlugin {
     }
 
     goBack() {
+        // TV build: the Back key first closes plugin modals (see tvfocus.js)
+        if (window['TvFocus'] && window['TvFocus'].closeTopModal()) {
+            return;
+        }
         var appRouter = window['Emby']['Page'];
         if (appRouter.canGoBack()) {
             appRouter.back();

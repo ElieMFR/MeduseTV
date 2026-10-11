@@ -1,3 +1,22 @@
+// TV build: always use the TV layout (remote/D-pad navigation) of jellyfin-web
+window.localStorage.setItem('layout', 'tv');
+
+// TV build: render at 1920px wide (like the Tizen/webOS apps), the WebView scales it to the screen
+(() => {
+    const content = 'width=1920, user-scalable=no';
+    let viewport = document.querySelector('meta[name=viewport]');
+    if (!viewport) {
+        viewport = document.createElement('meta');
+        viewport.name = 'viewport';
+        document.head.appendChild(viewport);
+    }
+    viewport.content = content;
+    // jellyfin-web may rewrite the tag later, keep ours
+    new MutationObserver(() => {
+        if (viewport.content !== content) viewport.content = content;
+    }).observe(viewport, { attributes: true, attributeFilter: ['content'] });
+})();
+
 const features = [
     "castmenuhashchange",
     "clientsettings",
@@ -100,13 +119,27 @@ window.NativeShell = {
 };
 
 function getDeviceProfile(profileBuilder, item) {
-    return profileBuilder();
+    const profile = profileBuilder();
+    // TV build: the WebView on Android TV boxes decodes MP3 badly (crackling, saturated),
+    // so audio-only MP3 is never direct played: the server sends AAC instead
+    const withoutMp3 = (list) => (list || '').split(',').filter((c) => c && c !== 'mp3').join(',');
+    profile.DirectPlayProfiles = (profile.DirectPlayProfiles || []).flatMap((p) => {
+        if (p.Type !== 'Audio') return [p];
+        if (p.Container === 'mp3' || p.AudioCodec === 'mp3') return [];
+        return [{ ...p, Container: withoutMp3(p.Container), ...(p.AudioCodec ? { AudioCodec: withoutMp3(p.AudioCodec) } : {}) }];
+    });
+    // Transcoded audio as one continuous AAC stream: HLS segments stitched by the WebView
+    // sound choppy with an echo on these boxes
+    profile.TranscodingProfiles = (profile.TranscodingProfiles || []).map((t) => (
+        t.Type === 'Audio' ? { ...t, Container: 'aac', AudioCodec: 'aac', Protocol: 'http' } : t
+    ));
+    return profile;
 }
 
 window.NativeShell.AppHost = {
     init() {},
     getDefaultLayout() {
-        return "mobile";
+        return "tv";
     },
     supports(command) {
         command = command.toLowerCase();

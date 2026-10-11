@@ -73,6 +73,16 @@ fun WebSettings.applyDefault() {
     javaScriptEnabled = true
     domStorageEnabled = true
     setSupportMultipleWindows(true)
+
+    // TV build: honor the 1920px viewport set by nativeshell.js and scale it to fit the screen,
+    // so the web UI renders like on a 1080p TV instead of a 960x540 "phone" (density 2x)
+    useWideViewPort = true
+    loadWithOverviewMode = true
+    textZoom = 100
+    // Theme songs/videos start on their own when opening an item page
+    mediaPlaybackRequiresUserGesture = false
+    // Without "Mobile" jellyfin-web stops treating the box as a touch phone
+    userAgentString = userAgentString.replace(" Mobile Safari/", " Safari/")
 }
 
 /**
