@@ -27,6 +27,7 @@ import org.jellyfin.mobile.player.cast.Chromecast
 import org.jellyfin.mobile.player.cast.IChromecast
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.setup.ConnectFragment
+import org.jellyfin.mobile.update.TvUpdateChecker
 import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.BluetoothPermissionHelper
@@ -123,6 +124,9 @@ class MainActivity : AppCompatActivity() {
             }.show()
             return
         }
+
+        // TV build: look for a newer APK on the Gitea releases
+        if (savedInstanceState == null) TvUpdateChecker(this).check()
 
         // Bind player service
         bindService(Intent(this, RemotePlayerService::class.java), serviceConnection, Service.BIND_AUTO_CREATE)

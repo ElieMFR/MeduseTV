@@ -1,0 +1,168 @@
+package org.jellyfin.mobile.update
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.jellyfin.mobile.BuildConfig
+import org.jellyfin.mobile.R
+import org.jellyfin.mobile.utils.AndroidVersion
+import timber.log.Timber
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * TV build: checks the latest release of the Gitea repository the APK is published on
+ * and offers to download and install it.
+ */
+class TvUpdateChecker(private val activity: AppCompatActivity) {
+
+    data class Release(val versionName: String, val versionCode: Int, val apkUrl: String, val notes: String)
+
+    /**
+     * @param userInitiated when true, also tells the user when the app is already up to date or the check failed
+     */
+    fun check(userInitiated: Boolean = false) {
+        activity.lifecycleScope.launch {
+            val release = try {
+                withContext(Dispatchers.IO) { fetchLatestRelease() }
+            } catch (e: Exception) {
+                Timber.w(e, "Update check failed")
+                if (userInitiated) toast(R.string.tv_update_check_failed)
+                return@launch
+            }
+            when {
+                release != null && release.versionCode > BuildConfig.VERSION_CODE -> showUpdateDialog(release)
+                userInitiated -> toast(R.string.tv_update_up_to_date)
+            }
+        }
+    }
+
+    private fun fetchLatestRelease(): Release? {
+        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases/latest") ?: return null
+        val root = Json.parseToJsonElement(json).jsonObject
+        val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
+        val apk = root["assets"]?.jsonArray
+            ?.map { it.jsonObject }
+            ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", ignoreCase = true) == true }
+            ?: return null
+        val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return null
+        val versionName = tag.removePrefix("v")
+        return Release(
+            versionName = versionName,
+            versionCode = versionCodeOf(versionName),
+            apkUrl = url,
+            notes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        )
+    }
+
+    private fun showUpdateDialog(release: Release) {
+        if (activity.isFinishing) return
+        AlertDialog.Builder(activity).apply {
+            setTitle(activity.getString(R.string.tv_update_available_title, release.versionName))
+            setMessage(
+                activity.getString(R.string.tv_update_available_message, BuildConfig.VERSION_NAME) +
+                    release.notes.takeIf(String::isNotBlank)?.let { "\n\n$it" }.orEmpty(),
+            )
+            setPositiveButton(R.string.tv_update_install) { _, _ -> downloadAndInstall(release) }
+            setNegativeButton(R.string.tv_update_later, null)
+        }.show()
+    }
+
+    private fun downloadAndInstall(release: Release) {
+        if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) {
+            // Android 8+: the user has to allow this app to install packages once
+            toast(R.string.tv_update_allow_install)
+            try {
+                activity.startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
+                )
+            } catch (e: ActivityNotFoundException) {
+                Timber.e(e)
+            }
+            return
+        }
+        toast(R.string.tv_update_downloading)
+        activity.lifecycleScope.launch {
+            val file = try {
+                withContext(Dispatchers.IO) { download(release.apkUrl) }
+            } catch (e: Exception) {
+                Timber.e(e, "Update download failed")
+                toast(R.string.tv_update_check_failed)
+                return@launch
+            }
+            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update-provider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                activity.startActivity(intent)
+            } catch (e: ActivityNotFoundException) {
+                Timber.e(e)
+                toast(R.string.tv_update_check_failed)
+            }
+        }
+    }
+
+    private fun download(url: String): File {
+        val dir = File(activity.cacheDir, "updates").apply { mkdirs() }
+        dir.listFiles()?.forEach(File::delete)
+        val file = File(dir, "update.apk")
+        val connection = open(url)
+        try {
+            connection.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+        } finally {
+            connection.disconnect()
+        }
+        return file
+    }
+
+    private fun httpGet(url: String): String? {
+        val connection = open(url)
+        return try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) null
+            else connection.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+        connectTimeout = TIMEOUT_MS
+        readTimeout = TIMEOUT_MS
+        instanceFollowRedirects = true
+        setRequestProperty("Accept", "application/json, application/octet-stream")
+    }
+
+    private fun toast(message: Int) = Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+
+    companion object {
+        private const val TIMEOUT_MS = 15_000
+
+        /** Same scheme as tvVersionCode() in app/build.gradle.kts: 2.7.3-tv.4 -> 2070399 * 100 + 4 */
+        @Suppress("MagicNumber")
+        fun versionCodeOf(versionName: String): Int {
+            val base = versionName.substringBefore("-tv.")
+            val tvBuild = versionName.substringAfter("-tv.", "0").toIntOrNull() ?: 0
+            val core = base.substringBefore('-')
+            val pre = base.substringAfter('-', "").substringAfterLast('.').toIntOrNull()
+            val (major, minor, patch) = (core.split('.').mapNotNull(String::toIntOrNull) + listOf(0, 0, 0)).take(3)
+            return (major * 1_000_000 + minor * 10_000 + patch * 100 + (pre ?: 99)) * 100 + tvBuild
+        }
+    }
+}

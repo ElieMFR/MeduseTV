@@ -21,6 +21,9 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- TV build: install updates downloaded from the Gitea releases -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Android TV: no touchscreen, show up in the leanback launcher -->
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -112,6 +115,16 @@
             android:readPermission="android.permission.MEDIA_CONTENT_CONTROL" />
 
         <receiver android:name="org.jellyfin.mobile.downloads.DownloadBroadcastReceiver" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.update-provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_provider_paths" />
+        </provider>
 
         <meta-data
             android:name="com.google.android.gms.version"
