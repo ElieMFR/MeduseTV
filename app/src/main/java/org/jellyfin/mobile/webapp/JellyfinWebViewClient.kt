@@ -52,6 +52,8 @@ abstract class JellyfinWebViewClient(
             path.contains("/native/") -> assetsPathHandler.inject("native/${url.lastPathSegment}")
             // Load the chrome.cast.js library instead
             path.endsWith(Constants.CAST_SDK_PATH) -> assetsPathHandler.inject("native/chrome.cast.js")
+            // TV build: full resolution images are too heavy for TVs, get a 1920px version
+            TvImageResizer.shouldResize(request) -> TvImageResizer.fetchResized(request)
             path.endsWith(Constants.SESSION_CAPABILITIES_PATH) -> {
                 coroutineScope.launch {
                     val credentials = suspendCoroutine { continuation ->

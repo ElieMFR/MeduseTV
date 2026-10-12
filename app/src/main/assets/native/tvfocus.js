@@ -106,10 +106,26 @@
     const style = document.createElement('style');
     style.textContent = [
         '.layout-tv .editorsChoiceScrollButtonsContainer, .layout-tv .editorsChoicePlayPause { display: none !important; }',
+        // Same base size as the Samsung (Tizen) app: 27px instead of jellyfin's 20px TV default,
+        // better readable from the couch and identical on all the TVs
+        'html.layout-tv { font-size: 27px !important; }',
         // Seerr cards are focused on their poster, give them the same frame as regular cards
         '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
     ].join('\n');
     document.head.appendChild(style);
+
+    // Light mode on old devices (Android 9 and below, e.g. 2017 TVs): blur behind panels and big
+    // shadows are the most expensive effects for their GPU, drop them
+    const androidVersion = Number((/Android (\d+)/.exec(navigator.userAgent) || [])[1]);
+    if (androidVersion && androidVersion <= 9) {
+        document.documentElement.classList.add('tv-lite');
+        const lite = document.createElement('style');
+        lite.textContent = [
+            '.tv-lite *, .tv-lite *::before, .tv-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
+            '.tv-lite .card, .tv-lite .cardBox, .tv-lite .cardScalable, .tv-lite .skinHeader { box-shadow: none !important; }',
+        ].join('\n');
+        document.head.appendChild(lite);
+    }
 
     document.addEventListener('focusin', (e) => {
         if (e.target.matches?.('.editorsChoiceItemBanner')) {
