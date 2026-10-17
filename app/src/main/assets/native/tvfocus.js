@@ -111,6 +111,8 @@
         'html.layout-tv { font-size: 27px !important; }',
         // Seerr cards are focused on their poster, give them the same frame as regular cards
         '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
+        // Jellyfin Enhanced pause screen: its close button only has a hover style
+        '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -174,9 +176,37 @@
     // would leave them for the page behind: navigate inside the topmost open modal instead
     // A jellyfin dialog (e.g. the list opened by a <select>) on top of the modal handles its own keys
     const jellyfinDialogOpen = () => [...document.querySelectorAll('.dialogContainer .dialog')].some((d) => d.getBoundingClientRect().width > 0 && getComputedStyle(d).visibility !== 'hidden');
-    const openModal = () => (jellyfinDialogOpen() ? null : [...document.querySelectorAll('.jellyseerr-season-modal.show, [class*="-modal"].show, [class*="-modal"][open], #jellyfin-enhanced-panel')]
-        .filter((m) => getComputedStyle(m).display !== 'none' && m.querySelector(FOCUSABLE))
-        .pop() || null);
+    // Scanning the whole page for [class*="-modal"] cost ~9 ms per call on the Freebox and runs on
+    // every key and focus change: keep the candidates up to date from DOM mutations instead
+    const MODAL_SELECTOR = '[class*="-modal"], #jellyfin-enhanced-panel';
+    const modalCandidates = new Set(document.querySelectorAll(MODAL_SELECTOR));
+    const isModalCandidate = (el) => el.id === 'jellyfin-enhanced-panel' || (el.getAttribute('class') || '').includes('-modal');
+    new MutationObserver((mutations) => {
+        for (const m of mutations) {
+            if (m.type === 'attributes') {
+                if (isModalCandidate(m.target)) modalCandidates.add(m.target);
+                continue;
+            }
+            for (const n of m.addedNodes) {
+                if (n.nodeType !== 1) continue;
+                if (isModalCandidate(n)) modalCandidates.add(n);
+                if (n.firstElementChild) n.querySelectorAll(MODAL_SELECTOR).forEach((e) => modalCandidates.add(e));
+            }
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'id'] });
+    const openModal = () => {
+        if (jellyfinDialogOpen()) return null;
+        let top = null;
+        for (const m of modalCandidates) {
+            if (!m.isConnected) {
+                modalCandidates.delete(m);
+                continue;
+            }
+            const shown = m.id === 'jellyfin-enhanced-panel' || m.classList.contains('show') || m.hasAttribute('open');
+            if (shown && isModalCandidate(m) && getComputedStyle(m).display !== 'none' && m.querySelector(FOCUSABLE)) top = m;
+        }
+        return top;
+    };
 
     const moveInside = (container, current, dir) => {
         const items = [...container.querySelectorAll(FOCUSABLE)].filter(isVisible);
@@ -210,7 +240,7 @@
     // Remember where the focus was before a modal opened, to restore it on close
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
-        if (!openModal()?.contains(e.target)) focusBeforeModal = e.target;
+        if (e.target instanceof HTMLElement && !openModal()?.contains(e.target)) focusBeforeModal = e.target;
     });
 
     // <select> inside a plugin modal: jellyfin's own list closes through history.back(), which
@@ -358,6 +388,10 @@
                 return true;
             }
             if (closePanel()) return true;
+            if (pauseScreen()) {
+                closePauseScreen();
+                return true;
+            }
             // Dialogs shown in jellyfin's dialog container by plugins (e.g. InPlayerEpisodePreview)
             // have no history entry: Back would leave the page. Close the top one like a click
             // outside it does (jellyfin's own dialogs handle that the same way).
@@ -400,6 +434,46 @@
         if (target) {
             target.focus();
             target.scrollIntoView({ block: 'nearest' });
+        }
+    }, true);
+
+    // Jellyfin Enhanced pause screen: arrows went through it to the player behind (seek +30 s,
+    // focus on the hidden controls). Keep them on the screen: Up/Right reach its close button,
+    // Down/Left come back, OK resumes the video (or closes the screen from the close button).
+    const pauseScreen = () => (document.documentElement.classList.contains('pause-screen-active')
+        ? document.getElementById('pause-screen-overlay') : null);
+
+    // Paused with the controls hidden and the focus nowhere (remote's play/pause key, pause screen
+    // closed): show the controls, the check below then puts the focus on Play/Pause
+    const showOsdIfLost = () => {
+        if (!location.hash.startsWith('#/video') || visibleOsd() || pauseScreen()) return;
+        const a = document.activeElement;
+        if (a && a !== document.body) return;
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, bubbles: true }));
+    };
+    const closePauseScreen = () => {
+        document.getElementById('pause-screen-close-btn')?.click();
+        setTimeout(showOsdIfLost, 150);
+    };
+    document.addEventListener('pause', (e) => {
+        if (e.target.tagName === 'VIDEO') showOsdIfLost();
+    }, true);
+
+    window.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        if (!dir && e.key !== 'Enter') return;
+        const overlay = pauseScreen();
+        if (!overlay) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const close = document.getElementById('pause-screen-close-btn');
+        const content = document.getElementById('pause-screen-content');
+        if (dir) {
+            ((dir === 'up' || dir === 'right') ? close : content)?.focus();
+        } else if (document.activeElement === close) {
+            closePauseScreen();
+        } else {
+            document.querySelector('.videoPlayerContainer video, video')?.play()?.catch(() => {});
         }
     }, true);
 
@@ -479,7 +553,7 @@
 
     document.addEventListener('keydown', (e) => {
         const dir = KEYS[e.key];
-        if (!dir) return;
+        if (!dir || !e.isTrusted) return;
         const before = document.activeElement;
 
         // Let jellyfin-web move the focus first, then check whether it actually moved

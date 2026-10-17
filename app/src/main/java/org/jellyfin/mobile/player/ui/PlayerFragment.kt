@@ -14,10 +14,13 @@ import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+import android.widget.Button
 import android.widget.ImageButton
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.descendants
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -72,6 +75,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
+    private var hiddenWebView: ViewGroup? = null
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
     lateinit var playerLockScreenHelper: PlayerLockScreenHelper
@@ -218,6 +222,26 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         fullscreenSwitcher.setOnClickListener {
             toggleFullscreen()
         }
+
+        // TV build: visible remote focus on the buttons, and take the focus away from the WebView kept behind
+        val focusHighlight = { v: View ->
+            if (v is ImageButton || v is Button) {
+                v.isFocusable = true
+                v.foreground = ContextCompat.getDrawable(v.context, R.drawable.tv_focus_highlight)
+            }
+        }
+        (playerControlsView as ViewGroup).descendants.forEach(focusHighlight)
+        (playerOverlay as ViewGroup).descendants.forEach(focusHighlight)
+        playerView.isFocusable = true
+        playerView.isFocusableInTouchMode = true
+        // When the controls hide, Android gives the focus to the first focusable view: the WebView,
+        // which then swallows the remote keys. Keep it out of reach while the player is shown.
+        requireActivity().findViewById<ViewGroup>(R.id.web_view)?.let { webView ->
+            hiddenWebView = webView
+            webView.isFocusable = false
+            webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        }
+        playerView.post { playerView.requestFocus() }
     }
 
     override fun onStart() {
@@ -424,6 +448,13 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        hiddenWebView?.apply {
+            isFocusable = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            requestFocus()
+        }
+        hiddenWebView = null
+
         // Detach player from PlayerView
         playerView.player = null
 
