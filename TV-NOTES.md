@@ -33,3 +33,12 @@ Appli Jellyfin mobile (interface web) adaptée à Android TV. Code TV : `app/src
 - Images de la bannière editor's choice demandées en taille originale (~12 Mo par accueil) : à alléger côté plugin.
 - Limites connues : le panneau de réglages Jellyfin Enhanced se ferme tout seul à la 9e ligne des raccourcis ;
   cartes de Requests / Calendar non sélectionnables (plugin).
+
+## État au 2026-10-19 (1.0.5)
+- Publiée : 1.0.5 (interrupteurs « Plugins sur cette TV »). Pas de 1.0.6 prévue sans raison mesurable.
+- Rustines de tvfocus.js à retirer quand l'amont corrige : écran de pause et cartes Seerr de Jellyfin Enhanced
+  (n00bcodr/Jellyfin-Enhanced#967, #968). Cloche NotifySync : à revoir avec des notifications présentes.
+- La Samsung (jellyfin-tizen) embarque Jellyfin web : JavaScript Injector ne l'atteint pas, seuls les plugins
+  ajoutés par Samsung-Jellyfin-Installer y tournent. Corriger dans les plugins, pas dans un script serveur.
+- Mesures Freebox : flou/ombres du thème sans effet ; aucun plugin n'est le goulot (accueil 6–7 s avec ou sans).
+  Aperçus flous : réglage Jellyfin par appareil (Affichage), pas besoin de version.
