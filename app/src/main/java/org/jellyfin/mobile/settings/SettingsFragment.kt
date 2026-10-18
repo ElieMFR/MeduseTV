@@ -349,6 +349,15 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 false
             }
         }
+        // TV build: inspect the web client over ADB (Chrome DevTools); it can read the session, so off by default
+        categoryHeader(PREF_CATEGORY_TV_DEVELOPER) {
+            titleRes = R.string.tv_developer_category
+        }
+        checkBox(Constants.PREF_TV_WEBVIEW_DEBUGGING) {
+            titleRes = R.string.tv_webview_debugging_title
+            summaryRes = R.string.tv_webview_debugging_summary
+            defaultOnCheckedChange { checked -> WebView.setWebContentsDebuggingEnabled(checked) }
+        }
     }
 
     companion object {
@@ -357,5 +366,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         const val PREF_CATEGORY_DOWNLOADS = "pref_category_downloads"
         const val PREF_TV_UPDATE = "pref_tv_update"
         const val PREF_CATEGORY_TV_PLUGINS = "pref_category_tv_plugins"
+        const val PREF_CATEGORY_TV_DEVELOPER = "pref_category_tv_developer"
     }
 }

@@ -16,6 +16,7 @@ object TvImageResizer {
     private const val MAX_WIDTH = "1920"
     private const val QUALITY = "85"
     private const val TIMEOUT_MS = 30_000
+    private const val MAX_STALE_SECONDS = 30 * 24 * 3600
 
     // e.g. /Items/<id>/Images/Backdrop/0 (lowercased)
     private val ITEM_IMAGE_PATH = Regex(""".*/items/[^/]+/images/[^/]+(/\d+)?/?""")
@@ -39,6 +40,11 @@ object TvImageResizer {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 request.requestHeaders.forEach { (name, value) -> setRequestProperty(name, value) }
+                // The "tag" parameter changes with the image, so a cached copy (HttpResponseCache,
+                // see JellyfinApplication) stays valid: use it without asking the server again
+                if (request.url.getQueryParameter("tag") != null) {
+                    setRequestProperty("Cache-Control", "max-stale=$MAX_STALE_SECONDS")
+                }
             }
             val status = connection.responseCode
             if (status !in 200..299) {

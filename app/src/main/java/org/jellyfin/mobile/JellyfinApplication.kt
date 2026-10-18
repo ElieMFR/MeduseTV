@@ -1,16 +1,19 @@
 package org.jellyfin.mobile
 
 import android.app.Application
+import android.net.http.HttpResponseCache
 import android.webkit.WebView
 import org.jellyfin.mobile.app.apiModule
 import org.jellyfin.mobile.app.applicationModule
 import org.jellyfin.mobile.data.databaseModule
+import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.JellyTree
 import org.jellyfin.mobile.utils.isWebViewSupported
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.fragment.koin.fragmentFactory
 import org.koin.core.context.startKoin
 import timber.log.Timber
+import java.io.File
 
 @Suppress("unused")
 class JellyfinApplication : Application() {
@@ -20,10 +23,15 @@ class JellyfinApplication : Application() {
         // Setup logging
         Timber.plant(JellyTree())
 
-        // Enable WebView debugging (TV build: always on, used to inspect focus issues over ADB)
+        // Enable WebView debugging (TV build: also in release when turned on in the settings,
+        // to inspect focus issues over ADB; off by default, it exposes the session to ADB)
         if (isWebViewSupported()) {
-            WebView.setWebContentsDebuggingEnabled(true)
+            val prefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
+            WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG || prefs.getBoolean(Constants.PREF_TV_WEBVIEW_DEBUGGING, false))
         }
+
+        // TV build: disk cache for the images TvImageResizer fetches outside of the WebView cache
+        HttpResponseCache.install(File(cacheDir, "tv-images"), TV_IMAGE_CACHE_BYTES)
 
         startKoin {
             androidContext(this@JellyfinApplication)
@@ -35,5 +43,9 @@ class JellyfinApplication : Application() {
                 databaseModule,
             )
         }
+    }
+
+    private companion object {
+        const val TV_IMAGE_CACHE_BYTES = 100L * 1024 * 1024
     }
 }

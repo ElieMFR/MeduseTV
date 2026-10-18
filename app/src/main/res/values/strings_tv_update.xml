@@ -14,5 +14,8 @@
     <string name="tv_plugins_category">Plugins sur cette TV</string>
     <string name="tv_plugins_summary_on">Activé</string>
     <string name="tv_plugins_summary_off">Désactivé sur cette TV (pas chargé)</string>
+    <string name="tv_developer_category">Développeur</string>
+    <string name="tv_webview_debugging_title">Débogage de l\'interface (ADB)</string>
+    <string name="tv_webview_debugging_summary">Permet d\'inspecter la page depuis un PC par ADB. Donne accès à la session : à laisser désactivé.</string>
 </resources>
 
