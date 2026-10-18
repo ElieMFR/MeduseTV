@@ -48,6 +48,7 @@ import org.jellyfin.mobile.utils.Constants.DEFAULT_CONTROLS_TIMEOUT_MS
 import org.jellyfin.mobile.utils.Constants.PIP_MAX_RATIONAL
 import org.jellyfin.mobile.utils.Constants.PIP_MIN_RATIONAL
 import org.jellyfin.mobile.utils.SmartOrientationListener
+import org.jellyfin.mobile.utils.blockWebViewFocus
 import org.jellyfin.mobile.utils.brightness
 import org.jellyfin.mobile.utils.extensions.aspectRational
 import org.jellyfin.mobile.utils.extensions.getParcelableCompat
@@ -75,7 +76,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
-    private var hiddenWebView: ViewGroup? = null
+    private var restoreWebViewFocus: () -> Unit = {}
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
     lateinit var playerLockScreenHelper: PlayerLockScreenHelper
@@ -234,13 +235,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         (playerOverlay as ViewGroup).descendants.forEach(focusHighlight)
         playerView.isFocusable = true
         playerView.isFocusableInTouchMode = true
-        // When the controls hide, Android gives the focus to the first focusable view: the WebView,
-        // which then swallows the remote keys. Keep it out of reach while the player is shown.
-        requireActivity().findViewById<ViewGroup>(R.id.web_view)?.let { webView ->
-            hiddenWebView = webView
-            webView.isFocusable = false
-            webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-        }
+        restoreWebViewFocus = requireActivity().blockWebViewFocus()
         playerView.post { playerView.requestFocus() }
     }
 
@@ -448,12 +443,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        hiddenWebView?.apply {
-            isFocusable = true
-            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
-            requestFocus()
-        }
-        hiddenWebView = null
+        restoreWebViewFocus()
 
         // Detach player from PlayerView
         playerView.player = null

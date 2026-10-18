@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+import android.webkit.WebView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -35,9 +36,11 @@ import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.applyWindowInsetsAsMargins
+import org.jellyfin.mobile.utils.blockWebViewFocus
 import org.jellyfin.mobile.utils.extensions.requireMainActivity
 import org.jellyfin.mobile.utils.isPackageInstalled
 import org.jellyfin.mobile.utils.withThemedContext
+import org.jellyfin.mobile.webapp.TvPlugins
 import org.koin.android.ext.android.inject
 
 class SettingsFragment : Fragment(), BackPressInterceptor {
@@ -69,6 +72,9 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     private lateinit var externalPlayerChoicePreference: Preference
     private lateinit var downloadLocationPreference: Preference
 
+    private var pluginsChanged = false
+    private var restoreWebViewFocus: () -> Unit = {}
+
     init {
         Preference.Config.titleMaxLines = 2
     }
@@ -97,6 +103,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             )
         }
         // TV build: take the remote focus away from the WebView kept behind this screen
+        restoreWebViewFocus = requireActivity().blockWebViewFocus()
         binding.recyclerView.post {
             val first = (0 until binding.recyclerView.childCount)
                 .map(binding.recyclerView::getChildAt)
@@ -113,6 +120,9 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     override fun onDestroyView() {
         super.onDestroyView()
         requireMainActivity().setSupportActionBar(null)
+        restoreWebViewFocus()
+        // Plugin choices apply on a fresh load of the web client
+        if (pluginsChanged) requireActivity().findViewById<WebView>(R.id.web_view)?.reload()
     }
 
     @Suppress("LongMethod")
@@ -125,6 +135,22 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             onClick {
                 TvUpdateChecker(requireMainActivity()).check(userInitiated = true)
                 false
+            }
+        }
+        // TV build: server plugins can be turned off on this TV (lighter on slow TVs)
+        val plugins = TvPlugins.seen(requireContext())
+        if (plugins.isNotEmpty()) {
+            categoryHeader(PREF_CATEGORY_TV_PLUGINS) {
+                titleRes = R.string.tv_plugins_category
+            }
+            for (plugin in plugins) {
+                checkBox(TvPlugins.enabledKey(plugin)) {
+                    title = TvPlugins.label(plugin)
+                    summaryRes = R.string.tv_plugins_summary_off
+                    summaryOnRes = R.string.tv_plugins_summary_on
+                    defaultValue = true
+                    defaultOnCheckedChange { pluginsChanged = true }
+                }
             }
         }
         categoryHeader(PREF_CATEGORY_MUSIC_PLAYER) {
@@ -330,5 +356,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
         const val PREF_CATEGORY_DOWNLOADS = "pref_category_downloads"
         const val PREF_TV_UPDATE = "pref_tv_update"
+        const val PREF_CATEGORY_TV_PLUGINS = "pref_category_tv_plugins"
     }
 }

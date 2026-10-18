@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.webapp
 
+import android.net.Uri
 import android.net.http.SslError
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
@@ -36,6 +37,8 @@ abstract class JellyfinWebViewClient(
     private val mainViewModel: MainViewModel,
 ) : WebViewClientCompat() {
 
+    private val serverUri: Uri = Uri.parse(server.hostname)
+
     abstract fun onConnectedToWebapp()
 
     abstract fun onErrorReceived()
@@ -43,6 +46,8 @@ abstract class JellyfinWebViewClient(
     override fun shouldInterceptRequest(webView: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
         val path = url.path?.lowercase(Locale.ROOT) ?: return null
+        // TV build: plugins turned off on this TV are not loaded
+        TvPlugins.intercept(webView.context, serverUri, url)?.let { return it }
         return when {
             path.matches(Constants.MAIN_BUNDLE_PATH_REGEX) && "deferred" !in url.query.orEmpty() -> {
                 onConnectedToWebapp()

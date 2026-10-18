@@ -11,5 +11,8 @@
     <string name="tv_update_check_failed">Impossible de vérifier ou télécharger la mise à jour</string>
     <string name="tv_update_pref_title">Rechercher des mises à jour</string>
     <string name="tv_update_pref_summary">Version installée : %1$s</string>
+    <string name="tv_plugins_category">Plugins sur cette TV</string>
+    <string name="tv_plugins_summary_on">Activé</string>
+    <string name="tv_plugins_summary_off">Désactivé sur cette TV (pas chargé)</string>
 </resources>
 

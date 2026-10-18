@@ -1,0 +1,22 @@
+package org.jellyfin.mobile.utils
+
+import android.app.Activity
+import android.view.ViewGroup
+import org.jellyfin.mobile.R
+
+/**
+ * TV build: native screens (player, settings) are shown over the WebView, which stays in the
+ * window. Android gives the remote focus back to it whenever the focused view goes away (e.g.
+ * the player controls hide), and it then swallows the keys. Keep it out of reach while such a
+ * screen is shown; the returned function gives it back.
+ */
+fun Activity.blockWebViewFocus(): () -> Unit {
+    val webView = findViewById<ViewGroup>(R.id.web_view) ?: return {}
+    webView.isFocusable = false
+    webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+    return {
+        webView.isFocusable = true
+        webView.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        webView.requestFocus()
+    }
+}
