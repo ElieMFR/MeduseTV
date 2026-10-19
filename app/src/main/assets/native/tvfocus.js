@@ -301,8 +301,12 @@
         }
     }, true);
 
-    // Panels opened from a header button (NotifySync bell, active streams...): plugins show them
-    // as floating boxes, not dialogs. Focus goes inside, arrows stay inside, Back closes them.
+    // Panels opened from a header button (active streams...): plugins show them as floating
+    // boxes, not dialogs. Focus goes inside, arrows stay inside, Back closes them.
+    // The NotifySync bell (6.0.1.5+) handles the remote itself in TV mode: leave it alone, Back
+    // only has to reach it as the Escape key it listens to.
+    const NOTIFYSYNC_OPENER = '#netflix-bell';
+    const notifySyncOpen = () => document.getElementById('notification-dropdown')?.style.display === 'flex';
     let panel = null; // { el, opener }
     const panelOpen = () => {
         if (!panel) return null;
@@ -324,6 +328,7 @@
         if (e.key !== 'Enter') return;
         const opener = document.activeElement;
         if (!opener?.closest?.('.skinHeader') || opener.classList.contains('emby-tab-button')) return;
+        if (opener.matches(NOTIFYSYNC_OPENER)) return;
         const before = new Set(floatingBoxes());
         setTimeout(() => {
             const el = floatingBoxes().find((b) => !before.has(b) && b.querySelector(FOCUSABLE + ', .dropdown-item, .filter-pill'));
@@ -385,6 +390,10 @@
         closeTopModal() {
             if (picker) {
                 closePicker();
+                return true;
+            }
+            if (notifySyncOpen()) {
+                (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
                 return true;
             }
             if (closePanel()) return true;
@@ -553,7 +562,7 @@
 
     document.addEventListener('keydown', (e) => {
         const dir = KEYS[e.key];
-        if (!dir || !e.isTrusted) return;
+        if (!dir || !e.isTrusted || notifySyncOpen()) return;
         const before = document.activeElement;
 
         // Let jellyfin-web move the focus first, then check whether it actually moved
