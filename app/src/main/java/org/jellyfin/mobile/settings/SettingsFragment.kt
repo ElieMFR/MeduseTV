@@ -154,9 +154,11 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
         }
         categoryHeader(PREF_CATEGORY_MUSIC_PLAYER) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_category_music_player
         }
         checkBox(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_music_notification_always_dismissible_title
             summaryRes = R.string.pref_music_notification_always_dismissible_summary_off
             summaryOnRes = R.string.pref_music_notification_always_dismissible_summary_on
@@ -193,10 +195,12 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
         }
         startLandscapeVideoInLandscapePreference = checkBox(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_exoplayer_start_landscape_video_in_landscape
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
         }
         swipeGesturesPreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_SWIPE_GESTURES) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_exoplayer_allow_brightness_volume_gesture
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
             defaultValue = true
@@ -205,6 +209,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
         }
         rememberBrightnessPreference = checkBox(Constants.PREF_EXOPLAYER_REMEMBER_BRIGHTNESS) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_exoplayer_remember_brightness
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER && appPreferences.exoPlayerAllowSwipeGestures
             defaultOnCheckedChange { checked ->
@@ -212,6 +217,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
         }
         pressSpeedUpPreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_PRESS_SPEED_UP) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_exoplayer_allow_press_speed_up
             summaryRes = R.string.pref_exoplayer_allow_press_speed_up_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
@@ -223,6 +229,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
         }
         horizontalGesturePreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_HORIZONTAL_GESTURE) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_exoplayer_allow_horizontal_gesture
             summaryRes = R.string.pref_exoplayer_allow_horizontal_gesture_summary
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
@@ -313,6 +320,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
         }
         categoryHeader(PREF_CATEGORY_DOWNLOADS) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.pref_category_downloads
         }
 
@@ -334,11 +342,13 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             ),
         )
         singleChoice(Constants.PREF_DOWNLOAD_METHOD, downloadMethods) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             titleRes = R.string.network_title
             initialSelection = DownloadMethod.DEFAULT.intValue
         }
 
         downloadLocationPreference = pref(Constants.PREF_STORAGE_LOCATION) {
+            visible = false // TV build: phone only (notification, touch gestures, downloads)
             val location = storageManager.getStorageLocation()
 
             titleRes = R.string.pref_download_location

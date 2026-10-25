@@ -21,11 +21,11 @@ const features = [
     "castmenuhashchange",
     "clientsettings",
     "displaylanguage",
-    "downloadmanagement",
+    // TV build: no "downloadmanagement", "filedownload" (Download / Copy stream URL entries,
+    // download settings) nor "fileinput" (image upload): no use without a file manager or
+    // clipboard on a TV
     "exit",
     "externallinks",
-    "filedownload",
-    "fileinput",
     "htmlaudioautoplay",
     "htmlvideoautoplay",
     "multiserver",
