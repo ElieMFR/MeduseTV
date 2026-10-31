@@ -228,7 +228,10 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         val focusHighlight = { v: View ->
             if (v is ImageButton || v is Button) {
                 v.isFocusable = true
-                v.foreground = ContextCompat.getDrawable(v.context, R.drawable.tv_focus_highlight)
+                // View.foreground n'existe qu'à partir d'Android 6 (minSdk 21)
+                if (AndroidVersion.isAtLeastM) {
+                    v.foreground = ContextCompat.getDrawable(v.context, R.drawable.tv_focus_highlight)
+                }
             }
         }
         (playerControlsView as ViewGroup).descendants.forEach(focusHighlight)
