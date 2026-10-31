@@ -491,11 +491,20 @@
     const visibleOsd = () => (location.hash.startsWith('#/video')
         ? document.querySelector('.videoOsdBottom:not(.videoOsdBottom-hidden)') : null);
     let osdWasVisible = false;
+    // Gauche/Droite avec les commandes masquées : jellyfin avance ou recule et met le focus sur la
+    // barre de progression ; on l'y laisse pour que les appuis suivants continuent d'avancer
+    let seekOpenedAt = 0;
+    window.addEventListener('keydown', (e) => {
+        if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && location.hash.startsWith('#/video') && !visibleOsd()) {
+            seekOpenedAt = Date.now();
+        }
+    }, true);
     setInterval(() => {
         const osd = visibleOsd();
         if (osd && !osdWasVisible) {
             const a = document.activeElement;
-            if (!a || a === document.body || a.classList.contains('osdPositionSlider')) osd.querySelector('.btnPause')?.focus();
+            const seeking = a?.classList.contains('osdPositionSlider') && Date.now() - seekOpenedAt < 1000;
+            if (!seeking && (!a || a === document.body || a.classList.contains('osdPositionSlider'))) osd.querySelector('.btnPause')?.focus();
         }
         osdWasVisible = !!osd;
     }, 200);
