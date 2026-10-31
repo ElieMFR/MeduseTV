@@ -54,13 +54,21 @@ object TvPlugins {
         val hostAndPath = "${url.host}${url.path}"
         CDN_PLUGINS.entries.firstOrNull { hostAndPath.startsWith(it.key) }?.let { return it.value }
         // Other hosts (CDN libraries, Google cast) are not plugins
-        if (url.host != server.host || url.port != server.port) return null
+        // Hôte comparé sans la casse : l'adresse saisie peut avoir des majuscules, Chromium les retire
+        if (!url.host.equals(server.host, ignoreCase = true) || url.portOrDefault() != server.portOrDefault()) return null
         // Path relative to the server, which may live under a base path (e.g. /jellyfin)
         val segments = url.pathSegments.drop(server.pathSegments.size)
         val first = segments.firstOrNull() ?: return null
         if (segments.size < 2 || first.lowercase(Locale.ROOT) in NOT_PLUGINS) return null
         // Only paths a plugin was seen loading a script from: avoids taking API calls for plugins
         return first.takeIf { isScript(url) || it in knownPlugins }
+    }
+
+    /** Port explicite ou celui du schéma, pour que http://serveur et http://serveur:80 se valent */
+    private fun Uri.portOrDefault(): Int = when {
+        port != -1 -> port
+        scheme.equals("https", ignoreCase = true) -> 443
+        else -> 80
     }
 
     private fun isScript(url: Uri): Boolean {
