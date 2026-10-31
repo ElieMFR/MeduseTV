@@ -17,6 +17,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.utils.AndroidVersion
@@ -31,7 +32,13 @@ import java.net.URL
  */
 class TvUpdateChecker(private val activity: AppCompatActivity) {
 
-    data class Release(val versionName: String, val versionCode: Int, val apkUrl: String, val notes: String)
+    data class Release(
+        val versionName: String,
+        val versionCode: Int,
+        val apkUrl: String,
+        val apkSize: Long,
+        val notes: String,
+    )
 
     /**
      * @param userInitiated when true, also tells the user when the app is already up to date or the check failed
@@ -67,6 +74,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             versionName = versionName,
             versionCode = versionCodeOf(versionName),
             apkUrl = url,
+            apkSize = apk["size"]?.jsonPrimitive?.longOrNull ?: -1,
             notes = plainText(root["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
         )
     }
@@ -106,14 +114,19 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             }
             return
         }
+        // Deux vérifications lancées coup sur coup : un seul téléchargement à la fois
+        if (downloading) return
+        downloading = true
         toast(R.string.tv_update_downloading)
         activity.lifecycleScope.launch {
             val file = try {
-                withContext(Dispatchers.IO) { download(release.apkUrl) }
+                withContext(Dispatchers.IO) { download(release.apkUrl, release.apkSize) }
             } catch (e: Exception) {
                 Timber.e(e, "Update download failed")
                 toast(R.string.tv_update_check_failed)
                 return@launch
+            } finally {
+                downloading = false
             }
             val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update-provider", file)
             val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -129,16 +142,19 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         }
     }
 
-    private fun download(url: String): File {
+    private fun download(url: String, expectedSize: Long): File {
         val dir = File(activity.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach(File::delete)
         val file = File(dir, "update.apk")
         val connection = open(url)
         try {
+            // Une page d'erreur ou une redirection non suivie ne doit pas devenir update.apk
+            check(connection.responseCode == HttpURLConnection.HTTP_OK) { "HTTP ${connection.responseCode}" }
             connection.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
         } finally {
             connection.disconnect()
         }
+        check(expectedSize < 0 || file.length() == expectedSize) { "APK incomplet : ${file.length()} / $expectedSize" }
         return file
     }
 
@@ -156,6 +172,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         connectTimeout = TIMEOUT_MS
         readTimeout = TIMEOUT_MS
         instanceFollowRedirects = true
+        // Hors du cache HTTP des images (installé pour toute l'appli)
+        useCaches = false
         setRequestProperty("Accept", "application/json, application/octet-stream")
     }
 
@@ -163,6 +181,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     companion object {
         private const val TIMEOUT_MS = 15_000
+
+        @Volatile
+        private var downloading = false
 
         /** Update waiting for the "install unknown apps" permission */
         private var pendingRelease: Release? = null
