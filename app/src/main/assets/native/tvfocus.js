@@ -52,8 +52,10 @@
     // them once on a canvas, by halves with high quality smoothing, and show that instead.
     const avatarCache = new Map();
     const downscaled = (url, size) => {
-        if (!avatarCache.has(url)) {
-            avatarCache.set(url, new Promise((resolve) => {
+        // Clé avec la taille : une image réduite trop petite ne doit pas resservir en plus grand
+        const key = `${url}|${size}`;
+        if (!avatarCache.has(key)) {
+            avatarCache.set(key, new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
                     let src = img;
@@ -70,8 +72,14 @@
                         ctx.drawImage(src, 0, 0, w, h);
                         src = canvas;
                     }
+                    // Adresse blob: courte plutôt qu'une image data: de ~60 Ko : relire ce style chaque
+                    // seconde coûtait ~4 ms sur la Freebox
+                    if (src === img) {
+                        resolve(null);
+                        return;
+                    }
                     try {
-                        resolve(src === img ? null : src.toDataURL('image/png'));
+                        src.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/png');
                     } catch (e) {
                         resolve(null);
                     }
@@ -80,7 +88,7 @@
                 img.src = url;
             }));
         }
-        return avatarCache.get(url);
+        return avatarCache.get(key);
     };
     // Jellyfin rewrites the header button (user change, page change): check it regularly
     setInterval(() => {
@@ -89,6 +97,8 @@
             if (!match) return;
             // 2x the size it is drawn at on the screen
             const onScreen = el.getBoundingClientRect().width * devicePixelRatio * (window.visualViewport?.scale || 1);
+            // En-tête masqué (largeur 0) : attendre qu'il s'affiche pour connaître la vraie taille
+            if (!onScreen) return;
             downscaled(match[1], Math.max(64, Math.ceil(onScreen * 2))).then((data) => {
                 if (data && el.style.backgroundImage.includes(match[1])) el.style.backgroundImage = `url("${data}")`;
             });
@@ -150,7 +160,6 @@
         document.querySelectorAll('.jellyseerr-card .jellyseerr-poster-image:not(.focusable)').forEach((p) => p.classList.add('focusable'));
         // Links to the Seerr website: there is no browser on a TV box
         document.querySelectorAll('.jellyseerr-card a.jellyseerr-more-info-link[href], a.je-request-external-link[href]').forEach((a) => {
-            a.dataset.tvHref = a.getAttribute('href');
             a.removeAttribute('href');
             a.tabIndex = -1;
         });
@@ -319,6 +328,8 @@
         return panel;
     };
     const floatingBoxes = () => [...document.querySelectorAll('body *')].filter((e) => {
+        // Mesuré sur la Freebox (accueil, 2 600 éléments) : ~25 ms par passage. Un pré-filtre sur
+        // offsetParent double ce temps : getComputedStyle reste le test le moins cher ici
         const cs = getComputedStyle(e);
         if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
         const r = e.getBoundingClientRect();
@@ -404,21 +415,21 @@
             // Dialogs shown in jellyfin's dialog container by plugins (e.g. InPlayerEpisodePreview)
             // have no history entry: Back would leave the page. Close the top one like a click
             // outside it does (jellyfin's own dialogs handle that the same way).
-            // Escape is what jellyfin's dialogs (e.g. the subtitles/audio menus) close on; the
-            // click on the backdrop covers plugin dialogs that ignore it.
-            const openDialogs = () => [...document.querySelectorAll('.dialogContainer .dialog')]
+            // Le bouton de fermeture du dialogue d'abord : Échap devient « retour » chez jellyfin et
+            // quitterait la page pour un dialogue de plugin sans entrée d'historique. Sinon Échap,
+            // sur lequel se ferment les dialogues de jellyfin (menus sous-titres/audio…).
+            const dialogs = [...document.querySelectorAll('.dialogContainer .dialog')]
                 .filter((d) => d.getBoundingClientRect().width > 0);
-            const dialogs = openDialogs();
             if (dialogs.length) {
                 const top = dialogs[dialogs.length - 1];
+                const close = [...top.querySelectorAll('button')].find((b) => isVisible(b)
+                    && (/btnCancel|btnClose|close/i.test(b.className) || /^(annuler|fermer|cancel|close|×|✕)$/i.test((b.innerText || b.title || '').trim())));
+                if (close) {
+                    close.click();
+                    return true;
+                }
                 const target = top.contains(document.activeElement) ? document.activeElement : top;
                 target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-                setTimeout(() => {
-                    if (!openDialogs().includes(top)) return;
-                    const backdrops = [...document.querySelectorAll('.dialogBackdropOpened')]
-                        .filter((b) => getComputedStyle(b).display !== 'none');
-                    backdrops[backdrops.length - 1]?.click();
-                }, 300);
                 return true;
             }
             const modal = openModal();
