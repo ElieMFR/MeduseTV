@@ -509,8 +509,9 @@
         if ((dir === 'up' && a?.classList.contains('osdPositionSlider'))
             || (dir === 'down' && a?.closest?.('.skinHeader'))
             || !a || a === document.body) {
+            // preventDefault only: jellyfin's spatial navigation skips the key, but the player
+            // still sees it and keeps the controls on screen (stopping it let them hide after 3 s)
             e.preventDefault();
-            e.stopImmediatePropagation();
             play.focus();
         }
     }, true);
@@ -532,8 +533,8 @@
             })
             .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
         const next = row[row.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1)];
+        // preventDefault only, so the player still resets its 3 s hide timer (see above)
         e.preventDefault();
-        e.stopImmediatePropagation();
         next?.focus();
     }, true);
 
