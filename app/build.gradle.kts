@@ -219,6 +219,19 @@ tasks {
         }
     }
 
+    // Version publiée : refuser de construire sans la clé de release. Un APK non signé sortait sans
+    // erreur et ne s'installe pas par-dessus les versions publiées (EXG-005)
+    matching { it.name.matches(Regex("""(package|bundle)\w*Release""")) }.configureEach {
+        doFirst {
+            if (android.signingConfigs.findByName("release") == null) {
+                throw GradleException(
+                    "Version publiée sans signature : définir keystore.file, keystore.password, " +
+                        "signing.key.alias et signing.key.password (propriétés ou variables KEYSTORE_FILE…)",
+                )
+            }
+        }
+    }
+
     register("versionTxt") {
         doLast {
             val path = layout.buildDirectory.file("version.txt").get().asFile
