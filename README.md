@@ -35,7 +35,7 @@ Il faut le SDK Android et un JDK 21.
 ```
 
 Version publiée : `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signée avec les propriétés `keystore.file`,
-`keystore.password`, `signing.key.alias` et `signing.key.password`. Sans elles, l'APK n'est pas signé. Les mises à jour
+`keystore.password`, `signing.key.alias` et `signing.key.password`. Sans elles, la construction s'arrête et indique les propriétés manquantes. Les mises à jour
 exigent toujours la même clé. Joindre un seul APK par release.
 
 ## Licence
