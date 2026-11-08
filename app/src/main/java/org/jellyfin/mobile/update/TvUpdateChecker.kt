@@ -27,8 +27,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * TV build: checks the latest release of the Gitea repository the APK is published on
- * and offers to download and install it.
+ * Version TV : vérifie la dernière release du dépôt Gitea où l'APK est publié
+ * et propose de la télécharger et de l'installer.
  */
 class TvUpdateChecker(private val activity: AppCompatActivity) {
 
@@ -41,9 +41,12 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     )
 
     /**
-     * @param userInitiated when true, also tells the user when the app is already up to date or the check failed
+     * @param userInitiated si vrai, indique aussi à l'utilisateur que l'appli est à jour ou que la vérification a échoué
      */
     fun check(userInitiated: Boolean = false) {
+        // Un build debug (0.0.0-dev.1) se croit toujours périmé : pas de proposition automatique,
+        // la vérification manuelle des réglages reste utilisable pour l'essayer
+        if (BuildConfig.DEBUG && !userInitiated) return
         activity.lifecycleScope.launch {
             val release = try {
                 withContext(Dispatchers.IO) { fetchLatestRelease() }
@@ -60,7 +63,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     }
 
     private fun fetchLatestRelease(): Release? {
-        // "latest" = newest published release (drafts and pre-releases are skipped)
+        // « latest » = dernière release publiée (brouillons et pré-versions ignorés)
         val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases/latest") ?: return null
         val root = Json.parseToJsonElement(json).jsonObject
         val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
@@ -79,7 +82,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         )
     }
 
-    /** Release notes are Markdown on Gitea, the dialog shows plain text */
+    /** Les notes de version sont en Markdown sur Gitea, la fenêtre affiche du texte brut */
     private fun plainText(markdown: String) = markdown
         .replace(Regex("""\*\*|__|`"""), "")
         .replace(Regex("""(?m)^#+\s*"""), "")
@@ -101,8 +104,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     private fun downloadAndInstall(release: Release) {
         if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) {
-            // Android 8+: the user has to allow this app to install packages once,
-            // the update resumes when they come back (see resumePending)
+            // Android 8+ : l'utilisateur autorise une fois l'appli à installer des paquets,
+            // la mise à jour reprend à son retour (voir resumePending)
             pendingRelease = release
             toast(R.string.tv_update_allow_install)
             try {
@@ -185,10 +188,10 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         @Volatile
         private var downloading = false
 
-        /** Update waiting for the "install unknown apps" permission */
+        /** Mise à jour en attente de l'autorisation « applis inconnues » */
         private var pendingRelease: Release? = null
 
-        /** Called from MainActivity.onResume: continue the update once the permission is granted */
+        /** Appelée par MainActivity.onResume : reprend la mise à jour une fois l'autorisation donnée */
         fun resumePending(activity: AppCompatActivity) {
             val release = pendingRelease ?: return
             if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) return
@@ -196,7 +199,10 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             TvUpdateChecker(activity).downloadAndInstall(release)
         }
 
-        /** Same scheme as tvVersionCode() in app/build.gradle.kts: 2.7.4 -> 2070400, 2.7.4.3 -> 2070403 */
+        /**
+         * Même calcul que tvVersionCode() dans app/build.gradle.kts, qui doit rester identique :
+         * 2.7.4 -> 2070400, 2.7.4.3 -> 2070403 (verrouillé par TvUpdateCheckerTest)
+         */
         @Suppress("MagicNumber")
         fun versionCodeOf(versionName: String): Int {
             val parts = versionName.split('.').map { it.toIntOrNull() ?: 0 }

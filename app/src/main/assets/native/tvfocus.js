@@ -1,8 +1,8 @@
-// TV build: safety net for D-pad navigation on top of jellyfin-web's focusManager.
-// - Up on the top row of a page reaches the header (tabs, search, user menu) even when a
-//   full-bleed banner starts under the header, which hides it from spatial navigation.
-// - Down from the header goes back into the page.
-// - Focus is never left on <body> (nothing highlighted, remote seems dead).
+// Version TV : filet de sécurité pour la navigation à la télécommande, en plus du focusManager de jellyfin-web.
+// - Haut sur la première ligne d'une page atteint l'en-tête (onglets, recherche, menu utilisateur) même quand une
+//   bannière pleine largeur commence sous l'en-tête, ce qui le cache à la navigation spatiale.
+// - Bas depuis l'en-tête revient dans la page.
+// - Le focus n'est jamais laissé sur <body> (rien de surligné, la télécommande semble morte).
 (() => {
     const FOCUSABLE = 'button:not([disabled]), a[href], input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
     const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -33,13 +33,13 @@
     const pageTarget = () => {
         const page = document.querySelector('.page:not(.hide), .mainAnimatedPage:not(.hide)') || document.body;
         const visible = (el) => isVisible(el) && !el.closest('.skinHeader');
-        // Prefer the content (cards) over side widgets like the alphabet picker
+        // Préférer le contenu (cartes) aux widgets latéraux comme le sélecteur alphabétique
         return [...page.querySelectorAll('.card')].find(visible)
             || [...page.querySelectorAll(FOCUSABLE)].find((el) => visible(el) && !el.closest('.alphaPicker'))
             || null;
     };
 
-    // New page with nothing focused (e.g. opening a folder): focus its first item
+    // Nouvelle page sans rien de focalisé (ex. ouverture d'un dossier) : focaliser son premier élément
     window.addEventListener('hashchange', () => {
         setTimeout(() => {
             const a = document.activeElement;
@@ -47,9 +47,9 @@
         }, 1200);
     });
 
-    // Header avatar: the server always sends user images at 1024px (size parameters are ignored)
-    // and the WebView shrinks them ~20x without smoothing, which looks jagged on the TV. Downscale
-    // them once on a canvas, by halves with high quality smoothing, and show that instead.
+    // Avatar de l'en-tête : le serveur envoie toujours les images d'utilisateur en 1024 px (les paramètres de taille sont ignorés)
+    // et le WebView les réduit ~20 fois sans lissage, ce qui est crénelé sur la TV. On les réduit
+    // une fois sur un canvas, par moitiés avec lissage de haute qualité, et on affiche le résultat.
     const avatarCache = new Map();
     const downscaled = (url, size) => {
         // Clé avec la taille : une image réduite trop petite ne doit pas resservir en plus grand
@@ -90,12 +90,12 @@
         }
         return avatarCache.get(key);
     };
-    // Jellyfin rewrites the header button (user change, page change): check it regularly
+    // Jellyfin réécrit le bouton de l'en-tête (changement d'utilisateur, de page) : le vérifier régulièrement
     setInterval(() => {
         document.querySelectorAll('.headerUserButton .headerUserButtonRound').forEach((el) => {
             const match = /url\(["']?(https?:[^"')]+)["']?\)/.exec(el.style.backgroundImage);
             if (!match) return;
-            // 2x the size it is drawn at on the screen
+            // 2 fois la taille d'affichage à l'écran
             const onScreen = el.getBoundingClientRect().width * devicePixelRatio * (window.visualViewport?.scale || 1);
             // En-tête masqué (largeur 0) : attendre qu'il s'affiche pour connaître la vraie taille
             if (!onScreen) return;
@@ -105,8 +105,8 @@
         });
     }, 1000);
 
-    // Home "editor's choice" banner: focus sits on the slide's "Regarder" button and
-    // Left/Right switch slides (the on-screen arrows are hidden, see style below)
+    // Bannière « choix de l'éditeur » de l'accueil : le focus est sur le bouton « Regarder » de la diapositive et
+    // Gauche/Droite changent de diapositive (les flèches à l'écran sont masquées, voir le style plus bas)
     const bannerOf = (el) => el?.closest?.('.editorsChoiceContainer .splide');
     const focusBannerButton = (splide) => {
         const slide = splide.querySelector('.splide__slide.is-active');
@@ -116,18 +116,18 @@
     const style = document.createElement('style');
     style.textContent = [
         '.layout-tv .editorsChoiceScrollButtonsContainer, .layout-tv .editorsChoicePlayPause { display: none !important; }',
-        // Same base size as the Samsung (Tizen) app: 27px instead of jellyfin's 20px TV default,
-        // better readable from the couch and identical on all the TVs
+        // Même taille de base que l'appli Samsung (Tizen) : 27 px au lieu des 20 px par défaut de jellyfin en mode TV,
+        // plus lisible depuis le canapé et identique sur toutes les TV
         'html.layout-tv { font-size: 27px !important; }',
-        // Seerr cards are focused on their poster, give them the same frame as regular cards
+        // Les cartes Seerr sont focalisées sur leur affiche, leur donner le même cadre que les cartes ordinaires
         '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
-        // Jellyfin Enhanced pause screen: its close button only has a hover style
+        // Écran de pause de Jellyfin Enhanced : son bouton de fermeture n'a qu'un style au survol
         '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
     ].join('\n');
     document.head.appendChild(style);
 
-    // Light mode on old devices (Android 9 and below, e.g. 2017 TVs): blur behind panels and big
-    // shadows are the most expensive effects for their GPU, drop them
+    // Mode clair sur vieux appareils (Android 9 et moins, ex. TV de 2017) : le flou derrière les panneaux et les grandes
+    // ombres sont les effets les plus coûteux pour leur GPU, on les retire
     const androidVersion = Number((/Android (\d+)/.exec(navigator.userAgent) || [])[1]);
     if (androidVersion && androidVersion <= 9) {
         document.documentElement.classList.add('tv-lite');
@@ -146,19 +146,19 @@
         }
     });
 
-    // Autoplay can switch slides while one is focused: keep the focus on the visible slide
+    // La lecture automatique peut changer de diapositive pendant qu'une est focalisée : garder le focus sur la diapositive visible
     setInterval(() => {
         const splide = bannerOf(document.activeElement);
         if (splide && !document.activeElement.closest('.splide__slide.is-active')) focusBannerButton(splide);
     }, 400);
 
-    // Jellyfin Enhanced Seerr cards: the poster is the focus target (not the small title link,
-    // which only opens the Seerr website), OK shows the overview and focuses "Demander"
+    // Cartes Seerr de Jellyfin Enhanced : l'affiche est la cible du focus (pas le petit lien du titre,
+    // qui n'ouvre que le site de Seerr), OK affiche le résumé et focalise « Demander »
     let seerrPending = false;
     const fixSeerrCards = () => {
         seerrPending = false;
         document.querySelectorAll('.jellyseerr-card .jellyseerr-poster-image:not(.focusable)').forEach((p) => p.classList.add('focusable'));
-        // Links to the Seerr website: there is no browser on a TV box
+        // Liens vers le site de Seerr : il n'y a pas de navigateur sur un boîtier TV
         document.querySelectorAll('.jellyseerr-card a.jellyseerr-more-info-link[href], a.je-request-external-link[href]').forEach((a) => {
             a.removeAttribute('href');
             a.tabIndex = -1;
@@ -181,12 +181,12 @@
         btn.focus();
     }, true);
 
-    // Plugin modals (e.g. Seerr request dialog) are not jellyfin dialogs, so spatial navigation
-    // would leave them for the page behind: navigate inside the topmost open modal instead
-    // A jellyfin dialog (e.g. the list opened by a <select>) on top of the modal handles its own keys
+    // Les fenêtres modales de plugins (ex. la demande Seerr) ne sont pas des dialogues jellyfin, donc la navigation spatiale
+    // les quitterait pour la page derrière : on navigue à l'intérieur de la modale ouverte la plus haute
+    // Un dialogue jellyfin (ex. la liste ouverte par un <select>) au-dessus de la modale gère lui-même ses touches
     const jellyfinDialogOpen = () => [...document.querySelectorAll('.dialogContainer .dialog')].some((d) => d.getBoundingClientRect().width > 0 && getComputedStyle(d).visibility !== 'hidden');
-    // Scanning the whole page for [class*="-modal"] cost ~9 ms per call on the Freebox and runs on
-    // every key and focus change: keep the candidates up to date from DOM mutations instead
+    // Parcourir toute la page à la recherche de [class*="-modal"] coûtait ~9 ms par appel sur la Freebox et se produit à
+    // chaque touche et changement de focus : on tient plutôt les candidats à jour à partir des mutations du DOM
     const MODAL_SELECTOR = '[class*="-modal"], #jellyfin-enhanced-panel';
     const modalCandidates = new Set(document.querySelectorAll(MODAL_SELECTOR));
     const isModalCandidate = (el) => el.id === 'jellyfin-enhanced-panel' || (el.getAttribute('class') || '').includes('-modal');
@@ -246,14 +246,14 @@
         return best;
     };
 
-    // Remember where the focus was before a modal opened, to restore it on close
+    // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
         if (e.target instanceof HTMLElement && !openModal()?.contains(e.target)) focusBeforeModal = e.target;
     });
 
-    // <select> inside a plugin modal: jellyfin's own list closes through history.back(), which
-    // also closes the plugin modal. Use a small list drawn inside the modal instead.
+    // <select> dans une modale de plugin : la liste propre à jellyfin se ferme par history.back(), ce qui
+    // ferme aussi la modale du plugin. On utilise à la place une petite liste dessinée dans la modale.
     let picker = null;
     const closePicker = (apply) => {
         if (!picker) return;
@@ -300,7 +300,7 @@
         e.stopImmediatePropagation();
         openPicker(select, modal);
     }, true);
-    // Block the mouse/touch path too (jellyfin opens its list on click)
+    // Bloquer aussi le chemin souris/tactile (jellyfin ouvre sa liste au clic)
     document.addEventListener('click', (e) => {
         const modal = openModal();
         if (modal && e.target.tagName === 'SELECT' && modal.contains(e.target)) {
@@ -310,10 +310,10 @@
         }
     }, true);
 
-    // Panels opened from a header button (active streams...): plugins show them as floating
-    // boxes, not dialogs. Focus goes inside, arrows stay inside, Back closes them.
-    // The NotifySync bell (6.0.1.5+) handles the remote itself in TV mode: leave it alone, Back
-    // only has to reach it as the Escape key it listens to.
+    // Panneaux ouverts depuis un bouton de l'en-tête (flux actifs...) : les plugins les affichent comme des boîtes
+    // flottantes, pas des dialogues. Le focus entre dedans, les flèches y restent, Retour les ferme.
+    // La cloche NotifySync (6.0.1.5+) gère elle-même la télécommande en mode TV : on n'y touche pas, Retour
+    // doit seulement lui parvenir sous forme de la touche Échap qu'elle écoute.
     const NOTIFYSYNC_OPENER = '#netflix-bell';
     const notifySyncOpen = () => document.getElementById('notification-dropdown')?.style.display === 'flex';
     let panel = null; // { el, opener }
@@ -370,7 +370,7 @@
     const closePanel = () => {
         const p = panelOpen();
         if (!p) return false;
-        // The panel's own close button, not the per-item ones (e.g. "dismiss notification")
+        // Le bouton de fermeture du panneau lui-même, pas ceux de chaque élément (ex. « ignorer la notification »)
         const close = [...p.el.querySelectorAll('button')].find((b) => isVisible(b)
             && !b.closest('.dropdown-item, .list-container, [class*="-item"], [class*="card"]')
             && (/close|fermer/i.test(`${b.className} ${b.title} ${b.getAttribute('aria-label') || ''}`) || (b.innerText || '').trim() === 'close'));
@@ -381,12 +381,12 @@
         return true;
     };
 
-    // When a plugin modal closes by itself (Annuler, Demander...), give the focus back
+    // Quand une modale de plugin se ferme seule (Annuler, Demander...), rendre le focus
     let modalWasOpen = false;
     setInterval(() => {
         const modal = openModal();
         const open = !!modal;
-        // Just opened and the focus stayed on the page behind: move it inside
+        // Vient de s'ouvrir et le focus est resté sur la page derrière : le déplacer à l'intérieur
         if (open && !modalWasOpen && !modal.contains(document.activeElement)) {
             [...modal.querySelectorAll(FOCUSABLE)].find(isVisible)?.focus();
         }
@@ -412,9 +412,9 @@
                 closePauseScreen();
                 return true;
             }
-            // Dialogs shown in jellyfin's dialog container by plugins (e.g. InPlayerEpisodePreview)
-            // have no history entry: Back would leave the page. Close the top one like a click
-            // outside it does (jellyfin's own dialogs handle that the same way).
+            // Dialogues affichés par des plugins dans le conteneur de dialogues de jellyfin (ex. InPlayerEpisodePreview)
+            // sans entrée d'historique : Retour quitterait la page. On ferme le plus haut comme le fait un clic
+            // à l'extérieur (les dialogues propres à jellyfin le gèrent de la même façon).
             // Le bouton de fermeture du dialogue d'abord : Échap devient « retour » chez jellyfin et
             // quitterait la page pour un dialogue de plugin sans entrée d'historique. Sinon Échap,
             // sur lequel se ferment les dialogues de jellyfin (menus sous-titres/audio…).
@@ -457,14 +457,14 @@
         }
     }, true);
 
-    // Jellyfin Enhanced pause screen: arrows went through it to the player behind (seek +30 s,
-    // focus on the hidden controls). Keep them on the screen: Up/Right reach its close button,
-    // Down/Left come back, OK resumes the video (or closes the screen from the close button).
+    // Écran de pause de Jellyfin Enhanced : les flèches le traversaient jusqu'au lecteur derrière (avance de 30 s,
+    // focus sur les commandes masquées). On les garde sur l'écran : Haut/Droite atteignent son bouton de fermeture,
+    // Bas/Gauche reviennent, OK reprend la vidéo (ou ferme l'écran depuis le bouton de fermeture).
     const pauseScreen = () => (document.documentElement.classList.contains('pause-screen-active')
         ? document.getElementById('pause-screen-overlay') : null);
 
-    // Paused with the controls hidden and the focus nowhere (remote's play/pause key, pause screen
-    // closed): show the controls, the check below then puts the focus on Play/Pause
+    // En pause, commandes masquées et focus nulle part (touche lecture/pause de la télécommande, écran de pause
+    // fermé) : afficher les commandes, la vérification ci-dessous met alors le focus sur Lecture/Pause
     const showOsdIfLost = () => {
         if (!location.hash.startsWith('#/video') || visibleOsd() || pauseScreen()) return;
         const a = document.activeElement;
@@ -497,8 +497,8 @@
         }
     }, true);
 
-    // Video player: when the controls show up the focus goes to Play/Pause (not the seek bar),
-    // Up from the seek bar and Down from the top bar come back to it
+    // Lecteur vidéo : quand les commandes apparaissent, le focus va sur Lecture/Pause (pas la barre de progression),
+    // Haut depuis la barre de progression et Bas depuis la barre du haut y reviennent
     const visibleOsd = () => (location.hash.startsWith('#/video')
         ? document.querySelector('.videoOsdBottom:not(.videoOsdBottom-hidden)') : null);
     let osdWasVisible = false;
@@ -529,15 +529,15 @@
         if ((dir === 'up' && a?.classList.contains('osdPositionSlider'))
             || (dir === 'down' && a?.closest?.('.skinHeader'))
             || !a || a === document.body) {
-            // preventDefault only: jellyfin's spatial navigation skips the key, but the player
-            // still sees it and keeps the controls on screen (stopping it let them hide after 3 s)
+            // preventDefault seulement : la navigation spatiale de jellyfin ignore la touche, mais le lecteur
+            // la voit encore et garde les commandes affichées (l'arrêter les laissait se masquer après 3 s)
             e.preventDefault();
             play.focus();
         }
     }, true);
 
-    // Video OSD: Left/Right walk the row of buttons instead of jumping onto the full-width
-    // progress slider placed under them
+    // OSD vidéo : Gauche/Droite parcourent la rangée de boutons au lieu de sauter sur le curseur de
+    // progression pleine largeur placé dessous
     window.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         const current = document.activeElement;
@@ -553,13 +553,13 @@
             })
             .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
         const next = row[row.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1)];
-        // preventDefault only, so the player still resets its 3 s hide timer (see above)
+        // preventDefault seulement, pour que le lecteur remette à zéro son minuteur de masquage de 3 s (voir plus haut)
         e.preventDefault();
         next?.focus();
     }, true);
 
-    // Down from the header lands on the banner when it is on screen (its slides start under
-    // the header, so spatial navigation would skip it)
+    // Bas depuis l'en-tête arrive sur la bannière quand elle est à l'écran (ses diapositives commencent sous
+    // l'en-tête, donc la navigation spatiale la sauterait)
     window.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowDown' || !document.activeElement?.closest?.('.skinHeader')) return;
         const splide = [...document.querySelectorAll('.editorsChoiceContainer .splide')].find((s) => {
@@ -586,7 +586,7 @@
         if (!dir || !e.isTrusted || notifySyncOpen()) return;
         const before = document.activeElement;
 
-        // Let jellyfin-web move the focus first, then check whether it actually moved
+        // Laisser jellyfin-web déplacer le focus d'abord, puis vérifier s'il a vraiment bougé
         setTimeout(() => {
             const now = document.activeElement;
             const lost = !now || now === document.body;

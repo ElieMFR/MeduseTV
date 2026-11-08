@@ -1,7 +1,7 @@
-// TV build: always use the TV layout (remote/D-pad navigation) of jellyfin-web
+// Version TV : toujours utiliser la disposition TV (navigation télécommande/croix directionnelle) de jellyfin-web
 window.localStorage.setItem('layout', 'tv');
 
-// TV build: render at 1920px wide (like the Tizen/webOS apps), the WebView scales it to the screen
+// Version TV : afficher en 1920 px de large (comme les applis Tizen/webOS), le WebView met à l'échelle de l'écran
 (() => {
     const content = 'width=1920, user-scalable=no';
     let viewport = document.querySelector('meta[name=viewport]');
@@ -11,7 +11,7 @@ window.localStorage.setItem('layout', 'tv');
         document.head.appendChild(viewport);
     }
     viewport.content = content;
-    // jellyfin-web may rewrite the tag later, keep ours
+    // jellyfin-web peut réécrire la balise plus tard, garder la nôtre
     new MutationObserver(() => {
         if (viewport.content !== content) viewport.content = content;
     }).observe(viewport, { attributes: true, attributeFilter: ['content'] });
@@ -21,9 +21,9 @@ const features = [
     "castmenuhashchange",
     "clientsettings",
     "displaylanguage",
-    // TV build: no "downloadmanagement", "filedownload" (Download / Copy stream URL entries,
-    // download settings) nor "fileinput" (image upload): no use without a file manager or
-    // clipboard on a TV
+    // Version TV : ni « downloadmanagement », « filedownload » (entrées Télécharger / Copier l'URL du flux,
+    // réglages de téléchargement) ni « fileinput » (envoi d'image) : inutiles sans gestionnaire de fichiers ni
+    // presse-papiers sur une TV
     "exit",
     "externallinks",
     "htmlaudioautoplay",
@@ -42,7 +42,7 @@ const plugins = [
     'MediaSegmentsPlugin'
 ];
 
-// Add plugin loaders
+// Ajouter les chargeurs de plugins
 for (const plugin of plugins) {
     window[plugin] = async () => {
         const pluginDefinition = await import(`/native/${plugin}.js`);
@@ -120,16 +120,16 @@ window.NativeShell = {
 
 function getDeviceProfile(profileBuilder, item) {
     const profile = profileBuilder();
-    // TV build: the WebView on Android TV boxes decodes MP3 badly (crackling, saturated),
-    // so audio-only MP3 is never direct played: the server sends AAC instead
+    // Version TV : le WebView des boîtiers Android TV décode mal le MP3 (grésillements, saturation),
+    // donc le MP3 audio seul n'est jamais lu en direct : le serveur envoie de l'AAC à la place
     const withoutMp3 = (list) => (list || '').split(',').filter((c) => c && c !== 'mp3').join(',');
     profile.DirectPlayProfiles = (profile.DirectPlayProfiles || []).flatMap((p) => {
         if (p.Type !== 'Audio') return [p];
         if (p.Container === 'mp3' || p.AudioCodec === 'mp3') return [];
         return [{ ...p, Container: withoutMp3(p.Container), ...(p.AudioCodec ? { AudioCodec: withoutMp3(p.AudioCodec) } : {}) }];
     });
-    // Transcoded audio as one continuous AAC stream: HLS segments stitched by the WebView
-    // sound choppy with an echo on these boxes
+    // Audio transcodé en un seul flux AAC continu : les segments HLS recollés par le WebView
+    // sonnent saccadés avec un écho sur ces boîtiers
     profile.TranscodingProfiles = (profile.TranscodingProfiles || []).map((t) => (
         t.Type === 'Audio' ? { ...t, Container: 'aac', AudioCodec: 'aac', Protocol: 'http' } : t
     ));

@@ -8,16 +8,16 @@ import java.io.ByteArrayInputStream
 import java.util.Locale
 
 /**
- * TV build: server plugins add their scripts to the web client (JellyfinEnhanced/script,
- * MediaCarousel/media-carousel.js...). Remember which ones this server uses, and let each TV
- * turn them off: a turned off plugin gets an empty answer for everything under its path, so its
- * script is neither downloaded nor run.
+ * Version TV : les plugins du serveur ajoutent leurs scripts au client web (JellyfinEnhanced/script,
+ * MediaCarousel/media-carousel.js...). On retient ceux que ce serveur utilise et chaque TV peut
+ * les désactiver : un plugin désactivé reçoit une réponse vide pour tout ce qui est sous son chemin,
+ * donc son script n'est ni téléchargé ni exécuté.
  */
 object TvPlugins {
     private const val PREF_SEEN = "tv_plugins_seen"
     private const val PREF_ENABLED_PREFIX = "tv_plugin_"
 
-    // Scripts served from a CDN but belonging to a plugin
+    // Scripts servis par un CDN mais appartenant à un plugin
     private val CDN_PLUGINS = mapOf("cdn.jsdelivr.net/gh/intro-skipper/" to "IntroSkipper")
     private val NOT_PLUGINS = setOf("web", "native")
     private val SCRIPT_NAMES = setOf("script", "clientscript")
@@ -41,7 +41,7 @@ object TvPlugins {
     fun seen(context: Context): List<String> =
         prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty().sortedBy { label(it).lowercase(Locale.ROOT) }
 
-    /** @return an empty answer when [url] belongs to a plugin turned off on this TV, null otherwise */
+    /** @return une réponse vide si [url] appartient à un plugin désactivé sur cette TV, null sinon */
     fun intercept(context: Context, server: Uri, url: Uri): WebResourceResponse? {
         val plugin = pluginOf(server, url) ?: return null
         val prefs = prefs(context)
@@ -53,14 +53,15 @@ object TvPlugins {
     private fun pluginOf(server: Uri, url: Uri): String? {
         val hostAndPath = "${url.host}${url.path}"
         CDN_PLUGINS.entries.firstOrNull { hostAndPath.startsWith(it.key) }?.let { return it.value }
-        // Other hosts (CDN libraries, Google cast) are not plugins
+        // Les autres hôtes (bibliothèques sur CDN, Google cast) ne sont pas des plugins
         // Hôte comparé sans la casse : l'adresse saisie peut avoir des majuscules, Chromium les retire
         if (!url.host.equals(server.host, ignoreCase = true) || url.portOrDefault() != server.portOrDefault()) return null
-        // Path relative to the server, which may live under a base path (e.g. /jellyfin)
+        // Chemin relatif au serveur, qui peut se trouver sous un chemin de base (ex. /jellyfin)
         val segments = url.pathSegments.drop(server.pathSegments.size)
         val first = segments.firstOrNull() ?: return null
         if (segments.size < 2 || first.lowercase(Locale.ROOT) in NOT_PLUGINS) return null
-        // Only paths a plugin was seen loading a script from: avoids taking API calls for plugins
+        // Seulement les chemins d'où un plugin a été vu charger un script :
+        // évite de prendre des appels d'API pour des plugins
         return first.takeIf { isScript(url) || it in knownPlugins }
     }
 

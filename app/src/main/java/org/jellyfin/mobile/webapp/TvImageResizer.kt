@@ -8,9 +8,10 @@ import java.net.URL
 import java.util.Locale
 
 /**
- * TV build: item images requested without any size limit (e.g. the home banner backdrops and
- * logos) come at full resolution, several MB each, which slow TVs take seconds to download and
- * decode. Ask the server for a 1920px wide version instead, which is all a 1080p UI can show.
+ * Version TV : les images d'éléments demandées sans limite de taille (ex. les fonds et logos de la
+ * bannière d'accueil) arrivent en pleine résolution, plusieurs Mo chacune, que les TV modestes
+ * mettent des secondes à télécharger et décoder. On demande au serveur une version de 1920 px de
+ * large, tout ce qu'une interface 1080p peut afficher.
  */
 object TvImageResizer {
     private const val MAX_WIDTH = "1920"
@@ -18,7 +19,7 @@ object TvImageResizer {
     private const val TIMEOUT_MS = 30_000
     private const val MAX_STALE_SECONDS = 30 * 24 * 3600
 
-    // e.g. /Items/<id>/Images/Backdrop/0 (lowercased)
+    // ex. /Items/<id>/Images/Backdrop/0 (en minuscules)
     private val ITEM_IMAGE_PATH = Regex(""".*/items/[^/]+/images/[^/]+(/\d+)?/?""")
     private val SIZE_PARAMETERS = setOf("maxwidth", "maxheight", "fillwidth", "fillheight", "width", "height")
 
@@ -30,7 +31,7 @@ object TvImageResizer {
         return url.queryParameterNames.none { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
     }
 
-    /** @return the resized image, or null to let the WebView load the original one */
+    /** @return l'image redimensionnée, ou null pour laisser le WebView charger l'originale */
     fun fetchResized(request: WebResourceRequest): WebResourceResponse? {
         val builder = request.url.buildUpon().appendQueryParameter("maxWidth", MAX_WIDTH)
         if (request.url.getQueryParameter("quality") == null) builder.appendQueryParameter("quality", QUALITY)
@@ -40,8 +41,8 @@ object TvImageResizer {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 request.requestHeaders.forEach { (name, value) -> setRequestProperty(name, value) }
-                // The "tag" parameter changes with the image, so a cached copy (HttpResponseCache,
-                // see JellyfinApplication) stays valid: use it without asking the server again
+                // Le paramètre « tag » change avec l'image : une copie en cache (HttpResponseCache,
+                // voir JellyfinApplication) reste donc valable, on l'utilise sans redemander au serveur
                 if (request.url.getQueryParameter("tag") != null) {
                     setRequestProperty("Cache-Control", "max-stale=$MAX_STALE_SECONDS")
                 }

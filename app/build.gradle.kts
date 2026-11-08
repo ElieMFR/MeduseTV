@@ -31,9 +31,9 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        // Separate package so the TV build installs next to the official mobile app
+        // Paquet distinct : la version TV s'installe à côté de l'appli mobile officielle
         applicationId = "org.jellyfin.mobile.tv"
-        // Releases (tag vX.Y.Z or vX.Y.Z.N + APK asset, all stable) checked by the in-app updater
+        // Releases (tag vX.Y.Z ou vX.Y.Z.N + APK joint, toutes stables) vérifiées par la mise à jour intégrée
         buildConfigField("String", "UPDATE_REPO_API", "\"https://gitlab.bmeouchi.fr/api/v1/repos/Elie/jellyfin-web-tv\"")
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
@@ -244,8 +244,10 @@ tasks {
 }
 
 /**
- * TV build version code, X.Y.Z or X.Y.Z.N (N = release counter, 0..99), all stable releases
- * (see TvUpdateChecker.versionCodeOf): 2.7.4 -> 2070400, 2.7.4.3 -> 2070403
+ * Code de version de la version TV, X.Y.Z ou X.Y.Z.N (N = compteur de publication, 0 à 99), toutes stables :
+ * 2.7.4 -> 2070400, 2.7.4.3 -> 2070403.
+ * Doit rester identique à TvUpdateChecker.versionCodeOf (Gradle ne peut pas importer le code de l'appli) ;
+ * verrouillé par TvUpdateCheckerTest.
  */
 fun tvVersionCode(versionName: String): Int {
     val parts = versionName.split('.').map { it.toIntOrNull() ?: 0 }
