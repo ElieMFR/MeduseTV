@@ -14,6 +14,7 @@ import org.koin.androidx.fragment.koin.fragmentFactory
 import org.koin.core.context.startKoin
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
 
 @Suppress("unused")
 class JellyfinApplication : Application() {
@@ -31,7 +32,7 @@ class JellyfinApplication : Application() {
         }
 
         // TV build: disk cache for the images TvImageResizer fetches outside of the WebView cache
-        HttpResponseCache.install(File(cacheDir, "tv-images"), TV_IMAGE_CACHE_BYTES)
+        installTvImageCache(File(cacheDir, "tv-images"), TV_IMAGE_CACHE_BYTES)
 
         startKoin {
             androidContext(this@JellyfinApplication)
@@ -47,5 +48,18 @@ class JellyfinApplication : Application() {
 
     private companion object {
         const val TV_IMAGE_CACHE_BYTES = 100L * 1024 * 1024
+    }
+}
+
+/**
+ * Ce cache est facultatif : si le stockage est plein ou illisible, l'appli démarre sans lui au lieu de planter
+ * à chaque lancement (`HttpResponseCache.install` lève `IOException`).
+ * internal : appelée directement par les tests.
+ */
+internal fun installTvImageCache(directory: File, maxBytes: Long) {
+    try {
+        HttpResponseCache.install(directory, maxBytes)
+    } catch (e: IOException) {
+        Timber.w(e, "Cache disque des images indisponible")
     }
 }
