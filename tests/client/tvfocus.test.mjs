@@ -1,0 +1,148 @@
+// Navigation à la télécommande dans les fenêtres de plugins (tvfocus.js) : `isVisible` et `moveInside`,
+// exécutés sur tvfocus.js lui-même. Les deux fonctions sont découpées dans le fichier entre deux repères puis
+// évaluées avec des éléments simulés (position, taille, visibilité), sans navigateur ni jsdom ni dépendance npm.
+// Même principe que tests/client/bell.test.mjs de NotifySync.
+//
+// Lancer :  node --test tests/client/tvfocus.test.mjs
+// Essayer une copie modifiée de tvfocus.js :  TVFOCUS_JS=chemin/vers/copie.js node --test tests/client/tvfocus.test.mjs
+// Si tvfocus.js change de forme, le test échoue avec « repère introuvable » : mettre les repères à jour.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const chemin = process.env.TVFOCUS_JS || fileURLToPath(new URL('../../app/src/main/assets/native/tvfocus.js', import.meta.url));
+// Le fichier est en CRLF dans l'arbre de travail Windows : les repères sont cherchés avec des fins de ligne LF
+const source = readFileSync(chemin, 'utf8').replace(/\r\n/g, '\n');
+
+// Texte de `source` depuis `debut` jusqu'à `fin` compris (ou exclu si `inclure` est faux)
+function decouper(debut, fin, inclure = false) {
+    const a = source.indexOf(debut);
+    const b = source.indexOf(fin, a);
+    if (a < 0 || b < 0) throw new Error(`repère introuvable dans ${chemin} : « ${(a < 0 ? debut : fin).trim()} »`);
+    return source.slice(a, inclure ? b + fin.length : b);
+}
+
+const code = [
+    decouper('    const FOCUSABLE', '    const inOverlay'), // FOCUSABLE, KEYS, isVisible
+    decouper('    const moveInside', '        return best;\n    };\n', true),
+].join('\n');
+
+// Écran de la TV : 1920 x 1080 (viewport fixé par nativeshell.js)
+const fenetre = { innerWidth: 1920, innerHeight: 1080 };
+const getComputedStyle = (el) => ({ visibility: el.visibility });
+const { FOCUSABLE, isVisible, moveInside } = new Function(
+    'window',
+    'getComputedStyle',
+    `${code}\nreturn { FOCUSABLE, isVisible, moveInside };`,
+)(fenetre, getComputedStyle);
+
+// Élément simulé : coin haut-gauche (left, top), taille, et ce que jellyfin ou le navigateur en dirait
+function element(left, top, { largeur = 200, hauteur = 60, affiche = true, visibility = 'visible', nom = `${left},${top}` } = {}) {
+    return {
+        nom,
+        offsetParent: affiche ? {} : null, // null = display:none, ou dans un parent caché
+        visibility,
+        getBoundingClientRect: () => ({ left, top, width: largeur, height: hauteur, right: left + largeur, bottom: top + hauteur }),
+    };
+}
+
+// Conteneur simulé : moveInside l'interroge avec le sélecteur FOCUSABLE et reçoit les éléments dans l'ordre du DOM
+function conteneur(...elements) {
+    return {
+        querySelectorAll(selecteur) {
+            assert.equal(selecteur, FOCUSABLE, 'moveInside ne cherche que les éléments focalisables');
+            return elements;
+        },
+    };
+}
+
+test('isVisible : un élément affiché dans l\'écran est visible', () => {
+    assert.equal(isVisible(element(100, 100)), true);
+});
+
+test('isVisible : rien, ou un élément non affiché, n\'est pas visible', () => {
+    assert.equal(isVisible(null), false);
+    assert.equal(isVisible(undefined), false);
+    assert.equal(isVisible(element(100, 100, { affiche: false })), false);
+});
+
+test('isVisible : un élément sans largeur ou sans hauteur n\'est pas visible', () => {
+    assert.equal(isVisible(element(100, 100, { largeur: 0 })), false);
+    assert.equal(isVisible(element(100, 100, { hauteur: 0 })), false);
+});
+
+test('isVisible : visibility:hidden n\'est pas visible', () => {
+    assert.equal(isVisible(element(100, 100, { visibility: 'hidden' })), false);
+});
+
+test('isVisible : hors de l\'écran n\'est pas visible', () => {
+    assert.equal(isVisible(element(100, -200)), false, 'au-dessus');
+    assert.equal(isVisible(element(-300, 100)), false, 'à gauche');
+    assert.equal(isVisible(element(100, 1080)), false, 'sous le bord du bas');
+    assert.equal(isVisible(element(1920, 100)), false, 'au-delà du bord droit');
+});
+
+test('isVisible : un élément qui dépasse un peu du bord reste visible', () => {
+    assert.equal(isVisible(element(100, 1050)), true, 'bas coupé par le bord');
+    assert.equal(isVisible(element(100, -30)), true, 'haut coupé par le bord');
+});
+
+// Quatre éléments en grille :  A B
+//                              C D
+const A = element(100, 100, { nom: 'A' });
+const B = element(500, 100, { nom: 'B' });
+const C = element(100, 300, { nom: 'C' });
+const D = element(500, 300, { nom: 'D' });
+const grille = conteneur(A, B, C, D);
+
+test('moveInside : va vers l\'élément le plus proche dans la direction de la flèche', () => {
+    assert.equal(moveInside(grille, A, 'right'), B);
+    assert.equal(moveInside(grille, A, 'down'), C);
+    assert.equal(moveInside(grille, D, 'left'), C);
+    assert.equal(moveInside(grille, D, 'up'), B);
+});
+
+test('moveInside : rien dans cette direction, rien ne bouge (le focus reste)', () => {
+    assert.equal(moveInside(grille, A, 'left'), null);
+    assert.equal(moveInside(grille, A, 'up'), null);
+    assert.equal(moveInside(grille, D, 'right'), null);
+    assert.equal(moveInside(grille, D, 'down'), null);
+});
+
+test('moveInside : un élément sur la même ligne n\'est pas « en dessous »', () => {
+    // A et B ont le même centre vertical : Bas depuis A ne peut pas viser B
+    assert.equal(moveInside(conteneur(A, B), A, 'down'), null);
+    assert.equal(moveInside(conteneur(A, B), A, 'up'), null);
+});
+
+test('moveInside : l\'élément dans l\'axe gagne contre un élément un peu plus proche mais décalé', () => {
+    // Depuis A (centre 200,130), Bas : H est à 300 px dessous dans l'axe ; V est à 100 px dessous mais décalé de 400 px
+    // (score = distance + 2 x décalage : H vaut 300, V vaut 900)
+    const H = element(100, 400, { nom: 'H' });
+    const V = element(500, 200, { nom: 'V' });
+    assert.equal(moveInside(conteneur(A, V, H), A, 'down'), H);
+});
+
+test('moveInside : saute les éléments cachés', () => {
+    const cache = element(100, 300, { nom: 'cache', affiche: false });
+    const invisible = element(100, 400, { nom: 'invisible', visibility: 'hidden' });
+    const suivant = element(100, 500, { nom: 'suivant' });
+    assert.equal(moveInside(conteneur(A, cache, invisible, suivant), A, 'down'), suivant);
+});
+
+test('moveInside : le focus n\'est pas dans la fenêtre, on prend le premier élément visible', () => {
+    const ailleurs = element(900, 900, { nom: 'ailleurs' });
+    const cache = element(100, 100, { nom: 'cache', affiche: false });
+    assert.equal(moveInside(conteneur(cache, A, B), ailleurs, 'down'), A);
+    assert.ok(!moveInside(conteneur(cache), ailleurs, 'down'), 'fenêtre sans élément visible : rien à focaliser');
+});
+
+// Point 4 de l'audit du 2026-11-11, décision d'Elie en attente (../_jellyfin-kit/projets/jellyfin-android-tv/A-DECIDER.md) :
+// dans une fenêtre de plugin plus haute que l'écran (la fenêtre « Demander » d'une série à nombreuses saisons), ce qui est
+// sous le bord de l'écran est écarté par isVisible, donc Bas ne l'atteint jamais et scrollIntoView n'est jamais appelé.
+// `todo` : ce test échoue aujourd'hui et ne fait pas échouer la suite ; quand le comportement sera corrigé, il passera.
+test('moveInside : un élément sous le bord de l\'écran reste atteignable avec Bas', { todo: 'A-DECIDER n° 4 : décision en attente' }, () => {
+    const dernier = element(100, 1080 + 400, { nom: 'sous le bord' });
+    assert.equal(moveInside(conteneur(A, C, dernier), C, 'down'), dernier);
+});
