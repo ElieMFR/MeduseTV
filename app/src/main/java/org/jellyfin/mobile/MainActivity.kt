@@ -52,6 +52,11 @@ class MainActivity : AppCompatActivity() {
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
         private set
+
+    // Vrai une fois bindService appelé : onCreate s'arrête avant (boîte « WebView non prise en charge »), et
+    // unbindService lève IllegalArgumentException sur un service que l'activité n'a jamais lié
+    private var serviceBindRequested = false
+
     private val serviceConnection: ServiceConnection = object : ServiceConnection {
         override fun onServiceConnected(componentName: ComponentName, binder: IBinder) {
             serviceBinder = binder as? RemotePlayerService.ServiceBinder
@@ -130,6 +135,7 @@ class MainActivity : AppCompatActivity() {
 
         // Bind player service
         bindService(Intent(this, RemotePlayerService::class.java), serviceConnection, Service.BIND_AUTO_CREATE)
+        serviceBindRequested = true
 
         // Subscribe to activity events
         with(activityEventHandler) { subscribe() }
@@ -216,7 +222,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        unbindService(serviceConnection)
+        if (serviceBindRequested) unbindService(serviceConnection)
         chromecast.destroy()
         super.onDestroy()
     }
