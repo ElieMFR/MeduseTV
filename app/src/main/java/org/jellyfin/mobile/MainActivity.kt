@@ -152,8 +152,7 @@ class MainActivity : AppCompatActivity() {
         // Handle back presses
         onBackPressedDispatcher.addCallback(this, onBackPressed = onBackPressedCallback)
 
-        // Setup Chromecast
-        chromecast.initializePlugin(this)
+        // TV build: no Chromecast sender (the box has no Cast module), so the plugin is not initialised
     }
 
     override fun onStart() {

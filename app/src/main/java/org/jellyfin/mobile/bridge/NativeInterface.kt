@@ -74,7 +74,7 @@ class NativeInterface(private val context: Context) : KoinComponent {
     fun getCodecCapabilities(): String = deviceProfileBuilder.getWebCodecCapabilitiesJson()
 
     @JavascriptInterface
-    fun hasChromecast(): Boolean = BuildConfig.IS_PROPRIETARY
+    fun hasChromecast(): Boolean = false
 
     @JavascriptInterface
     fun enableFullscreen(): Boolean {
