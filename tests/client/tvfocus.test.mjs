@@ -138,11 +138,9 @@ test('moveInside : le focus n\'est pas dans la fenêtre, on prend le premier él
     assert.ok(!moveInside(conteneur(cache), ailleurs, 'down'), 'fenêtre sans élément visible : rien à focaliser');
 });
 
-// Point 4 de l'audit du 2026-11-11, décision d'Elie en attente (../_jellyfin-kit/projets/jellyfin-android-tv/A-DECIDER.md) :
-// dans une fenêtre de plugin plus haute que l'écran (la fenêtre « Demander » d'une série à nombreuses saisons), ce qui est
-// sous le bord de l'écran est écarté par isVisible, donc Bas ne l'atteint jamais et scrollIntoView n'est jamais appelé.
-// `todo` : ce test échoue aujourd'hui et ne fait pas échouer la suite ; quand le comportement sera corrigé, il passera.
-test('moveInside : un élément sous le bord de l\'écran reste atteignable avec Bas', { todo: 'A-DECIDER n° 4 : décision en attente' }, () => {
+// Point 4 de l'audit du 2026-11-11 : dans une fenêtre de plugin plus haute que l'écran (la fenêtre « Demander » d'une série
+// à nombreuses saisons), ce qui est sous le bord de l'écran doit rester atteignable avec Bas (isRendered, pas isVisible).
+test('moveInside : un élément sous le bord de l\'écran reste atteignable avec Bas', () => {
     const dernier = element(100, 1080 + 400, { nom: 'sous le bord' });
     assert.equal(moveInside(conteneur(A, C, dernier), C, 'down'), dernier);
 });

@@ -15,6 +15,14 @@
             && getComputedStyle(el).visibility !== 'hidden';
     };
 
+    // Comme isVisible, mais sans tenir compte du bord de l'écran : dans une fenêtre de plugin plus haute que l'écran,
+    // ce qui dépasse en bas doit rester atteignable (la page défile ensuite jusqu'à l'élément focalisé)
+    const isRendered = (el) => {
+        if (!el || el.offsetParent === null) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    };
+
     const inOverlay = (el) => !!el?.closest('.dialogContainer, .dialog, .actionSheet, .videoOsdBottom, .upNextDialog');
 
     const header = () => document.querySelector('.skinHeader');
@@ -218,8 +226,8 @@
     };
 
     const moveInside = (container, current, dir) => {
-        const items = [...container.querySelectorAll(FOCUSABLE)].filter(isVisible);
-        if (!items.includes(current)) return items[0];
+        const items = [...container.querySelectorAll(FOCUSABLE)].filter(isRendered);
+        if (!items.includes(current)) return items.find(isVisible) || items[0];
         const c = current.getBoundingClientRect();
         const cx = c.left + c.width / 2;
         const cy = c.top + c.height / 2;
