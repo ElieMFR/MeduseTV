@@ -169,7 +169,7 @@ val applicationModule = module {
         DefaultMediaSourceFactory(get<CacheDataSource.Factory>(), extractorsFactory)
     }
 
-    single(createdAtStart = true) { StorageManager(get(), get()) }
+    single { StorageManager(get(), get()) }
     single { DownloadManager(get(), get(), get(), get(), get()) }
     single { DownloadNotificationManager(get()) }
     single { DownloadQueue(get(), get(), get(), get(), get(), get()) }
