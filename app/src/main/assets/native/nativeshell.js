@@ -78,18 +78,6 @@ window.NativeShell = {
         window.NativeInterface.updateVolumeLevel(value);
     },
 
-    downloadFile(downloadInfo) {
-        window.NativeInterface.downloadFiles(JSON.stringify([downloadInfo]));
-    },
-
-    downloadFiles(downloadInfo) {
-        window.NativeInterface.downloadFiles(JSON.stringify(downloadInfo));
-    },
-
-    openDownloadManager() {
-        window.NativeInterface.openDownloadManager();
-    },
-
     openClientSettings() {
         window.NativeInterface.openClientSettings();
     },

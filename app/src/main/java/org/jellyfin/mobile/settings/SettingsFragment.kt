@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.webkit.WebView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -28,9 +27,7 @@ import de.Maxr1998.modernpreferences.preferences.choice.SelectionItem
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
-import org.jellyfin.mobile.app.StorageManager
 import org.jellyfin.mobile.databinding.FragmentSettingsBinding
-import org.jellyfin.mobile.downloads.DownloadMethod
 import org.jellyfin.mobile.update.TvUpdateChecker
 import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
@@ -46,19 +43,6 @@ import org.koin.android.ext.android.inject
 class SettingsFragment : Fragment(), BackPressInterceptor {
 
     private val appPreferences: AppPreferences by inject()
-    private val storageManager: StorageManager by inject()
-
-    private val storageLocationPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            val changed = storageManager.changeStorageLocation(uri)
-
-            // Update preference
-            if (changed && ::downloadLocationPreference.isInitialized) {
-                downloadLocationPreference.summary = storageManager.getStorageLocation()?.name
-                downloadLocationPreference.requestRebindAndHighlight()
-            }
-        }
-    }
 
     private val settingsAdapter: PreferencesAdapter by lazy { PreferencesAdapter(buildSettingsScreen()) }
     private lateinit var startLandscapeVideoInLandscapePreference: CheckBoxPreference
@@ -70,7 +54,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     private lateinit var directPlayAssPreference: Preference
     private lateinit var networkBufferPreference: Preference
     private lateinit var externalPlayerChoicePreference: Preference
-    private lateinit var downloadLocationPreference: Preference
 
     private var pluginsChanged = false
     private var restoreWebViewFocus: () -> Unit = {}
@@ -319,46 +302,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 }
             }
         }
-        categoryHeader(PREF_CATEGORY_DOWNLOADS) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_category_downloads
-        }
-
-        val downloadMethods = listOf(
-            SelectionItem(
-                DownloadMethod.WIFI_ONLY.intValue,
-                R.string.wifi_only,
-                R.string.wifi_only_summary,
-            ),
-            SelectionItem(
-                DownloadMethod.MOBILE_DATA.intValue,
-                R.string.mobile_data,
-                R.string.mobile_data_summary,
-            ),
-            SelectionItem(
-                DownloadMethod.MOBILE_AND_ROAMING.intValue,
-                R.string.mobile_data_and_roaming,
-                R.string.mobile_data_and_roaming_summary,
-            ),
-        )
-        singleChoice(Constants.PREF_DOWNLOAD_METHOD, downloadMethods) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.network_title
-            initialSelection = DownloadMethod.DEFAULT.intValue
-        }
-
-        downloadLocationPreference = pref(Constants.PREF_STORAGE_LOCATION) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            val location = storageManager.getStorageLocation()
-
-            titleRes = R.string.pref_download_location
-            summary = location?.name ?: getString(R.string.menu_item_none)
-
-            onClick {
-                storageLocationPicker.launch(location?.uri ?: storageManager.defaultStorageLocation)
-                false
-            }
-        }
         // TV build: inspect the web client over ADB (Chrome DevTools); it can read the session, so off by default
         categoryHeader(PREF_CATEGORY_TV_DEVELOPER) {
             titleRes = R.string.tv_developer_category
@@ -373,7 +316,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     companion object {
         const val PREF_CATEGORY_MUSIC_PLAYER = "pref_category_music"
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
-        const val PREF_CATEGORY_DOWNLOADS = "pref_category_downloads"
         const val PREF_TV_UPDATE = "pref_tv_update"
         const val PREF_CATEGORY_TV_PLUGINS = "pref_category_tv_plugins"
         const val PREF_CATEGORY_TV_DEVELOPER = "pref_category_tv_developer"

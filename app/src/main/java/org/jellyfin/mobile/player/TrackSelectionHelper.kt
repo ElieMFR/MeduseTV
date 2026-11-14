@@ -4,7 +4,6 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import org.jellyfin.mobile.player.source.ExternalSubtitleStream
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
-import org.jellyfin.mobile.player.source.LocalJellyfinMediaSource
 import org.jellyfin.mobile.utils.clearSelectionAndDisableRendererByType
 import org.jellyfin.mobile.utils.selectTrackByTypeAndGroup
 import org.jellyfin.sdk.model.api.MediaStream
@@ -138,15 +137,7 @@ class TrackSelectionHelper(
         }
 
         val player = viewModel.playerOrNull ?: return false
-        val deliveryMethod = when (mediaSource) {
-            is LocalJellyfinMediaSource -> when {
-                subtitleStream.isExternal -> SubtitleDeliveryMethod.EXTERNAL
-                else -> SubtitleDeliveryMethod.EMBED
-            }
-
-            else -> subtitleStream.deliveryMethod
-        }
-        when (deliveryMethod) {
+        when (subtitleStream.deliveryMethod) {
             SubtitleDeliveryMethod.ENCODE -> {
                 // Normally handled in selectSubtitleTrack(int) by restarting playback,
                 // initial selection is always considered successful

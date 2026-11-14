@@ -1,6 +1,5 @@
 package org.jellyfin.mobile.player.queue
 
-import android.net.Uri
 import androidx.annotation.CheckResult
 import androidx.core.net.toUri
 import androidx.lifecycle.LiveData
@@ -11,8 +10,6 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jellyfin.mobile.data.dao.DownloadDao
-import org.jellyfin.mobile.downloads.DownloadFileType
 import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
@@ -20,9 +17,7 @@ import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.source.ExternalSubtitleStream
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
-import org.jellyfin.mobile.player.source.LocalJellyfinMediaSource
 import org.jellyfin.mobile.player.source.MediaSourceResolver
-import org.jellyfin.mobile.player.source.PlaybackDetails
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.systemApi
@@ -48,7 +43,6 @@ class QueueManager(
     private val videosApi: VideosApi = apiClient.videosApi
     private val mediaSourceResolver: MediaSourceResolver by inject()
     private val deviceProfileBuilder: DeviceProfileBuilder by inject()
-    private val downloadDao: DownloadDao by inject()
     private val deviceProfile = deviceProfileBuilder.getDeviceProfile()
 
     private var currentQueue: List<UUID> = emptyList()
@@ -89,60 +83,15 @@ class QueueManager(
             }.getOrNull()
         }
 
-        when (playOptions.playFromDownloads) {
-            true -> playOptions.mediaSourceId?.let {
-                startDownloadPlayback(
-                    itemId = itemId,
-                    playWhenReady = true,
-                )
-            }
-            else -> startRemotePlayback(
-                itemId = itemId,
-                mediaSourceId = playOptions.mediaSourceId,
-                maxStreamingBitrate = maxStreamingBitrate,
-                startTime = playOptions.startPosition,
-                audioStreamIndex = playOptions.audioStreamIndex,
-                subtitleStreamIndex = playOptions.subtitleStreamIndex,
-                playWhenReady = true,
-            )
-        }
-
-        return null
-    }
-
-    private suspend fun startDownloadPlayback(
-        itemId: UUID,
-        startTime: Duration? = null,
-        audioStreamIndex: Int? = null,
-        subtitleStreamIndex: Int? = null,
-        playWhenReady: Boolean = true,
-    ): PlayerException? {
-        val download = withContext(Dispatchers.IO) {
-            downloadDao.getDownloadByItemId(itemId)
-        } ?: return PlayerException.UnsupportedContent()
-
-        val files = withContext(Dispatchers.IO) {
-            downloadDao.getFiles(download.id)
-        }
-
-        val mainFile = files.find { it.type == DownloadFileType.ITEM } ?: return PlayerException.NetworkFailure()
-
-        val mediaSource = LocalJellyfinMediaSource(
-            itemId = download.itemId,
-            item = download.item,
-            sourceInfo = download.item.mediaSources!!.first(),
-            playSessionId = download.id.toString(),
-            playbackDetails = PlaybackDetails(startTime, audioStreamIndex, subtitleStreamIndex),
-            remoteFileUri = mainFile.uri,
+        startRemotePlayback(
+            itemId = itemId,
+            mediaSourceId = playOptions.mediaSourceId,
+            maxStreamingBitrate = maxStreamingBitrate,
+            startTime = playOptions.startPosition,
+            audioStreamIndex = playOptions.audioStreamIndex,
+            subtitleStreamIndex = playOptions.subtitleStreamIndex,
+            playWhenReady = true,
         )
-        startTime?.let { duration -> mediaSource.startTime = duration }
-        audioStreamIndex?.let { index -> mediaSource.selectAudioStream(mediaSource.audioStreams[index]) }
-        subtitleStreamIndex?.let { index -> mediaSource.selectSubtitleStream(mediaSource.subtitleStreams[index]) }
-
-        _currentMediaSource.value = mediaSource
-
-        // Load new media source
-        viewModel.load(mediaSource, prepareStreams(mediaSource), playWhenReady)
 
         return null
     }
@@ -196,7 +145,6 @@ class QueueManager(
     fun tryRestartPlayback() {
         with(getCurrentMediaSourceOrNull()) {
             when (this) {
-                is LocalJellyfinMediaSource -> prepareStreams(this)
                 is RemoteJellyfinMediaSource -> prepareStreams(this)
                 null -> return
             }.let {
@@ -301,10 +249,6 @@ class QueueManager(
         resetPlaybackFallback()
 
         when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
-            is LocalJellyfinMediaSource -> startDownloadPlayback(
-                itemId = currentQueue[++currentQueueIndex],
-                playWhenReady = true,
-            )
             is RemoteJellyfinMediaSource -> startRemotePlayback(
                 itemId = currentQueue[++currentQueueIndex],
                 mediaSourceId = null,
@@ -323,10 +267,6 @@ class QueueManager(
      * a [MergingMediaSource] containing the mentioned media stream and all external subtitle streams.
      */
     @CheckResult
-    private fun prepareStreams(source: LocalJellyfinMediaSource): MediaSource {
-        return createDownloadVideoMediaSource(source.id, source.remoteFileUri)
-    }
-
     private fun prepareStreams(source: RemoteJellyfinMediaSource): MediaSource {
         val subtitleConfigurations = createExternalSubtitleMediaSources(source)
         return createVideoMediaSource(source, subtitleConfigurations)
@@ -422,19 +362,6 @@ class QueueManager(
         }.toList()
     }
 
-    @CheckResult
-    private fun createDownloadVideoMediaSource(mediaSourceId: String, fileUri: Uri): MediaSource {
-        val factory: MediaSource.Factory = get()
-
-        val mediaItem = MediaItem.Builder()
-            .setMediaId(mediaSourceId)
-            .setUri(fileUri)
-            .setCustomCacheKey(fileUri.toString())
-            .build()
-
-        return factory.createMediaSource(mediaItem)
-    }
-
     /**
      * Switch to the specified [audio stream][stream] and restart playback, for example while transcoding.
      *
@@ -446,13 +373,6 @@ class QueueManager(
         resetPlaybackFallback()
 
         when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
-            is LocalJellyfinMediaSource -> startDownloadPlayback(
-                itemId = currentMediaSource.itemId,
-                startTime = currentPlayState.position,
-                audioStreamIndex = stream.index,
-                subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
-                playWhenReady = currentPlayState.playWhenReady,
-            )
             is RemoteJellyfinMediaSource -> startRemotePlayback(
                 itemId = currentMediaSource.itemId,
                 mediaSourceId = currentMediaSource.id,
@@ -480,13 +400,6 @@ class QueueManager(
         resetPlaybackFallback()
 
         when (val mediaSource = getCurrentMediaSourceOrNull()) {
-            is LocalJellyfinMediaSource -> startDownloadPlayback(
-                itemId = mediaSource.itemId,
-                startTime = currentPlayState.position,
-                audioStreamIndex = mediaSource.selectedAudioStreamIndex,
-                subtitleStreamIndex = stream?.index ?: -1, // -1 disables subtitles, null would select the default subtitle
-                playWhenReady = currentPlayState.playWhenReady,
-            )
             is RemoteJellyfinMediaSource -> startRemotePlayback(
                 itemId = mediaSource.itemId,
                 mediaSourceId = mediaSource.id,
