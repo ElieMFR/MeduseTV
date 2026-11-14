@@ -24,7 +24,6 @@ import org.jellyfin.mobile.utils.initLocale
 import org.jellyfin.mobile.utils.inject
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import timber.log.Timber
-import java.io.Reader
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -58,7 +57,7 @@ abstract class JellyfinWebViewClient(
             // Load the chrome.cast.js library instead
             path.endsWith(Constants.CAST_SDK_PATH) -> assetsPathHandler.inject("native/chrome.cast.js")
             // TV build: full resolution images are too heavy for TVs, get a 1920px version
-            TvImageResizer.shouldResize(request) -> TvImageResizer.fetchResized(request)
+            TvImageResizer.shouldResize(request, serverUri) -> TvImageResizer.fetchResized(request)
             path.endsWith(Constants.SESSION_CAPABILITIES_PATH) -> {
                 coroutineScope.launch {
                     val credentials = suspendCoroutine { continuation ->
@@ -99,8 +98,8 @@ abstract class JellyfinWebViewClient(
         request: WebResourceRequest,
         errorResponse: WebResourceResponse,
     ) {
-        val errorMessage = errorResponse.data?.run { bufferedReader().use(Reader::readText) }
-        Timber.e("Received WebView HTTP %d error: %s", errorResponse.statusCode, errorMessage)
+        // Ni le corps de la réponse ni l'adresse complète (jeton, paramètres) ne vont dans les journaux
+        Timber.e("Received WebView HTTP %d error at %s", errorResponse.statusCode, request.url.path)
 
         if (request.isForMainFrame) onErrorReceived()
     }
@@ -118,7 +117,7 @@ abstract class JellyfinWebViewClient(
             WebViewFeature.isFeatureSupported(WebViewFeature.WEB_RESOURCE_ERROR_GET_CODE) -> error.errorCode
             else -> ERROR_UNKNOWN
         }
-        Timber.e("Received WebView error %d at %s: %s", errorCode, request.url.toString(), description)
+        Timber.e("Received WebView error %d at %s: %s", errorCode, request.url.path, description)
 
         // Abort on some specific error codes or when the request url matches the server url
         if (request.isForMainFrame) onErrorReceived()

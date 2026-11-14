@@ -20,6 +20,7 @@ import org.jellyfin.mobile.player.ui.PlayerFullscreenHelper
 import org.jellyfin.mobile.settings.SettingsFragment
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.extensions.addFragment
+import org.jellyfin.mobile.utils.isWebUrl
 import org.jellyfin.mobile.utils.requestDownload
 import org.jellyfin.mobile.webapp.WebappFunctionChannel
 import timber.log.Timber
@@ -67,6 +68,7 @@ class ActivityEventHandler(
                 supportFragmentManager.addFragment<PlayerFragment>(args)
             }
             is ActivityEvent.OpenUrl -> {
+                if (!isWebUrl(event.uri)) return
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, event.uri.toUri())
                     if (event.grantReadPermission) intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

@@ -13,6 +13,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.core.net.toUri
 import androidx.webkit.WebViewClientCompat
+import org.jellyfin.mobile.utils.isWebUrl
 import timber.log.Timber
 
 class JellyfinWebChromeClient(
@@ -62,6 +63,9 @@ class JellyfinWebChromeClient(
     internal fun openExternalUrl(context: Context, url: String): Boolean {
         // Some web views can try to open empty popups, we cannot infer an URL from those easily so ignore them
         if (url == "about:blank") return false
+
+        // Lien qui n'est pas une adresse web : ignoré, jamais confié à une autre appli
+        if (!isWebUrl(url)) return true
 
         // Une box TV n'a pas toujours de navigateur : sans application pour ouvrir le lien, startActivity lève
         // ActivityNotFoundException. Le lien est alors ignoré (et non chargé dans la fenêtre cachée) au lieu de planter l'appli.

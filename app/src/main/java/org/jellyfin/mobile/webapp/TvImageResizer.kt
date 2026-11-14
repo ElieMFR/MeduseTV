@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.webapp
 
+import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import timber.log.Timber
@@ -23,9 +24,28 @@ object TvImageResizer {
     private val ITEM_IMAGE_PATH = Regex(""".*/items/[^/]+/images/[^/]+(/\d+)?/?""")
     private val SIZE_PARAMETERS = setOf("maxwidth", "maxheight", "fillwidth", "fillheight", "width", "height")
 
-    fun shouldResize(request: WebResourceRequest): Boolean {
+    /**
+     * Seules les images du serveur Jellyfin sont redemandées : la requête reprend les en-têtes de la page
+     * (dont l'autorisation), elle ne doit jamais partir vers un autre hôte (affiche d'un service tiers).
+     */
+    internal fun isServerRequest(scheme: String?, host: String?, port: Int, serverScheme: String?, serverHost: String?, serverPort: Int): Boolean {
+        if (scheme == null || host == null || serverHost == null) return false
+        if (scheme.lowercase(Locale.ROOT) !in setOf("http", "https")) return false
+        return scheme.equals(serverScheme, ignoreCase = true) &&
+            host.equals(serverHost, ignoreCase = true) &&
+            effectivePort(scheme, port) == effectivePort(serverScheme, serverPort)
+    }
+
+    private fun effectivePort(scheme: String?, port: Int): Int = when {
+        port != -1 -> port
+        scheme.equals("https", ignoreCase = true) -> 443
+        else -> 80
+    }
+
+    fun shouldResize(request: WebResourceRequest, serverUri: Uri): Boolean {
         if (request.method != "GET") return false
         val url = request.url
+        if (!isServerRequest(url.scheme, url.host, url.port, serverUri.scheme, serverUri.host, serverUri.port)) return false
         val path = url.path?.lowercase(Locale.ROOT) ?: return false
         if (!path.matches(ITEM_IMAGE_PATH)) return false
         return url.queryParameterNames.none { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
