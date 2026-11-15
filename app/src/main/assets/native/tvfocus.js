@@ -560,12 +560,16 @@
 
     // Bas depuis l'en-tête arrive sur la bannière quand elle est à l'écran (ses diapositives commencent sous
     // l'en-tête, donc la navigation spatiale la sauterait)
+    // Une bannière vide (aucune diapositive active : serveur sans sélection, ou pas encore chargée) ne compte pas :
+    // sinon Bas est avalé et le focus reste dans l'en-tête, sans jamais atteindre les cartes
+    const visibleBanner = () => [...document.querySelectorAll('.editorsChoiceContainer .splide')].find((s) => {
+        const r = s.getBoundingClientRect();
+        return s.offsetParent !== null && r.height > 0 && r.top < window.innerHeight / 2 && r.bottom > 0
+            && !!s.querySelector('.splide__slide.is-active');
+    });
     window.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowDown' || !document.activeElement?.closest?.('.skinHeader')) return;
-        const splide = [...document.querySelectorAll('.editorsChoiceContainer .splide')].find((s) => {
-            const r = s.getBoundingClientRect();
-            return s.offsetParent !== null && r.height > 0 && r.top < window.innerHeight / 2 && r.bottom > 0;
-        });
+        const splide = visibleBanner();
         if (!splide) return;
         e.preventDefault();
         e.stopImmediatePropagation();

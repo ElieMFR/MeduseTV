@@ -26,16 +26,26 @@ function decouper(debut, fin, inclure = false) {
 const code = [
     decouper('    const FOCUSABLE', '    const inOverlay'), // FOCUSABLE, KEYS, isVisible
     decouper('    const moveInside', '        return best;\n    };\n', true),
+    decouper('    const visibleBanner', '    });\n', true),
 ].join('\n');
 
 // Écran de la TV : 1920 x 1080 (viewport fixé par nativeshell.js)
 const fenetre = { innerWidth: 1920, innerHeight: 1080 };
 const getComputedStyle = (el) => ({ visibility: el.visibility });
-const { FOCUSABLE, isVisible, moveInside } = new Function(
+// `document` simulé : visibleBanner l'interroge avec le sélecteur des bannières (rempli par chaque test)
+const page = { bannieres: [] };
+const document = {
+    querySelectorAll(selecteur) {
+        assert.equal(selecteur, '.editorsChoiceContainer .splide', 'visibleBanner ne cherche que les bannières');
+        return page.bannieres;
+    },
+};
+const { FOCUSABLE, isVisible, moveInside, visibleBanner } = new Function(
     'window',
     'getComputedStyle',
-    `${code}\nreturn { FOCUSABLE, isVisible, moveInside };`,
-)(fenetre, getComputedStyle);
+    'document',
+    `${code}\nreturn { FOCUSABLE, isVisible, moveInside, visibleBanner };`,
+)(fenetre, getComputedStyle, document);
 
 // Élément simulé : coin haut-gauche (left, top), taille, et ce que jellyfin ou le navigateur en dirait
 function element(left, top, { largeur = 200, hauteur = 60, affiche = true, visibility = 'visible', nom = `${left},${top}` } = {}) {
@@ -145,4 +155,36 @@ test('moveInside : le focus n\'est pas dans la fenêtre, on prend le premier él
 test('moveInside : un élément sous le bord de l\'écran reste atteignable avec Bas', { todo: 'A-DECIDER n° 4 : décision en attente' }, () => {
     const dernier = element(100, 1080 + 400, { nom: 'sous le bord' });
     assert.equal(moveInside(conteneur(A, C, dernier), C, 'down'), dernier);
+});
+
+// Bannière « choix de l'éditeur » simulée : position, taille, et présence d'une diapositive active
+function banniere({ top = 149, hauteur = 6, affichee = true, diapositive = true } = {}) {
+    return {
+        offsetParent: affichee ? {} : null,
+        getBoundingClientRect: () => ({ top, height: hauteur, bottom: top + hauteur }),
+        querySelector: (sel) => (sel === '.splide__slide.is-active' && diapositive ? {} : null),
+    };
+}
+
+test("visibleBanner : une bannière remplie, en haut de l'écran, est retenue", () => {
+    const b = banniere({ hauteur: 500, diapositive: true });
+    page.bannieres = [b];
+    assert.equal(visibleBanner(), b);
+});
+
+test("visibleBanner : une bannière vide (sans diapositive active) n'est pas retenue, Bas peut atteindre les cartes (D12)", () => {
+    page.bannieres = [banniere({ hauteur: 6, diapositive: false })];
+    assert.equal(visibleBanner(), undefined);
+});
+
+test("visibleBanner : cachée ou sous la moitié de l'écran, elle n'est pas retenue", () => {
+    page.bannieres = [banniere({ affichee: false, hauteur: 500 }), banniere({ top: 900, hauteur: 300 })];
+    assert.equal(visibleBanner(), undefined);
+});
+
+test("visibleBanner : parmi plusieurs bannières, la première remplie est retenue", () => {
+    const vide = banniere({ diapositive: false, hauteur: 500 });
+    const pleine = banniere({ diapositive: true, hauteur: 500 });
+    page.bannieres = [vide, pleine];
+    assert.equal(visibleBanner(), pleine);
 });
