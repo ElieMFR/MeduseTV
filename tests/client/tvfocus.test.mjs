@@ -28,6 +28,7 @@ const code = [
     decouper('    const moveInside', '        return best;\n    };\n', true),
     decouper('    const visibleBanner', '    });\n', true),
     decouper('    const JE_PAGES', '        return { next: moveInside(page, active, dir) };\n    };\n', true),
+    decouper('    const jeFocusKey', '        || same[Math.min(index, same.length - 1)];\n    };\n', true),
 ].join('\n');
 
 // Écran de la TV : 1920 x 1080 (viewport fixé par nativeshell.js)
@@ -41,11 +42,11 @@ const document = {
         return page.bannieres;
     },
 };
-const { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep } = new Function(
+const { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep, jeFocusKey, jeRestoreTarget } = new Function(
     'window',
     'getComputedStyle',
     'document',
-    `${code}\nreturn { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep };`,
+    `${code}\nreturn { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep, jeFocusKey, jeRestoreTarget };`,
 )(fenetre, getComputedStyle, document);
 
 // Élément simulé : coin haut-gauche (left, top), taille, et ce que jellyfin ou le navigateur en dirait
@@ -216,4 +217,39 @@ test('jePageStep : Haut, Bas et les éléments hors de ces pages ne sont pas tou
     assert.equal(jePageStep(dansPage(a, conteneur(a)), 'down'), null);
     assert.equal(jePageStep(dansPage(element(0, 0), null), 'right'), null);
     assert.equal(jePageStep(null, 'right'), null);
+});
+
+// Page Demandes reconstruite par le plugin (innerHTML) : retrouver le bouton qui avait le focus (sondage de 30 s)
+function bouton(cls, data = {}, text = '') {
+    return { classList: [cls], dataset: data, textContent: text };
+}
+const pageDe = (...boutons) => ({ querySelectorAll: (sel) => boutons.filter((b) => `.${b.classList[0]}` === sel) });
+
+test('jeRestoreTarget : après reconstruction, le bouton est retrouvé par son identifiant, pas par sa place', () => {
+    const avant = bouton('je-request-remove-btn', { requestId: '42' });
+    const cle = jeFocusKey(avant);
+    const autre = bouton('je-request-remove-btn', { requestId: '7' });
+    const meme = bouton('je-request-remove-btn', { requestId: '42' });
+    // la liste a changé : le bouton 42 est maintenant en deuxième position (il était en première)
+    assert.equal(jeRestoreTarget(pageDe(autre, meme), cle, 0), meme);
+});
+
+test('jeRestoreTarget : un bouton sans data-* (filtre) est retrouvé par son texte', () => {
+    const cle = jeFocusKey(bouton('je-requests-tab', {}, 'Disponible'));
+    const a = bouton('je-requests-tab', {}, 'Tous');
+    const b = bouton('je-requests-tab', {}, 'Disponible');
+    assert.equal(jeRestoreTarget(pageDe(a, b), cle, 4), b);
+});
+
+test('jeRestoreTarget : si la carte a disparu, le voisin du même rang reçoit le focus (jamais <body>)', () => {
+    const cle = jeFocusKey(bouton('je-request-remove-btn', { requestId: '42' }));
+    const x = bouton('je-request-remove-btn', { requestId: '1' });
+    const y = bouton('je-request-remove-btn', { requestId: '2' });
+    assert.equal(jeRestoreTarget(pageDe(x, y), cle, 1), y);
+    assert.equal(jeRestoreTarget(pageDe(x, y), cle, 9), y, 'rang trop grand : le dernier');
+});
+
+test("jeFocusKey : un élément sans classe je-* n'est pas suivi", () => {
+    assert.equal(jeFocusKey(bouton('autre-classe')), null);
+    assert.equal(jeFocusKey(null), null);
 });

@@ -261,6 +261,41 @@
         step.next?.focus();
     }, true);
 
+    // Jellyfin Enhanced reconstruit toute la page Demandes (innerHTML) à chaque sondage, 30 s par défaut : le
+    // bouton focalisé disparaît et le focus tombe sur <body>. On retient quel bouton l'avait (classe je-* et
+    // attributs data-*, ou son texte) et on le retrouve dans la page reconstruite ; s'il a disparu, le voisin du même rang.
+    const jeFocusKey = (el) => {
+        const cls = [...(el?.classList || [])].find((c) => c.startsWith('je-'));
+        if (!cls) return null;
+        const data = Object.entries(el.dataset || {}).map(([k, v]) => `${k}=${v}`).join('&');
+        return { cls, data, text: data ? '' : (el.textContent || '').trim() };
+    };
+    const jeRestoreTarget = (page, key, index) => {
+        const same = [...page.querySelectorAll(`.${key.cls}`)];
+        return same.find((e) => { const k = jeFocusKey(e); return k && k.data === key.data && k.text === key.text; })
+            || same[Math.min(index, same.length - 1)];
+    };
+    let jeLast = null;
+    const jeObserver = new MutationObserver(() => {
+        const a = document.activeElement;
+        if (!jeLast || (a && a !== document.body && a.isConnected)) return;
+        const page = document.getElementById(jeLast.pageId);
+        const target = page && jeRestoreTarget(page, jeLast.key, jeLast.index);
+        if (target) target.focus();
+    });
+    document.addEventListener('focusin', (e) => {
+        const page = e.target?.closest?.(JE_PAGES);
+        if (!page) {
+            jeLast = null;
+            jeObserver.disconnect();
+            return;
+        }
+        const key = jeFocusKey(e.target);
+        if (!key) return;
+        jeLast = { pageId: page.id, key, index: [...page.querySelectorAll(`.${key.cls}`)].indexOf(e.target) };
+        jeObserver.observe(page, { childList: true, subtree: true });
+    });
+
     // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
