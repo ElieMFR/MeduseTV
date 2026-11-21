@@ -46,6 +46,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
@@ -139,6 +140,7 @@ fun ServerSelection(
             text = stringResource(R.string.connect_to_server_title),
             modifier = Modifier.padding(bottom = 4.dp),
             style = MaterialTheme.typography.h5,
+            color = Color.White,
             fontWeight = FontWeight.Bold,
         )
         if (serverSelectionMode == ServerSelectionMode.ADDRESS) {
@@ -238,13 +240,15 @@ private fun ServerUrlField(
     onSubmit: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    // Un seul contour blanc et un fond plus clair au focus (le cadre épais des boutons faisait double contour ici)
+    var focused by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = text,
         onValueChange = onTextChange,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
-            .tvFocusRing()
+            .onFocusChanged { focused = it.hasFocus }
             // Télécommande : sans cela, Bas reste bloqué dans le champ et « Choisir un serveur » est inatteignable.
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.type == KeyEventType.KeyDown && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -278,9 +282,10 @@ private fun ServerUrlField(
         ),
         singleLine = true,
         colors = TextFieldDefaults.outlinedTextFieldColors(
+            backgroundColor = if (focused) Color(0xFF1E293B) else Color.Transparent,
             unfocusedBorderColor = Color(0xFF475569),
-            focusedBorderColor = Color(0xFF818CF8),
-            focusedLabelColor = Color(0xFFA5B4FC),
+            focusedBorderColor = Color.White,
+            focusedLabelColor = Color.White,
             cursorColor = Color.White,
         ),
     )
