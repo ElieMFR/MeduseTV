@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient.FileChooserParams
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -160,7 +161,8 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         }
 
         // Process JS functions called from other components (e.g. the PlayerActivity)
-        lifecycleScope.launch {
+        // Lié à la vue (et non au fragment) : s'arrête avant destroy(), plus aucun appel sur un WebView détruit
+        viewLifecycleOwner.lifecycleScope.launch {
             for (function in webappFunctionChannel) {
                 webView.evaluateJavascript(function, null)
             }
@@ -173,7 +175,19 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Binding vidé en premier : les rappels du client web (autre fil) s'arrêtent alors à leur garde `?: return`
+        val webView = webViewBinding?.webView
         webViewBinding = null
+        if (webView != null) {
+            // TV build: sans destroy(), l'ancien WebView (page, lecture HTML, mémoire) survivait au changement de serveur
+            webView.removeCallbacks(timeoutRunnable)
+            webView.removeCallbacks(showLoadingContainerRunnable)
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.stopLoading()
+            webView.webViewClient = WebViewClient()
+            webView.webChromeClient = null
+            webView.destroy()
+        }
     }
 
     private fun WebView.initialize() {

@@ -15,8 +15,11 @@ fun Activity.blockWebViewFocus(): () -> Unit {
     webView.isFocusable = false
     webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
     return {
-        webView.isFocusable = true
-        webView.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
-        webView.requestFocus()
+        // WebView déjà détaché et détruit (changement de serveur pendant l'écran natif) : rien à rendre
+        if (webView.parent != null) {
+            webView.isFocusable = true
+            webView.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            webView.requestFocus()
+        }
     }
 }
