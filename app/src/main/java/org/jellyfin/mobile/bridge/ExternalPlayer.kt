@@ -48,7 +48,9 @@ class ExternalPlayer(
     private val webappFunctionChannel: WebappFunctionChannel by inject()
     private val mediaSourceResolver: MediaSourceResolver by inject()
     private val deviceProfileBuilder: DeviceProfileBuilder by inject()
-    private val externalPlayerProfile: DeviceProfile = deviceProfileBuilder.getExternalPlayerProfile()
+
+    // Construit à la première lecture externe seulement : rien n'est énuméré au lancement de l'appli
+    private val externalPlayerProfile: DeviceProfile by lazy { deviceProfileBuilder.getExternalPlayerProfile() }
     private val apiClient: ApiClient = get()
     private val videosApi: VideosApi = apiClient.videosApi
 

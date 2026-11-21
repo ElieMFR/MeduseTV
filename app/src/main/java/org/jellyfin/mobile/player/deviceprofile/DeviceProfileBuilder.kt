@@ -26,69 +26,77 @@ import org.jellyfin.sdk.model.api.TranscodingProfile
 class DeviceProfileBuilder(
     private val appPreferences: AppPreferences,
 ) {
-    private val supportedVideoCodecs: Array<Array<String>>
-    private val supportedAudioCodecs: Array<Array<String>>
-    private val videoCodecsProfiles: Map<String, Set<String>>
-    private val maxAvcRawLevel: Int
-
     private val transcodingProfiles: List<TranscodingProfile>
+
+    // TV build: MediaCodecList is only enumerated when a profile needs it (native player, web codec info),
+    // never at app launch nor for the external player
+    private val codecSupport: AndroidCodecSupport by lazy { AndroidCodecSupport() }
+
+    private class AndroidCodecSupport {
+        val supportedVideoCodecs: Array<Array<String>>
+        val supportedAudioCodecs: Array<Array<String>>
+        val videoCodecsProfiles: Map<String, Set<String>>
+        val maxAvcRawLevel: Int
+
+        init {
+            // Load Android-supported codecs
+            val videoCodecs: MutableMap<String, DeviceCodec.Video> = HashMap()
+            val audioCodecs: MutableMap<String, DeviceCodec.Audio> = HashMap()
+            var maxAvcLevel = 0
+            val androidCodecs = MediaCodecList(MediaCodecList.REGULAR_CODECS)
+            for (codecInfo in androidCodecs.codecInfos) {
+                if (codecInfo.isEncoder) continue
+
+                for (mimeType in codecInfo.supportedTypes) {
+                    val capabilities = codecInfo.getCapabilitiesForType(mimeType)
+
+                    if (mimeType == MediaFormat.MIMETYPE_VIDEO_AVC) {
+                        for (pl in capabilities.profileLevels) {
+                            if (pl.level > maxAvcLevel) maxAvcLevel = pl.level
+                        }
+                    }
+
+                    val codec = DeviceCodec.from(capabilities) ?: continue
+                    val name = codec.name
+                    when (codec) {
+                        is DeviceCodec.Video -> {
+                            if (videoCodecs.containsKey(name)) {
+                                videoCodecs[name] = videoCodecs[name]!!.mergeCodec(codec)
+                            } else {
+                                videoCodecs[name] = codec
+                            }
+                        }
+                        is DeviceCodec.Audio -> {
+                            if (audioCodecs.containsKey(mimeType)) {
+                                audioCodecs[name] = audioCodecs[name]!!.mergeCodec(codec)
+                            } else {
+                                audioCodecs[name] = codec
+                            }
+                        }
+                    }
+                }
+            }
+            maxAvcRawLevel = maxAvcLevel
+
+            // Build map of supported codecs from device support and hardcoded data
+            supportedVideoCodecs = Array(AVAILABLE_VIDEO_CODECS.size) { i ->
+                AVAILABLE_VIDEO_CODECS[i].filter { codec ->
+                    videoCodecs.containsKey(codec)
+                }.toTypedArray()
+            }
+            supportedAudioCodecs = Array(AVAILABLE_AUDIO_CODECS.size) { i ->
+                AVAILABLE_AUDIO_CODECS[i].filter { codec ->
+                    audioCodecs.containsKey(codec) || codec in FORCED_AUDIO_CODECS
+                }.toTypedArray()
+            }
+            videoCodecsProfiles = videoCodecs.entries.associate { (k, v) -> k to v.profiles }
+        }
+    }
 
     init {
         require(
             SUPPORTED_CONTAINER_FORMATS.size == AVAILABLE_VIDEO_CODECS.size && SUPPORTED_CONTAINER_FORMATS.size == AVAILABLE_AUDIO_CODECS.size,
         )
-
-        // Load Android-supported codecs
-        val videoCodecs: MutableMap<String, DeviceCodec.Video> = HashMap()
-        val audioCodecs: MutableMap<String, DeviceCodec.Audio> = HashMap()
-        var maxAvcLevel = 0
-        val androidCodecs = MediaCodecList(MediaCodecList.REGULAR_CODECS)
-        for (codecInfo in androidCodecs.codecInfos) {
-            if (codecInfo.isEncoder) continue
-
-            for (mimeType in codecInfo.supportedTypes) {
-                val capabilities = codecInfo.getCapabilitiesForType(mimeType)
-
-                if (mimeType == MediaFormat.MIMETYPE_VIDEO_AVC) {
-                    for (pl in capabilities.profileLevels) {
-                        if (pl.level > maxAvcLevel) maxAvcLevel = pl.level
-                    }
-                }
-
-                val codec = DeviceCodec.from(capabilities) ?: continue
-                val name = codec.name
-                when (codec) {
-                    is DeviceCodec.Video -> {
-                        if (videoCodecs.containsKey(name)) {
-                            videoCodecs[name] = videoCodecs[name]!!.mergeCodec(codec)
-                        } else {
-                            videoCodecs[name] = codec
-                        }
-                    }
-                    is DeviceCodec.Audio -> {
-                        if (audioCodecs.containsKey(mimeType)) {
-                            audioCodecs[name] = audioCodecs[name]!!.mergeCodec(codec)
-                        } else {
-                            audioCodecs[name] = codec
-                        }
-                    }
-                }
-            }
-        }
-        maxAvcRawLevel = maxAvcLevel
-
-        // Build map of supported codecs from device support and hardcoded data
-        supportedVideoCodecs = Array(AVAILABLE_VIDEO_CODECS.size) { i ->
-            AVAILABLE_VIDEO_CODECS[i].filter { codec ->
-                videoCodecs.containsKey(codec)
-            }.toTypedArray()
-        }
-        supportedAudioCodecs = Array(AVAILABLE_AUDIO_CODECS.size) { i ->
-            AVAILABLE_AUDIO_CODECS[i].filter { codec ->
-                audioCodecs.containsKey(codec) || codec in FORCED_AUDIO_CODECS
-            }.toTypedArray()
-        }
-        videoCodecsProfiles = videoCodecs.entries.associate { (k, v) -> k to v.profiles }
 
         transcodingProfiles = listOf(
             TranscodingProfile(
@@ -122,6 +130,8 @@ class DeviceProfileBuilder(
         val containerProfiles = ArrayList<ContainerProfile>()
         val directPlayProfiles = ArrayList<DirectPlayProfile>()
         val codecProfiles = ArrayList<CodecProfile>()
+        val supportedVideoCodecs = codecSupport.supportedVideoCodecs
+        val supportedAudioCodecs = codecSupport.supportedAudioCodecs
 
         for (i in SUPPORTED_CONTAINER_FORMATS.indices) {
             val container = SUPPORTED_CONTAINER_FORMATS[i]
@@ -179,7 +189,7 @@ class DeviceProfileBuilder(
         container: String,
         videoCodec: String,
     ): CodecProfile? {
-        val profilesSet = videoCodecsProfiles[videoCodec]
+        val profilesSet = codecSupport.videoCodecsProfiles[videoCodec]
         if (profilesSet?.isNotEmpty() != true) {
             return null
         }
@@ -232,7 +242,8 @@ class DeviceProfileBuilder(
     )
 
     fun getWebCodecCapabilitiesJson(): String = buildJsonObject {
-        put("h264MaxLevel", CodecHelpers.getVideoLevel("h264", maxAvcRawLevel)?.toString() ?: DEFAULT_H264_MAX_LEVEL)
+        val h264MaxLevel = CodecHelpers.getVideoLevel("h264", codecSupport.maxAvcRawLevel)?.toString()
+        put("h264MaxLevel", h264MaxLevel ?: DEFAULT_H264_MAX_LEVEL)
     }.toString()
 
     companion object {
