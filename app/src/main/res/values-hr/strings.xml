@@ -35,7 +35,6 @@
     <string name="wifi_only">Samo WiFi</string>
     <string name="network_message">Želite li dopustiti preuzimanje putem mobilne podatkovne veze ili roaming mreža? Vaš davatelj mobilnih usluga može naplatiti dodatne troškove.</string>
     <string name="network_title">Dopuštene Vrste Mreža</string>
-    <string name="battery_optimizations_message">Molimo onemogućite optimizaciju baterije za reprodukciju medija dok je zaslon isključen.</string>
     <string name="available_servers_title">Dostupni poslužitelji</string>
     <string name="choose_server_button_text">Odaberi poslužitelj</string>
     <string name="connect_button_text">Spoji se</string>
@@ -53,18 +52,10 @@
     <string name="external_player_app">Vanjska aplikacija za izvođenje</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Pokreti za mijenjanje svjetline i glasnoće</string>
     <string name="music_notification_channel_description">Koristi se za kontrole reprodukcije glazbe</string>
-    <string name="media_service_item_not_found">Medijsku stavku nije moguće pronaći</string>
     <string name="external_player_system_default">Zadano sustavom</string>
     <string name="external_player_mx_player_pro_description">Plaćena verzija MX Player-a koja pruža neprekinuti video doživljaj.</string>
     <string name="external_player_mx_player_free_description">Snažan video player sa naprednim hardverskim ubrzanjem i podrškom za titlove.</string>
     <string name="music_notification_channel">Jellyfin Izvođač Glazbe</string>
-    <string name="media_service_car_item_no_title">Bez naslova</string>
-    <string name="media_service_car_section_genres">Žanrovi</string>
-    <string name="media_service_car_section_songs">Pjesme</string>
-    <string name="media_service_car_section_artists">Izvođači</string>
-    <string name="media_service_car_section_albums">Albumi</string>
-    <string name="media_service_car_section_recents">Nedavno gledano</string>
-    <string name="media_service_generic_error">Dogodila se greška</string>
     <string name="pref_download_location">Lokacija preuzimanja</string>
     <string name="pref_category_downloads">Preuzimanja</string>
     <string name="video_player_integrated">Ugrađeni player</string>
@@ -129,7 +120,4 @@
     <string name="tv_show_desc">%1$s - S%2$dE%3$d</string>
     <string name="downloading_desc">Preuzimanje %1$d naslova</string>
     <string name="downloaded">Preuzeto %1$s</string>
-    <string name="media_service_unknown_page">Nepoznata stranica</string>
-    <string name="media_service_no_items">Nema pronađenih stavki</string>
-    <string name="media_service_auth_expired">Otvorite aplikaciju na svom telefonu za prijavu na svoj Jellyfin poslužitelj.</string>
 </resources>

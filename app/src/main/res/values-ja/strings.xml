@@ -21,7 +21,6 @@
     <string name="wifi_only">WiFi のみ</string>
     <string name="network_message">モバイルデータ通信やローミングネットワークでダウンロードすることを許可しますか？プロバイダから料金を請求される場合があります。この設定は後から変更できます。</string>
     <string name="network_title">許可するネットワークの種類</string>
-    <string name="battery_optimizations_message">ディスプレイをオフにした状態でメディアを再生するには電池の最適化を無効にしてください。</string>
     <string name="available_servers_title">利用可能なサーバー</string>
     <string name="choose_server_button_text">サーバーを選択</string>
     <string name="connect_button_text">接続</string>
@@ -57,14 +56,6 @@
     <string name="external_player_app">外部プレーヤーアプリ</string>
     <string name="music_notification_channel_description">音楽再生のコントロールに使われます</string>
     <string name="music_notification_channel">Jellyfin ミュージック プレイヤー</string>
-    <string name="media_service_car_item_no_title">タイトルなし</string>
-    <string name="media_service_car_section_genres">ジャンル</string>
-    <string name="media_service_car_section_songs">曲</string>
-    <string name="media_service_car_section_artists">アーティスト</string>
-    <string name="media_service_car_section_albums">アルバム</string>
-    <string name="media_service_car_section_recents">最近再生した項目</string>
-    <string name="media_service_item_not_found">メディアの項目が見つかりませんでした</string>
-    <string name="media_service_generic_error">エラーが発生しました</string>
     <string name="pref_download_location">ダウンロード場所</string>
     <string name="pref_category_downloads">ダウンロード</string>
     <string name="video_player_integrated">搭載プレイヤー</string>
@@ -129,12 +120,6 @@
     <string name="downloading_desc">%1$d をダウンロード中</string>
     <string name="downloaded">%1$sをダウンロード済み</string>
     <string name="special_episode">スペシャル</string>
-    <string name="media_service_unknown_page">ページが見つかりません</string>
-    <string name="media_service_no_items">アイテムが見つかりません</string>
-    <string name="media_service_auth_expired">お使いのスマートフォンでアプリを開いて、Jellyfinサーバーにサインインしてください。</string>
-    <string name="media_service_invalid_id">無効なアイテムID</string>
-    <string name="media_service_car_section_favorites">お気に入り</string>
-    <string name="media_service_car_section_audiobooks">オーディオブック</string>
     <string name="pref_exoplayer_network_buffer">再生バッファサイズ</string>
     <string name="network_buffer_auto">自動</string>
     <string name="network_buffer_auto_description">多くの再生環境に適した標準バッファ</string>

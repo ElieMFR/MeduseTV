@@ -29,14 +29,6 @@
     <string name="notification_action_previous">Forrige</string>
     <string name="music_notification_channel_description">Bruges til kontrol af musikafspilning</string>
     <string name="music_notification_channel">Jellyfin Musik afspiller</string>
-    <string name="media_service_car_item_no_title">Ingen titel</string>
-    <string name="media_service_car_section_genres">Genrer</string>
-    <string name="media_service_car_section_songs">Sange</string>
-    <string name="media_service_car_section_artists">Kunstnere</string>
-    <string name="media_service_car_section_albums">Albummer</string>
-    <string name="media_service_car_section_recents">Seneste afspillede</string>
-    <string name="media_service_item_not_found">Mediet kunne ikke findes</string>
-    <string name="media_service_generic_error">Der opstod en fejl</string>
     <string name="download_no_storage_permission">Kan ikke overføre filer uden tilladelse til at bruge lagring</string>
     <string name="downloading">Overfører</string>
     <string name="mobile_data_and_roaming">Mobil Netværk &amp; Roaming</string>
@@ -44,7 +36,6 @@
     <string name="wifi_only">Kun trådløs</string>
     <string name="network_message">Vil du tillade overførelser fra mobilnetværk eller roaming på andre netværk? Der kan blive pålagt gebyr fra dit teleselskab. Du kan ændre dette senere i indstillingerne.</string>
     <string name="network_title">Tilladte typer af netværk</string>
-    <string name="battery_optimizations_message">Deaktiver venligst batteri optimering for medieafspilning i baggrunden.</string>
     <string name="available_servers_title">Tilgængelige servere</string>
     <string name="choose_server_button_text">Vælg en server</string>
     <string name="connect_button_text">Tilslut</string>
@@ -129,12 +120,6 @@
     <string name="no">Nej</string>
     <string name="downloading_desc">Downloader %1$d titler</string>
     <string name="skip_media_segment">Spring over</string>
-    <string name="media_service_unknown_page">Ukendt side</string>
-    <string name="media_service_no_items">Ingenting fundet</string>
-    <string name="media_service_auth_expired">Åbn appen på din telefon for at logge ind på din Jellyfin-server.</string>
-    <string name="media_service_invalid_id">Ugyldigt ID</string>
-    <string name="media_service_car_section_favorites">Favoritter</string>
-    <string name="media_service_car_section_audiobooks">Lydbøger</string>
     <string name="pref_exoplayer_network_buffer">Afspilningsbufferstørrelse</string>
     <string name="network_buffer_auto">Automatisk</string>
     <string name="network_buffer_auto_description">Standardbuffer, egnet til de fleste afspilningsscenarier</string>
@@ -143,6 +128,5 @@
     <string name="network_buffer_extra_large">Ekstra stor</string>
     <string name="network_buffer_extra_large_description">Maksimal buffer, egnet til langsomme eller satellitforbindelser</string>
     <string name="special_episode">Speciel</string>
-    <string name="media_service_car_section_playlists">Playlister</string>
     <string name="download_cancel">Annullér</string>
 </resources>

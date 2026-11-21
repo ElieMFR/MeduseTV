@@ -16,10 +16,6 @@
     <string name="connection_error_cannot_connect">Ühendumine nurjus.
 \nKontrolli masinanime ja oma võrguühendust.</string>
     <string name="choose_server_button_text">Vali server</string>
-    <string name="media_service_car_section_recents">Viimati esitatud</string>
-    <string name="media_service_car_section_albums">Albumid</string>
-    <string name="media_service_car_section_songs">Laulud</string>
-    <string name="media_service_car_section_genres">Žanrid</string>
     <string name="notification_action_rewind">Keri tagasi</string>
     <string name="notification_action_fast_forward">Keri edasi</string>
     <string name="playback_info_play_method">Esitusviis: %s</string>
@@ -38,7 +34,6 @@
     <string name="external_player_app">Välise pleieri rakendus</string>
     <string name="pref_category_downloads">Allalaadimised</string>
     <string name="video_player_integrated">Integreeritud pleier</string>
-    <string name="media_service_car_section_artists">Artistid</string>
     <string name="external_player_system_default">Süsteemi vaikeväärtus</string>
     <string name="pref_subtitle_style">Kohanda subtiitrite stiili</string>
     <string name="video_player_native_description">Põhineb ExoPlayeril, toetab rohkem video formaate ja koodekeid ning on rohkem integreeritud operatsioonisüsteemi</string>
@@ -74,7 +69,6 @@
     <string name="bluetooth_permission_title">Kas lubada Bluetoothile juurdepääs\?</string>
     <string name="bluetooth_permission_message">Juhtmeta kõrvaklappide või kõlarite lahtiühendamise tuvastamiseks vajab rakendus Bluetoothi juurdepääsu. Androidis kirjeldatakse seda luba kui juurdepääsu lähedalasuvatele seadmetele ja hoiatab, et Bluetooth-seadmeid saab kasutada praeguse asukoha tuletamiseks. Rakendus Jellyfin ei kasuta seda luba aga kunagi teie asukoha tuvastamiseks.</string>
     <string name="bluetooth_permission_continue">Jätka</string>
-    <string name="battery_optimizations_message">Keela aku optimeerimine, et esitada meediat väljalülitatud ekraaniga.</string>
     <string name="network_message">Kas lubada allalaadimine mobiilse andmeside või rändlusvõrkude kaudu? Rakenduda võivad teenusepakkuja tasud. Sätet on võimalik hiljem seadistuste alt muuta.</string>
     <string name="playback_info_transcoding">Ümberkodeerimine: %b</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Väldi ümberkodeerimist ja kuva subtiitreid ainult põhistiilis. Kui see on lubatud, pole subtiitrite täpsem kohandamine võimalik.</string>
@@ -84,9 +78,6 @@
     <string name="external_player_mx_player_pro_description">MX Playeri tasuline versioon, mis pakub katkematut videokogemust.</string>
     <string name="bluetooth_permission_granted">Bluetoothi luba anti</string>
     <string name="external_player_mpv">MPV mängija</string>
-    <string name="media_service_generic_error">Ilmnes viga</string>
-    <string name="media_service_item_not_found">Meediaüksust ei leitud</string>
-    <string name="media_service_car_item_no_title">Pealkiri puudub</string>
     <string name="music_notification_channel">Jellyfini muusikapleier</string>
     <string name="music_notification_channel_description">Kasutatakse muusika taasesituse juhtnuppude jaoks</string>
     <string name="player_error_invalid_play_options">Taasesituse teavet ei saa lahendada</string>

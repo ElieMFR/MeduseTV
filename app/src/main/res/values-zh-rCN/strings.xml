@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="battery_optimizations_message">要在屏幕关闭时播放媒体，请禁用电池优化。</string>
     <string name="mobile_data_and_roaming">移动数据或漫游</string>
     <string name="mobile_data">移动数据</string>
     <string name="wifi_only">仅使用WiFi</string>
@@ -57,14 +56,6 @@
     <string name="external_player_app">外部播放器应用</string>
     <string name="music_notification_channel_description">用于控制音乐播放</string>
     <string name="music_notification_channel">Jellyfin 音乐播放器</string>
-    <string name="media_service_car_item_no_title">无标题</string>
-    <string name="media_service_car_section_genres">风格</string>
-    <string name="media_service_car_section_songs">歌曲</string>
-    <string name="media_service_car_section_artists">艺术家</string>
-    <string name="media_service_car_section_albums">专辑</string>
-    <string name="media_service_car_section_recents">最近播放</string>
-    <string name="media_service_item_not_found">未找到媒体项</string>
-    <string name="media_service_generic_error">发生了一个错误</string>
     <string name="pref_download_location">下载位置</string>
     <string name="pref_category_downloads">下载</string>
     <string name="dialog_button_close_app">关闭应用</string>
@@ -129,12 +120,6 @@
     <string name="pref_exoplayer_allow_press_speed_up">长按可加速播放</string>
     <string name="skip_media_segment">跳过</string>
     <string name="special_episode">特别篇</string>
-    <string name="media_service_unknown_page">未知页面</string>
-    <string name="media_service_no_items">未找到结果</string>
-    <string name="media_service_auth_expired">请打开您手机上的应用以登录您的Jellyfin服务器。</string>
-    <string name="media_service_invalid_id">无效的项目ID</string>
-    <string name="media_service_car_section_favorites">收藏夹</string>
-    <string name="media_service_car_section_audiobooks">有声书</string>
     <string name="pref_exoplayer_network_buffer">播放缓冲区大小</string>
     <string name="network_buffer_auto">自动</string>
     <string name="network_buffer_auto_description">默认缓冲区，适用于大多数播放场景</string>
@@ -142,7 +127,6 @@
     <string name="network_buffer_large_description">较大的缓冲区，可能有助于改善一般或不稳定的网络连接</string>
     <string name="network_buffer_extra_large">特大</string>
     <string name="network_buffer_extra_large_description">最大缓冲区，适用于慢速连接或卫星连接</string>
-    <string name="media_service_car_section_playlists">播放列表</string>
     <string name="downloading_title">正在下载%1$s</string>
     <string name="download_cancel">取消</string>
     <string name="download_completed">下载完成</string>

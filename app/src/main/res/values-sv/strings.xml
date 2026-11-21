@@ -32,7 +32,6 @@
     <string name="external_player_invalid_player">Ingen giltig extern spelare har valts. Uppspelningsspårning är inaktiverad.</string>
     <string name="external_player_invalid_play_method">Felaktig uppspelningsmetod.</string>
     <string name="network_message">Vill du tillåta nedladdningen att använda mobildata eller roaming? Avgifter från din leverantör kan tillkomma. Du kan ändra detta i inställningarna senare.</string>
-    <string name="battery_optimizations_message">Var god och inaktivera batterioptimeringar för att kunna spela upp media medan skärmen är avslagen.</string>
     <string name="connection_error_cannot_connect">Anslutning kan inte upprättas. 
 \nVar god och kontrollera värdnamn och din nätverksanslutning.</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gester för ljusstyrka och volym</string>
@@ -56,15 +55,7 @@
     <string name="external_player_mpv">MPV-spelare</string>
     <string name="external_player_app">Extern uppspelningsapp</string>
     <string name="music_notification_channel">Jellyfin musikspelare</string>
-    <string name="media_service_car_item_no_title">Titel saknas</string>
-    <string name="media_service_car_section_genres">Genrer</string>
-    <string name="media_service_car_section_songs">Låtar</string>
-    <string name="media_service_car_section_artists">Artister</string>
-    <string name="media_service_car_section_albums">Album</string>
-    <string name="media_service_car_section_recents">Nyligen spelat</string>
-    <string name="media_service_generic_error">Ett fel uppstod</string>
     <string name="music_notification_channel_description">Används till uppspelningskontroller för musik</string>
-    <string name="media_service_item_not_found">Mediaobjekt kunde inte hittas</string>
     <string name="pref_download_location">Nedladdningsplats</string>
     <string name="pref_category_downloads">Nedladdningar</string>
     <string name="dialog_button_close_app">Stäng app</string>
@@ -130,16 +121,9 @@
     <string name="thumbnail_desc">Miniatyrbild</string>
     <string name="downloaded">%1$s Nedladdat</string>
     <string name="special_episode">Special</string>
-    <string name="media_service_unknown_page">Okänd sida</string>
-    <string name="media_service_no_items">Inget objekt hittat</string>
-    <string name="media_service_auth_expired">Öppna appen på din telefon för att logga in på din Jellyfinserver.</string>
-    <string name="media_service_invalid_id">Ogiltigt objekt-ID</string>
-    <string name="media_service_car_section_favorites">Favoriter</string>
-    <string name="media_service_car_section_audiobooks">Ljudböcker</string>
     <string name="pref_exoplayer_network_buffer">Bufferstorlek för spelning</string>
     <string name="network_buffer_large">Stor</string>
     <string name="network_buffer_extra_large">Extra stor</string>
-    <string name="media_service_car_section_playlists">Spellistor</string>
     <string name="network_buffer_auto">Automatiskt</string>
     <string name="network_buffer_auto_description">Standardbuffert, lämplig för de mesta uppspelningscenarion</string>
     <string name="network_buffer_large_description">Större buffert, kan hjälpa till vid medelmåttiga eller instabila uppkopplingar</string>

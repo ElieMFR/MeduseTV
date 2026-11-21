@@ -53,14 +53,6 @@
     <string name="notification_action_previous">Aurrekoa</string>
     <string name="music_notification_channel_description">Musikaren erreprodukzioa kontrolatzeko erabiltzen da</string>
     <string name="music_notification_channel">Jellyfin musika-erreproduzitzailea</string>
-    <string name="media_service_car_item_no_title">Titulurik gabe</string>
-    <string name="media_service_car_section_genres">Generoak</string>
-    <string name="media_service_car_section_songs">Abestiak</string>
-    <string name="media_service_car_section_artists">Artistak</string>
-    <string name="media_service_car_section_albums">Albumak</string>
-    <string name="media_service_car_section_recents">Berriki erreprodukzio</string>
-    <string name="media_service_item_not_found">Ezin da multimedia-itemik aurkitu</string>
-    <string name="media_service_generic_error">Errore bat egon da</string>
     <string name="download_no_storage_permission">Ezin da deskargatu biltegiratzeko baimenik eman ez bada</string>
     <string name="downloading">Deskargatzen</string>
     <string name="mobile_data_and_roaming">Datu mugikorrak eta ibiltaritza</string>
@@ -68,7 +60,6 @@
     <string name="wifi_only">WiFi bakarrik</string>
     <string name="network_message">Datu mugikorren edo ibiltaritzaren bidez deskargatzeko aukera eman nahi duzu? Zure operadoreak kargu gehigarriak egin ditzake. Aukera hau geroago alda dezakezu ezarpenetatik.</string>
     <string name="network_title">Baimendutako sare-motak</string>
-    <string name="battery_optimizations_message">Desaktibatu Jellyfinentzat aurreztutako energia sistemaren ezarpenetan, pantaila itzalita dagoen bitartean edukia erreproduzitu ahal izateko.</string>
     <string name="available_servers_title">Zerbitzari erabilgarriak</string>
     <string name="choose_server_button_text">Hautatu zerbitzaria</string>
     <string name="connect_button_text">Konektatu</string>
@@ -137,13 +128,6 @@
     <string name="network_buffer_large_description">Buffer handia, konexio moderatu edo aldakorretan lagun dezake</string>
     <string name="network_buffer_extra_large">Extra handia</string>
     <string name="network_buffer_extra_large_description">Buffer maximoa, konexio motel edo sateliteetarako pentsatua</string>
-    <string name="media_service_unknown_page">Orri ezezaguna</string>
-    <string name="media_service_no_items">Ez da elementurik aurkitu</string>
-    <string name="media_service_auth_expired">Ireki aplikazioa zure telefonoan Jellyfin zerbitzarian saioa hasteko.</string>
-    <string name="media_service_invalid_id">Elementu ID baliogabea</string>
-    <string name="media_service_car_section_favorites">Gogokoak</string>
-    <string name="media_service_car_section_audiobooks">Audio-liburuak</string>
-    <string name="media_service_car_section_playlists">Erreprodukzio-zerrendak</string>
     <string name="downloading_title">%1$s deskargatzen</string>
     <string name="download_cancel">Utzi</string>
     <string name="download_completed">Deskarga bukatuta</string>

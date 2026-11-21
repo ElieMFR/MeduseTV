@@ -50,14 +50,6 @@
     <string name="notification_action_previous">قبلی</string>
     <string name="music_notification_channel_description">برای کنترل های پخش موسیقی استفاده می شود</string>
     <string name="music_notification_channel">پخش کننده موسیقی Jellyfin</string>
-    <string name="media_service_car_item_no_title">بدون عنوان</string>
-    <string name="media_service_car_section_genres">ژانرها</string>
-    <string name="media_service_car_section_songs">آهنگ ها</string>
-    <string name="media_service_car_section_artists">هنرمندان</string>
-    <string name="media_service_car_section_albums">آلبوم ها</string>
-    <string name="media_service_car_section_recents">آخرین پخش شده ها</string>
-    <string name="media_service_item_not_found">مورد رسانه یافت نشد</string>
-    <string name="media_service_generic_error">خطایی روی داد</string>
     <string name="download_no_storage_permission">بارگیری فایلها بدون مجوزهای ذخیره سازی امکان پذیر نیست</string>
     <string name="downloading">در حال بارگیری</string>
     <string name="mobile_data_and_roaming">داده تلفن همراه و رومینگ</string>
@@ -65,7 +57,6 @@
     <string name="wifi_only">فقط وای فای</string>
     <string name="network_message">آیا می خواهید به بارگیری با استفاده از داده تلفن همراه یا شبکه های رومینگ اجازه دهید؟ ممکن است هزینه های ارائه دهنده شما اعمال شود. شما می‌توانید بعداً این قابلیت را در تنظیمات تغییر دهید.</string>
     <string name="network_title">انواع مجاز شبکه</string>
-    <string name="battery_optimizations_message">لطفاً هنگام خاموش بودن صفحه ، بهینه سازی باتری را برای پخش رسانه غیرفعال کنید.</string>
     <string name="available_servers_title">سرورهای موجود</string>
     <string name="choose_server_button_text">سرور را انتخاب کنید</string>
     <string name="connect_button_text">متصل شوید</string>

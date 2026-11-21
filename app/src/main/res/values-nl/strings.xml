@@ -6,7 +6,6 @@
     <string name="mobile_data_and_roaming">Mobiele gegevens &amp; roaming</string>
     <string name="mobile_data">Mobiele gegevens</string>
     <string name="wifi_only">Alleen wifi</string>
-    <string name="battery_optimizations_message">Zet batterijoptimalisatie uit om media af te spelen wanneer het scherm uit is.</string>
     <string name="host_input_hint">Host</string>
     <string name="connect_button_text">Verbinden</string>
     <string name="connect_to_server_title">Verbinden met server</string>
@@ -57,14 +56,6 @@
     <string name="external_player_mx_player_free_description">Krachtige videospeler met geavanceerde hardwareversnelling en ondersteuning voor ondertiteling.</string>
     <string name="music_notification_channel_description">Gebruikt voor muziekafspeelknoppen</string>
     <string name="music_notification_channel">Jellyfin-muziekspeler</string>
-    <string name="media_service_car_item_no_title">Geen titel</string>
-    <string name="media_service_car_section_genres">Genres</string>
-    <string name="media_service_car_section_songs">Nummers</string>
-    <string name="media_service_car_section_artists">Artiesten</string>
-    <string name="media_service_car_section_albums">Albums</string>
-    <string name="media_service_car_section_recents">Recent afgespeeld</string>
-    <string name="media_service_item_not_found">Media-item kon niet worden gevonden</string>
-    <string name="media_service_generic_error">Er is een fout opgetreden</string>
     <string name="pref_download_location">Downloadlocatie</string>
     <string name="pref_category_downloads">Downloads</string>
     <string name="dialog_web_view_outdated">WebView verouderd</string>
@@ -137,12 +128,6 @@
     <string name="network_buffer_large_description">Grotere buffer, kan helpen bij matige of variabele verbindingen</string>
     <string name="network_buffer_extra_large">Extra groot</string>
     <string name="network_buffer_extra_large_description">Maximale buffer, bedoeld voor langzame of satellietverbindingen</string>
-    <string name="media_service_unknown_page">Onbekende pagina</string>
-    <string name="media_service_no_items">Geen items gevonden</string>
-    <string name="media_service_invalid_id">Onbekend item-id</string>
-    <string name="media_service_car_section_favorites">Favorieten</string>
-    <string name="media_service_auth_expired">Open de app op je telefoon om je aan te melden bij je Jellyfin-server.</string>
-    <string name="media_service_car_section_audiobooks">Luisterboeken</string>
     <string name="download_cancel">Annuleren</string>
     <string name="download_completed">Download voltooid</string>
     <string name="download_progress">%1$d%%</string>
@@ -153,7 +138,6 @@
     </plurals>
     <string name="download_incomplete">Download incompleet</string>
     <string name="downloading_title">%1$s downloaden</string>
-    <string name="media_service_car_section_playlists">Afspeellijsten</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Horizontale gebaarbediening toestaan voor terug- en vooruitspoelen</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Horizontale gebaren</string>
     <string name="select_folder">Map selecteren</string>

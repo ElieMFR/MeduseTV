@@ -78,7 +78,6 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 # KotlinX
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "coroutines" }
 kotlin-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization-json" }
 
 # Core
@@ -125,7 +124,6 @@ androidx-media = { group = "androidx.media", name = "media", version.ref = "andr
 androidx-mediarouter = { group = "androidx.mediarouter", name = "mediarouter", version.ref = "androidx-mediarouter" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "androidx-media3" }
 androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "androidx-media3" }
-androidx-media3-session = { module = "androidx.media3:media3-session", version.ref = "androidx-media3" }
 androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "androidx-media3" }
 androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "androidx-media3" }
 androidx-media3-datasource-okhttp = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "androidx-media3" }
@@ -156,7 +154,7 @@ androidx-test-espresso = { group = "androidx.test.espresso", name = "espresso-co
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
 
 [bundles]
-coroutines = ["coroutines-core", "coroutines-android", "coroutines-guava"]
+coroutines = ["coroutines-core", "coroutines-android"]
 koin = ["koin", "koin-compose"]
 coil = ["coil", "coil-network", "coil-compose"]
 androidx-lifecycle = [
@@ -178,7 +176,6 @@ compose = [
 androidx-media3 = [
     "androidx-media3-common",
     "androidx-media3-ui",
-    "androidx-media3-session",
     "androidx-media3-exoplayer",
     "androidx-media3-exoplayer-hls",
     "androidx-media3-datasource-okhttp",

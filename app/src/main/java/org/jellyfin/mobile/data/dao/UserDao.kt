@@ -7,7 +7,6 @@ import androidx.room.Query
 import androidx.room.Transaction
 import org.jellyfin.mobile.data.entity.ServerUser
 import org.jellyfin.mobile.data.entity.UserEntity
-import org.jellyfin.mobile.data.entity.UserEntity.Key.ACCESS_TOKEN
 import org.jellyfin.mobile.data.entity.UserEntity.Key.ID
 import org.jellyfin.mobile.data.entity.UserEntity.Key.SERVER_ID
 import org.jellyfin.mobile.data.entity.UserEntity.Key.TABLE_NAME
@@ -52,7 +51,4 @@ interface UserDao {
 
     @Query("UPDATE $TABLE_NAME SET access_token = :accessToken WHERE $ID = :id")
     fun update(id: Long, accessToken: String?): Int
-
-    @Query("UPDATE $TABLE_NAME SET $ACCESS_TOKEN = NULL WHERE $ID = :id")
-    fun logout(id: Long)
 }

@@ -6,7 +6,6 @@
     <string name="wifi_only">Iba cez WiFi</string>
     <string name="network_message">Chcete povoliť sťahovanie cez mobilné dáta alebo roamingové siete? Prípadné poplatky sú definované vašim operátorom. Túto možnosť môžete neskôr zmeniť v nastaveniach.</string>
     <string name="network_title">Povolené typy sietí</string>
-    <string name="battery_optimizations_message">Prosím, zakážte optimalizáciu batérie pre prehrávanie medií počas vypnutej obrazovky.</string>
     <string name="connect_button_text">Pripojiť</string>
     <string name="host_input_hint">Hostiteľ</string>
     <string name="connect_to_server_title">Pripojiť k serveru</string>
@@ -57,14 +56,6 @@
     <string name="external_player_not_supported_yet">Sledovanie pozície prehrávania v externom prehrávači nie je podporované. Kontaktujte vývojárov a požiadajte ich, aby podporu pridali.</string>
     <string name="music_notification_channel_description">Používa sa pre ovládanie prehrávania hudby</string>
     <string name="music_notification_channel">Prehrávač hudby Jellyfin</string>
-    <string name="media_service_car_item_no_title">Bez názvu</string>
-    <string name="media_service_car_section_genres">Žánre</string>
-    <string name="media_service_car_section_songs">Skladby</string>
-    <string name="media_service_car_section_artists">Interpreti</string>
-    <string name="media_service_car_section_albums">Albumy</string>
-    <string name="media_service_car_section_recents">Nedávno prehrávané</string>
-    <string name="media_service_item_not_found">Položka média nebola nájdená</string>
-    <string name="media_service_generic_error">Došlo k chybe</string>
     <string name="pref_download_location">Umiestnenie sťahovania</string>
     <string name="pref_category_downloads">Stiahnuté</string>
     <string name="dialog_button_close_app">Zatvoriť aplikáciu</string>
@@ -131,13 +122,6 @@
     <string name="downloading_desc">Sťahovanie %1$d titulov</string>
     <string name="skip_media_segment">Preskočiť</string>
     <string name="special_episode">Špeciál</string>
-    <string name="media_service_unknown_page">Neznáma stránka</string>
-    <string name="media_service_no_items">Nenašli sa žiadne položky</string>
-    <string name="media_service_auth_expired">Prosím otvorte aplikáciu na svojom mobilnom zariadení pre prihlásenie do svojho Jellyfin serveru.</string>
-    <string name="media_service_invalid_id">Nesprávny identifikátor predmetu</string>
-    <string name="media_service_car_section_favorites">Obľúbené</string>
-    <string name="media_service_car_section_audiobooks">Audioknihy</string>
-    <string name="media_service_car_section_playlists">Playlisty</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Horizontálne gestá</string>
     <string name="pref_exoplayer_network_buffer">Veľkosť vyrovnávacej pamäte prehrávania</string>
     <string name="network_buffer_auto">Automaticky</string>

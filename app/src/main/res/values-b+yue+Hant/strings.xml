@@ -25,7 +25,6 @@
     <string name="bluetooth_permission_message">為咗偵測無線耳機或喇叭幾時斷開連線，本程式需要存取藍牙。喺 Android 系統，呢項權限被描述為「存取鄰近裝置」，並會警告話藍牙裝置可以用嚟推算目前位置。不過，Jellyfin 絕對唔會利用呢項權限嚟偵測你嘅位置。</string>
     <string name="bluetooth_permission_continue">繼續</string>
     <string name="bluetooth_permission_granted">已取得藍牙權限</string>
-    <string name="battery_optimizations_message">唔該停用電池最佳化，以確保螢幕關閉時依然正常播放媒體。</string>
     <string name="network_title">允許使用嘅網路類型</string>
     <string name="network_message">你係唔係要允許透過流動數據或漫遊網路進行下載？電信業者可能會向你收取費用。你稍後可以喺設定度更改呢個選項。</string>
     <string name="wifi_only">只限 WiFi</string>
@@ -36,14 +35,6 @@
     <string name="mobile_data_and_roaming_summary">媒體會透過 WiFi、流動網路同埋漫遊網路下載。</string>
     <string name="downloading">下載緊</string>
     <string name="download_no_storage_permission">冇儲存權限，下載唔到檔案</string>
-    <string name="media_service_generic_error">出錯</string>
-    <string name="media_service_item_not_found">搵唔到媒體項目</string>
-    <string name="media_service_car_section_recents">近排有睇</string>
-    <string name="media_service_car_section_albums">專輯</string>
-    <string name="media_service_car_section_artists">演出者</string>
-    <string name="media_service_car_section_songs">歌曲</string>
-    <string name="media_service_car_section_genres">曲風</string>
-    <string name="media_service_car_item_no_title">無標題</string>
     <string name="music_notification_channel">Jellyfin 音樂播放器</string>
     <string name="music_notification_channel_description">用於音樂播放控制</string>
     <string name="notification_action_previous">上一首</string>
@@ -133,13 +124,6 @@
     <string name="network_buffer_large_description">較大嘅緩衝，可能有助於一般或唔穩定嘅連線</string>
     <string name="network_buffer_extra_large">特大</string>
     <string name="network_buffer_extra_large_description">最大緩衝，針對慢速或衛星連線而設</string>
-    <string name="media_service_unknown_page">未知頁面</string>
-    <string name="media_service_no_items">搵唔到任何項目</string>
-    <string name="media_service_auth_expired">請喺手機開啟應用程式，登入你嘅 Jellyfin 伺服器。</string>
-    <string name="media_service_invalid_id">項目 ID 無效</string>
-    <string name="media_service_car_section_favorites">經常心水</string>
-    <string name="media_service_car_section_audiobooks">有聲書</string>
-    <string name="media_service_car_section_playlists">播放清單</string>
     <string name="downloading_title">正喺度下載緊 %1$s</string>
     <string name="download_cancel">取消</string>
     <string name="download_completed">下載搞掂</string>

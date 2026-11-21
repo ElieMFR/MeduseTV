@@ -24,7 +24,6 @@
     <string name="wifi_only">Vetëm Wi-Fi</string>
     <string name="network_message">Dëshironi të lejoni të shkarkoni me të dhenat celulare (mobile data) ose kur keni rrjet roaming? Mund të aplikohen tarifa nga operatori juaj celular. Mund ta ndryshosh këtë opsion më vonë tek cilësimet.</string>
     <string name="network_title">Llojet e lejuara të rrjetit</string>
-    <string name="battery_optimizations_message">Ju lutemi çaktivizoni optimizimet e baterisë për luajtjen e medias ndërsa ekrani është i fikur.</string>
     <string name="connect_button_text">Lidhu</string>
     <string name="connection_error_cannot_connect">Lidhja nuk mund te realizohet.
 \nJu lutemi të kontrolloni emrin e hostit si dhe lidhjen tuaj të internetit.</string>
@@ -66,14 +65,6 @@
     <string name="player_error_invalid_play_options">Nuk mund të zgjidhen informacionet e luajtjes</string>
     <string name="music_notification_channel_description">Përdoret për kontollimin e lujtjes së muzikës</string>
     <string name="music_notification_channel">Luajtësi i muzikës Jellyfin</string>
-    <string name="media_service_car_item_no_title">Pa titull</string>
-    <string name="media_service_car_section_genres">Zhanret</string>
-    <string name="media_service_car_section_songs">Këngët</string>
-    <string name="media_service_car_section_artists">Artistët</string>
-    <string name="media_service_car_section_albums">Albumet</string>
-    <string name="media_service_car_section_recents">Luajtur kohët e fundit</string>
-    <string name="media_service_item_not_found">Artikulli i medias nuk mund të gjendet</string>
-    <string name="media_service_generic_error">ndodhi një gabim</string>
     <string name="connection_error_unsupported_version_or_product">Version ose produkt i pambështetur</string>
     <string name="connection_error_unable_to_reach_sever">Nuk mund të arrihet te serveri</string>
     <plurals name="connection_error_prefix">

@@ -6,7 +6,6 @@
     <string name="wifi_only">Samo WiFi</string>
     <string name="network_message">Ali želite dovoliti izvajanje prenosa prek mobilnih podatkov ali gostujočih omrežij? Vaš ponudnik vam lahko zaračuna stroške. To možnost lahko pozneje spremenite v nastavitvah.</string>
     <string name="network_title">Dovoljene vrste omrežja</string>
-    <string name="battery_optimizations_message">Prosimo onemogočite optimizacijo baterije za predvajanje predstavnosti pri izklopljenem zaslonu.</string>
     <string name="connect_button_text">Poveži</string>
     <string name="host_input_hint">Naslov</string>
     <string name="connect_to_server_title">Poveži s strežnikom</string>
@@ -57,14 +56,6 @@
     <string name="external_player_app">Aplikacija zunanjega predvajalnika</string>
     <string name="music_notification_channel_description">Namenjeno nadzoru predvajanja glasbe</string>
     <string name="music_notification_channel">Predvajalnik glasbe Jellyfin</string>
-    <string name="media_service_car_item_no_title">Brez naslova</string>
-    <string name="media_service_car_section_genres">Zvrsti</string>
-    <string name="media_service_car_section_songs">Pesmi</string>
-    <string name="media_service_car_section_artists">Avtorji</string>
-    <string name="media_service_car_section_albums">Albumi</string>
-    <string name="media_service_car_section_recents">Nedavno predvajano</string>
-    <string name="media_service_item_not_found">Medijskega elementa ni bilo mogoče najti</string>
-    <string name="media_service_generic_error">Prišlo je do napake</string>
     <string name="pref_download_location">Lokacija prenosov</string>
     <string name="pref_category_downloads">Prenosi</string>
     <string name="dialog_button_close_app">Zapri aplikacijo</string>

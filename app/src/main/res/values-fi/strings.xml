@@ -3,7 +3,6 @@
     <string name="wifi_only">Vain Wi-Fi</string>
     <string name="network_message">Sallitaanko lataus mobiiliverkossa tai verkkovierailun aikana? Palveluntarjoaja saattaa veloittaa tiedonsiirrosta.</string>
     <string name="network_title">Sallitut verkkotyypit</string>
-    <string name="battery_optimizations_message">Kytke akun käytön optimointi pois käytöstä toistettaessa mediaa näyttö suljettuna.</string>
     <string name="downloading">Lataus</string>
     <string name="mobile_data_and_roaming">Mobiilidata ja verkkovierailu</string>
     <string name="mobile_data">Mobiilidata</string>
@@ -55,16 +54,8 @@
     <string name="external_player_mpv">MPV Player</string>
     <string name="external_player_app">Ulkoinen toistosovellus</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Kirkkauden ja äänenvoimakkuuden säätö eleillä</string>
-    <string name="media_service_car_item_no_title">Nimetön</string>
     <string name="music_notification_channel_description">Käytetään musiikin toiston ohjaukseen</string>
     <string name="music_notification_channel">Jellyfin-musiikkisoitin</string>
-    <string name="media_service_car_section_genres">Tyylilajit</string>
-    <string name="media_service_car_section_songs">Kappaleet</string>
-    <string name="media_service_car_section_artists">Esittäjät</string>
-    <string name="media_service_car_section_albums">Albumit</string>
-    <string name="media_service_car_section_recents">Viimeksi toistetut</string>
-    <string name="media_service_item_not_found">Mediatiedostoa ei löytynyt</string>
-    <string name="media_service_generic_error">Tapahtui virhe</string>
     <string name="pref_download_location">Lataussijainti</string>
     <string name="pref_category_downloads">Lataukset</string>
     <string name="dialog_button_close_app">Sulje sovellus</string>

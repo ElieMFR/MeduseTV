@@ -16,12 +16,6 @@
     <string name="mobile_data_and_roaming">Dades mòbils i itinerància</string>
     <string name="downloading">S\'està descarregant</string>
     <string name="download_no_storage_permission">No es poden descarregar fitxers sense permisos d\'emmagatzematge</string>
-    <string name="media_service_generic_error">S\'ha produït un error</string>
-    <string name="media_service_item_not_found">No s\'ha pogut trobar l\'element multimèdia</string>
-    <string name="media_service_car_section_albums">Àlbums</string>
-    <string name="media_service_car_section_artists">Artistes</string>
-    <string name="media_service_car_section_songs">Cançons</string>
-    <string name="media_service_car_section_genres">Gèneres</string>
     <string name="music_notification_channel">Reproductor de música de Jellyfin</string>
     <string name="notification_action_previous">Anterior</string>
     <string name="notification_action_play">Reprodueix</string>
@@ -61,10 +55,7 @@
     <string name="connection_error_unable_to_reach_sever">No s\'ha pogut connectar al servidor</string>
     <string name="choose_server_button_text">Trieu el servidor</string>
     <string name="button_use_different_server">Fes servir un servidor diferent</string>
-    <string name="battery_optimizations_message">Desactiveu les optimitzacions de bateria per a la reproducció de contingut multimèdia mentre la pantalla està apagada.</string>
     <string name="network_message">Voleu permetre que la descàrrega s\'executi a través de dades mòbils o xarxes en itinerància? Les despeses podrien ser aplicables per part del vostre proveïdor. Podeu canviar aquesta opció més endavant des de la configuració.</string>
-    <string name="media_service_car_section_recents">Reproduccions recents</string>
-    <string name="media_service_car_item_no_title">Sense títol</string>
     <string name="music_notification_channel_description">Utilitzat per al control de reproducció de música</string>
     <string name="notification_action_rewind">Rebobina</string>
     <string name="notification_action_next">Següent</string>
@@ -136,12 +127,6 @@
     <string name="network_buffer_auto_description">Memòria intermèdia per defecte, adequada per a la majoria d\'escenaris de reproducció</string>
     <string name="network_buffer_auto">Automàtica</string>
     <string name="pref_exoplayer_network_buffer">Mida de la memòria intermèdia de reproducció</string>
-    <string name="media_service_car_section_audiobooks">Audiollibres</string>
-    <string name="media_service_unknown_page">Pàgina desconeguda</string>
-    <string name="media_service_no_items">No s\'han trobat elements</string>
-    <string name="media_service_car_section_favorites">Preferits</string>
-    <string name="media_service_invalid_id">Identificador invàlid d\'element</string>
-    <string name="media_service_auth_expired">Obriu l\'app del telèfon per a iniciar la sessió al vostre servidor de Jellyfin.</string>
     <plurals name="download_remove_description">
         <item quantity="one">Desitgeu eliminar %1$s de les descàrregues?</item>
         <item quantity="many">"Desitgeu eliminar aquestes  %1$d descàrregues?"</item>
@@ -153,7 +138,6 @@
     <string name="download_cancel">Anul·la</string>
     <string name="download_incomplete">Descàrrega inacabada</string>
     <string name="downloading_title">S\'està descarregant %1$s</string>
-    <string name="media_service_car_section_playlists">Llistes de reproducció</string>
     <string name="downloads_empty">Encara no hi ha cap descàrrega</string>
     <string name="select_folder">Seleccioneu un directori</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gestos horitzontals</string>

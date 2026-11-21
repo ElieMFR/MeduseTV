@@ -2,9 +2,6 @@
 <resources>
     <string name="menu_item_none">Аль нь ч биш</string>
     <string name="notification_action_play">Тоглох</string>
-    <string name="media_service_car_section_genres">Төрөл зүйл</string>
-    <string name="media_service_car_section_songs">Дуунууд</string>
-    <string name="media_service_car_section_artists">Зураачуд</string>
     <string name="external_player_mx_player_pro">MX Player Pro</string>
     <string name="external_player_mx_player_free">MX Player үнэгүй</string>
     <string name="dialog_web_view_not_supported">WebView дэмжигдэхгүй</string>
@@ -33,7 +30,6 @@
     <string name="bluetooth_permission_message">Утасгүй чихэвч эсвэл чанга яригч салсаныг илрүүлэхийн тулд програмд Bluetooth-д нэвтрэх эрх шаардлагатай. Android-д энэ эрхийг ойролцоох төхөөрөмжүүдэд нэвтрэх эрх гэж тодорхойлдог бөгөөд Bluetooth төхөөрөмжүүдийг ашиглан одоогийн байршлыг тодорхойлж болзошгүй гэж анхааруулдаг. Гэсэн ч Jellyfin аппликейшн энэ эрхийг таны байршлыг илрүүлэхэд ашиглахгүй.</string>
     <string name="bluetooth_permission_continue">Үргэлжлүүлэх</string>
     <string name="bluetooth_permission_granted">Bluetooth-д нэвтрэх эрх олгогдсон</string>
-    <string name="battery_optimizations_message">Дэлгэц унтраалттай байх үед медиа тоглуулахад зайны оновчлолыг идэвхгүй болгоно уу.</string>
     <string name="network_title">Зөвшөөрөгдсөн сүлжээний төрлүүд</string>
     <string name="network_message">Та таталтыг хөдөлгөөнт дата эсвэл роуминг сүлжээгээр ажиллуулахыг зөвшөөрөх үү? Танай үйлчилгээ үзүүлэгчийн төлбөр хэрэглэгдэх боломжтой. Энэ сонголтыг дараа нь тохиргооноос өөрчилж болно.</string>
     <string name="wifi_only">Зөвхөн WiFi</string>
@@ -44,11 +40,6 @@
     <string name="mobile_data_and_roaming_summary">Медиа WiFi, хөдөлгөөнт болон роуминг сүлжээгээр татагдана.</string>
     <string name="downloading">Татагдаж байна</string>
     <string name="download_no_storage_permission">Хадгалах эрхгүйгээр файлуудыг татаж авах боломжгүй</string>
-    <string name="media_service_generic_error">Алдаа гарлаа</string>
-    <string name="media_service_item_not_found">Медиа зүйл олдсонгүй</string>
-    <string name="media_service_car_section_recents">Саяхан тоглуулсан</string>
-    <string name="media_service_car_section_albums">Цомгууд</string>
-    <string name="media_service_car_item_no_title">Гарчиггүй</string>
     <string name="music_notification_channel">Jellyfin Хөгжим Тоглуулагч</string>
     <string name="music_notification_channel_description">Хөгжим тоглуулах хяналтуудад ашиглагдана</string>
     <string name="notification_action_previous">Өмнөх</string>

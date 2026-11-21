@@ -20,7 +20,6 @@
     <string name="external_player_not_supported_yet">Seçilen harici oynatıcı, oynatma takibi özelliğini desteklemiyor. Uygulamanın geliştiricisi ile iletişime geçin.</string>
     <string name="music_notification_channel_description">Müzik oynatma düğmeleri için kullanılır</string>
     <string name="network_message">Mobil veri kullanılırken indirmelere izin verilsin mi? Operatörünüz tarafından faturanıza ek ücretler yansıtılabilir. Bu seçeneği daha sonra ayarlardan değiştirebilirsiniz.</string>
-    <string name="battery_optimizations_message">Lütfen ekran kapalıyken medya oynatma için pil optimizasyonlarını kapatın.</string>
     <string name="dialog_web_view_outdated_message">Cihazınız tarafından kullanılan WebView uygulaması güncel değil.
 \nLütfen uyumlu bir sürüme güncelleyin.</string>
     <string name="dialog_web_view_not_supported_message">WebView bu aygıtta desteklenmiyor.
@@ -73,14 +72,6 @@
     <string name="notification_action_rewind">Geri sar</string>
     <string name="notification_action_previous">Önceki</string>
     <string name="music_notification_channel">Jellyfin Müzik Çalar</string>
-    <string name="media_service_car_item_no_title">Başlık yok</string>
-    <string name="media_service_car_section_genres">Türler</string>
-    <string name="media_service_car_section_songs">Şarkılar</string>
-    <string name="media_service_car_section_artists">Sanatçılar</string>
-    <string name="media_service_car_section_albums">Albümler</string>
-    <string name="media_service_car_section_recents">Son oynatılanlar</string>
-    <string name="media_service_item_not_found">Medya ögesi bulunamadı</string>
-    <string name="media_service_generic_error">Bir hata oluştu</string>
     <string name="mobile_data_and_roaming">Mobil Veri ve Dolaşım</string>
     <string name="mobile_data">Mobil Veri</string>
     <string name="wifi_only">Sadece Kablosuz</string>
@@ -130,11 +121,6 @@
     <string name="downloading_desc">%1$d Başlıkları indiriliyor</string>
     <string name="skip_media_segment">Atla</string>
     <string name="special_episode">Özel</string>
-    <string name="media_service_unknown_page">Bilinmeyen sayfa</string>
-    <string name="media_service_no_items">Hiçbir öge bulunamadı</string>
-    <string name="media_service_auth_expired">Jellyfin sunucunuza giriş yapmak için lütfen telefonunuzdaki uygulamayı açın.</string>
-    <string name="media_service_invalid_id">Geçersiz öge kimliği</string>
-    <string name="media_service_car_section_favorites">Favoriler</string>
     <string name="pref_exoplayer_network_buffer">Oynatma arabellek boyutu</string>
     <string name="network_buffer_auto">Otomatik</string>
     <string name="network_buffer_auto_description">Varsayılan arabellek, çoğu oynatma senaryosu için uygundur</string>
@@ -142,8 +128,6 @@
     <string name="network_buffer_large_description">Daha büyük arabellek, orta veya değişken bağlantılarda yardımcı olabilir</string>
     <string name="network_buffer_extra_large">Çok büyük</string>
     <string name="network_buffer_extra_large_description">Yavaş veya uydu bağlantıları için tasarlanmış maksimum arabellek</string>
-    <string name="media_service_car_section_audiobooks">Sesli Kitaplar</string>
-    <string name="media_service_car_section_playlists">Oynatma Listeleri</string>
     <string name="downloading_title">%1$s indiriliyor</string>
     <string name="download_cancel">İptal</string>
     <string name="download_completed">İndirme tamamlandı</string>

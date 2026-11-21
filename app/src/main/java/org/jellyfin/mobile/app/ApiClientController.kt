@@ -6,7 +6,6 @@ import org.jellyfin.mobile.data.dao.ServerDao
 import org.jellyfin.mobile.data.dao.UserDao
 import org.jellyfin.mobile.data.entity.ServerEntity
 import org.jellyfin.mobile.data.entity.ServerUser
-import org.jellyfin.mobile.data.entity.UserEntity
 import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.DeviceInfo
@@ -46,11 +45,6 @@ class ApiClientController(
         }
         configureApiClientServer(server)
         return server
-    }
-
-    suspend fun loadSavedUser(): UserEntity? = withContext(Dispatchers.IO) {
-        val userId = appPreferences.currentUserId ?: return@withContext null
-        userDao.getUser(userId)
     }
 
     suspend fun loadSavedServerUser(): ServerUser? {

@@ -42,14 +42,6 @@
     <string name="notification_action_previous">ਪਿਛਲਾ</string>
     <string name="music_notification_channel_description">ਸੰਗੀਤ ਪਲੇਅਬੈਕ ਨਿਯੰਤਰਣ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ</string>
     <string name="music_notification_channel">ਜੈਲੀਫਿਨ ਸੰਗੀਤ ਪਲੇਅਰ</string>
-    <string name="media_service_car_item_no_title">ਕੋਈ ਸਿਰਲੇਖ ਨਹੀਂ</string>
-    <string name="media_service_car_section_genres">ਸ਼ੈਲੀਆਂ</string>
-    <string name="media_service_car_section_songs">ਗਾਣੇ</string>
-    <string name="media_service_car_section_artists">ਕਲਾਕਾਰ</string>
-    <string name="media_service_car_section_albums">ਐਲਬਮਾਂ</string>
-    <string name="media_service_car_section_recents">ਹਾਲ ਹੀ ਵਿੱਚ ਖੇਡੀ ਗਈ</string>
-    <string name="media_service_item_not_found">ਮੀਡੀਆ ਆਈਟਮ ਨਹੀਂ ਲੱਭੀ</string>
-    <string name="media_service_generic_error">ਇੱਕ ਗਲਤੀ ਆਈ ਹੈ</string>
     <string name="download_no_storage_permission">ਸਟੋਰੇਜ ਅਨੁਮਤੀਆਂ ਤੋਂ ਬਿਨਾਂ ਫਾਈਲਾਂ ਡਾ downloadਨਲੋਡ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ</string>
     <string name="downloading">ਡਾ .ਨਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ</string>
     <string name="mobile_data_and_roaming">ਮੋਬਾਈਲ ਡਾਟਾ ਅਤੇ ਰੋਮਿੰਗ</string>
@@ -57,7 +49,6 @@
     <string name="wifi_only">ਸਿਰਫ ਵਾਈਫਾਈ</string>
     <string name="network_message">ਕੀ ਤੁਸੀਂ ਡਾਉਨਲੋਡ ਨੂੰ ਮੋਬਾਈਲ ਡਾਟਾ ਜਾਂ ਰੋਮਿੰਗ ਨੈਟਵਰਕਸ ਤੇ ਚੱਲਣ ਦੀ ਆਗਿਆ ਦੇਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਤੁਹਾਡੇ ਪ੍ਰਦਾਤਾ ਤੋਂ ਖਰਚੇ ਲਾਗੂ ਹੋ ਸਕਦੇ ਹਨ.</string>
     <string name="network_title">ਮਨਜੂਰ ਨੈਟਵਰਕ ਕਿਸਮ</string>
-    <string name="battery_optimizations_message">ਜਦੋਂ ਸਕ੍ਰੀਨ ਬੰਦ ਹੋਵੇ ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ ਮੀਡੀਆ ਪਲੇਅਬੈਕ ਲਈ ਬੈਟਰੀ ਅਨੁਕੂਲਤਾ ਨੂੰ ਅਯੋਗ ਕਰੋ.</string>
     <string name="available_servers_title">ਉਪਲੱਬਧ ਸਰਵਰ</string>
     <string name="choose_server_button_text">ਸਰਵਰ ਚੁਣੋ</string>
     <string name="connect_button_text">ਜੁੜੋ</string>

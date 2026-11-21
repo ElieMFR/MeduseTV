@@ -6,7 +6,6 @@
     <string name="wifi_only">Tikai WiFi</string>
     <string name="network_message">Vai atļaut lejupielādi izmantojot mobilos vai viesabonēšanas tīklus? Var tikt piemērota papildus maksa no pakalpojuma piedāvātāja. Šo opciju var mainīt vēlāk iestatījumos.</string>
     <string name="network_title">Atļautie Tīkla Veidi</string>
-    <string name="battery_optimizations_message">Lūdzu atspējo baterijas optimizāciju lai atskaņotu saturu kamēr ekrāns ir izslēgts.</string>
     <string name="activity_name_settings">Jellyfin Iestatījumi</string>
     <string name="external_player_unknown_error">Nezināma kļūme ārējā atskaņotājā. Atskaņošanas izsekošana atspējota.</string>
     <string name="external_player_invalid_player">Nav izvēlēts atbilstošs ārējais atskaņotājs. Atskaņošanas izsekošana atspējota.</string>
@@ -26,12 +25,6 @@
     <string name="notification_action_previous">Iepriekšējais</string>
     <string name="music_notification_channel_description">Lietots mūzikas atskaņošanas pārvaldībai</string>
     <string name="music_notification_channel">Jellyfin Mūzikas Atskaņotājs</string>
-    <string name="media_service_car_item_no_title">Nav nosaukuma</string>
-    <string name="media_service_car_section_genres">Žanri</string>
-    <string name="media_service_car_section_songs">Dziesmas</string>
-    <string name="media_service_car_section_artists">Izpildītāji</string>
-    <string name="media_service_car_section_albums">Albūmi</string>
-    <string name="media_service_car_section_recents">Nesen atskaņots</string>
     <string name="download_no_storage_permission">Nevar lejupielādēt datnes bez krātuves atļaujas</string>
     <string name="available_servers_title">Pieejamie serveri</string>
     <string name="choose_server_button_text">Izvēlēties serveri</string>
@@ -75,10 +68,8 @@
     <string name="pref_category_video_player">Video atskaņotājs</string>
     <string name="video_player_web_description">Noklusējuma HTML video atskaņotājs no Web UI</string>
     <string name="video_player_external">Ārējais atskaņotājs</string>
-    <string name="media_service_item_not_found">Saturs netika atrasts</string>
     <string name="video_player_external_description">Ārējās video atskaņošanas lietotnes kā MX Player un VLC</string>
     <string name="pref_video_player_type_title">Video atskaņotāja tips</string>
-    <string name="media_service_generic_error">Ir notikusi kļūda</string>
     <string name="bluetooth_permission_continue">Turpināt</string>
     <string name="bluetooth_permission_granted">Bluetooth atļauja tika piešķirta</string>
     <string name="external_player_mx_player_pro_description">MX Player maksas versija, kas nodrošina nepārtrauktu video pieredzi.</string>

@@ -10,11 +10,6 @@
     <string name="network_title">Дозволени типови на мрежи</string>
     <string name="wifi_only">Само WiFi</string>
     <string name="downloading">Преземање</string>
-    <string name="media_service_generic_error">Настана грешка</string>
-    <string name="media_service_car_section_recents">Неодамна пуштано</string>
-    <string name="media_service_car_section_albums">Албуми</string>
-    <string name="media_service_car_section_artists">Изведувачи</string>
-    <string name="media_service_car_section_songs">Песни</string>
     <string name="music_notification_channel">Jellyfin плеер за музика</string>
     <string name="music_notification_channel_description">Се користи за контрола на пуштање на музика</string>
     <string name="notification_action_previous">Претходно</string>
@@ -69,14 +64,10 @@
     <string name="button_use_different_server">Користи друг сервер</string>
     <string name="bluetooth_permission_message">За да открие кога се исклучени безжични слушалки или звучници, апликацијата бара пристап до Bluetooth. На Android, оваа дозвола е опишана како пристап до уредите во близина и предупредува дека уредите со Bluetooth може да се користат за да се открие моменталната локација. Сепак, апликацијата Jellyfin никогаш нема да ја користи оваа дозвола за да ја открие вашата локација.</string>
     <string name="bluetooth_permission_granted">Беше дадена дозвола за Bluetooth</string>
-    <string name="battery_optimizations_message">Оневозможете ја оптимизацијата на батеријата за репродукција на медиумски содржини додека екранот е исклучен.</string>
     <string name="network_message">Дали сакате да дозволите преземањето да работи преку мобилни податоци или мрежи во роаминг? Вашиот мобилен оператор може да ви наплати за ова.</string>
     <string name="mobile_data">Мобилни податоци</string>
     <string name="mobile_data_and_roaming">Мобилни податоци и роаминг</string>
     <string name="download_no_storage_permission">Неможе да се преземат датотеките без дозвола за складирање</string>
-    <string name="media_service_item_not_found">Медиумската ставка неможеше да се пронајде</string>
-    <string name="media_service_car_section_genres">Жанрови</string>
-    <string name="media_service_car_item_no_title">Без наслов</string>
     <string name="notification_action_pause">Паузирај</string>
     <string name="notification_action_fast_forward">Премотај напред</string>
     <string name="notification_action_stop">Стопирај</string>

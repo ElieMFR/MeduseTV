@@ -4,8 +4,6 @@
     <string name="connect_to_server_title">సర్వర్‌కి కనెక్ట్ చేయండి</string>
     <string name="network_title">అనుమతించబడిన నెట్‌వర్క్ రకాలు</string>
     <string name="downloading">డౌన్‌లోడ్ చేస్తోంది</string>
-    <string name="media_service_car_section_recents">ఇటీవల చూసింది</string>
-    <string name="media_service_car_item_no_title">టైటిల్ లేదు</string>
     <string name="notification_action_previous">మునుపటి</string>
     <string name="playback_info_play_method">ప్లే పద్ధతి: %s</string>
     <string name="playback_info_transcoding">ట్రాన్స్‌కోడింగ్: %b</string>
@@ -38,18 +36,11 @@
     <string name="connect_button_text">కనెక్ట్ చేయండి</string>
     <string name="choose_server_button_text">సర్వర్‌ని ఎంచుకోండి</string>
     <string name="available_servers_title">అందుబాటులో ఉన్న సర్వర్లు</string>
-    <string name="battery_optimizations_message">దయచేసి స్క్రీన్ ఆఫ్‌లో ఉన్నప్పుడు మీడియా ప్లేబ్యాక్ కోసం బ్యాటరీ ఆప్టిమైజేషన్‌లను నిలిపివేయండి.</string>
     <string name="network_message">మీరు డౌన్‌లోడ్‌ను మొబైల్ డేటా లేదా రోమింగ్ నెట్‌వర్క్‌లలో అమలు చేయడానికి అనుమతించాలనుకుంటున్నారా? మీ ప్రొవైడర్ నుండి ఛార్జీలు వర్తించవచ్చు. మీరు ఈ ఐఛ్చికాన్ని తరువాత అమరకల నుంచి మార్చవచ్చు.</string>
     <string name="wifi_only">WiFi మాత్రమే</string>
     <string name="mobile_data">మొబైల్ డేటా</string>
     <string name="mobile_data_and_roaming">మొబైల్ డేటా &amp; రోమింగ్</string>
     <string name="download_no_storage_permission">స్టోరేజ్ అనుమతులు లేకుండా ఫైల్‌లను డౌన్‌లోడ్ చేయడం సాధ్యం కాదు</string>
-    <string name="media_service_generic_error">లోపం సంభవించింది</string>
-    <string name="media_service_item_not_found">మీడియా అంశం కనుగొనబడలేదు</string>
-    <string name="media_service_car_section_albums">ఆల్బమ్‌లు</string>
-    <string name="media_service_car_section_artists">కళాకారులు</string>
-    <string name="media_service_car_section_songs">పాటలు</string>
-    <string name="media_service_car_section_genres">శైలులు</string>
     <string name="music_notification_channel">Jellyfin మ్యూజిక్ ప్లేయర్</string>
     <string name="music_notification_channel_description">సంగీత ప్లేబ్యాక్ నియంత్రణల కోసం ఉపయోగించబడుతుంది</string>
     <string name="notification_action_rewind">రివైండ్ చేయండి</string>

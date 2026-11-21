@@ -16,16 +16,6 @@
     <string name="wifi_only">Einans WiFi</string>
     <string name="downloading">Niðurtekur</string>
     <string name="download_no_storage_permission">Uttan goymslurættindi er ikki møguligt at niðurtaka fílar</string>
-    <string name="media_service_generic_error">Ein villa kom fyri</string>
-    <string name="media_service_unknown_page">Ókend síða</string>
-    <string name="media_service_auth_expired">Vinaliga lat appina upp á tíni telefon til tess at rita inn á tín Jellyfin ambætara.</string>
-    <string name="media_service_car_section_favorites">Yndis</string>
-    <string name="media_service_car_section_albums">Plátuútgávur</string>
-    <string name="media_service_car_section_audiobooks">Ljóðbøkur</string>
-    <string name="media_service_car_section_artists">Tónlistafólk</string>
-    <string name="media_service_car_section_songs">Sangir</string>
-    <string name="media_service_car_section_genres">Greinar</string>
-    <string name="media_service_car_item_no_title">Einki heiti</string>
     <string name="music_notification_channel">Jellyfin tónleikaspælari</string>
     <string name="notification_action_rewind">Spola aftur</string>
     <string name="notification_action_play">Spæl</string>
@@ -89,7 +79,6 @@
     <string name="toast_reopen_after_change">Vinaliga endurbyrja appina eftir at broytingar eru framdar</string>
     <string name="connection_error_unable_to_reach_sever">Bar ikki til at samskifta við ambætaran</string>
     <string name="connection_error_unsupported_version_or_product">Ósambærilig útgáva ella ritbúnaður</string>
-    <string name="battery_optimizations_message">Vinaliga óvirkja battarí-albøtanina fyri at miðlaspæl við slóktum skíggja ikki verður ávirkað.</string>
     <string name="network_title">Loyvd netsløg</string>
     <string name="network_message">Ynskir tú at loyva niðurtøkum umvegis farnet ella reikandi farnetum? Hetta kann viðføra øktar kostnaðir frá tínum veitara. Hetta kann broytast seinni undir stillingum.</string>
     <string name="mobile_data">Farnetsdáta</string>
@@ -97,9 +86,6 @@
     <string name="wifi_only_summary">Margmiðlar verða einans niðurtiknir umvegis WiFi.</string>
     <string name="mobile_data_summary">Margmiðlar verða niðurtiknir umvegis WiFi og farnet.</string>
     <string name="mobile_data_and_roaming_summary">Margmiðlar verða niðurtiknir umvegis WiFi, farnet og farnetum tú reikar á.</string>
-    <string name="media_service_item_not_found">Miðilin fanst ikki</string>
-    <string name="media_service_car_section_recents">Nýliga spælt</string>
-    <string name="media_service_car_section_playlists">Spælilistar</string>
     <string name="music_notification_channel_description">Verður brúkt at stýra tónleikaspæli</string>
     <string name="notification_action_previous">Undanfarni</string>
     <string name="notification_action_next">Næsti</string>
@@ -136,8 +122,6 @@
     </plurals>
     <string name="video_player_integrated">Innbygdur spælari</string>
     <string name="pref_subtitle_style_summary">Sniðið á undirtekstum kann tillagast í Android-stillingum</string>
-    <string name="media_service_no_items">Eingir miðlar funnir</string>
-    <string name="media_service_invalid_id">Ógildigt miðlaeyðmerki</string>
     <string name="downloads_empty_description">Tú kanst niðurtaka filmar og sjónvarpsrøðir til tess at hyggja eftir teimum í avlinjustøðu. Leita eftir niðurtøkuímyndini á miðlaupplýsingasíðuni.</string>
     <string name="downloading_desc">Niðurtekur %1$d miðlar</string>
     <string name="downloaded">%1$s niðurtikin</string>

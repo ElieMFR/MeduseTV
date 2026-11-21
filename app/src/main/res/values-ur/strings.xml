@@ -4,7 +4,6 @@
     <string name="dialog_button_ignore">نظر انداز کریں</string>
     <string name="mobile_data">موبائل ڈیٹا</string>
     <string name="downloading">ڈاؤن لوڈ ہو رہا ہے</string>
-    <string name="media_service_car_section_genres">انواع/قسم/صنف</string>
     <string name="music_notification_channel_description">موسیقی پلے بیک کنٹرولز کے لیے استعمال کیا جاتا ہے</string>
     <string name="notification_action_previous">پچھلا</string>
     <string name="notification_action_pause">وقفہ</string>
@@ -36,19 +35,11 @@
     <string name="choose_server_button_text">سرور کا انتخاب کریں</string>
     <string name="available_servers_title">دستیاب سرورز</string>
     <string name="button_use_different_server">ایک مختلف سرور استعمال کریں</string>
-    <string name="battery_optimizations_message">براہ کرم اسکرین آف ہونے پر میڈیا پلے بیک کے لیے بیٹری کی آپٹی مائیزیشن (اصلاح) کو غیر فعال کریں۔</string>
     <string name="network_title">اجازت یافتہ نیٹ ورک کی اقسام</string>
     <string name="network_message">کیا آپ ڈاؤن لوڈ کو موبائل ڈیٹا یا رومنگ نیٹ ورکس پر چلنے کی اجازت دینا چاہتے ہیں؟ آپ کے فراہم کنندہ سے چارجز لاگو ہو سکتے ہیں۔</string>
     <string name="wifi_only">صرف وائی فائی</string>
     <string name="mobile_data_and_roaming">موبائل ڈیٹا اور رومنگ</string>
     <string name="download_no_storage_permission">اسٹوریج کی اجازت کے بغیر فائلیں ڈاؤن لوڈ نہیں کی جا سکتیں</string>
-    <string name="media_service_generic_error">ایک خرابی آگئی ہے</string>
-    <string name="media_service_item_not_found">میڈیا آئٹم نہیں مل سکا</string>
-    <string name="media_service_car_section_recents">حالیہ دیکھا ہوا</string>
-    <string name="media_service_car_section_albums">البمز</string>
-    <string name="media_service_car_section_artists">فنکار</string>
-    <string name="media_service_car_section_songs">گانے</string>
-    <string name="media_service_car_item_no_title">بلا عنوان</string>
     <string name="music_notification_channel">(جیلی فن) موسیقی سازندہ</string>
     <string name="notification_action_rewind">دوبارہ چلانا</string>
     <string name="notification_action_play">بجاؤ</string>

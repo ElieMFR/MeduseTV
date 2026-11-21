@@ -6,7 +6,6 @@
     <string name="wifi_only">Solo WiFi</string>
     <string name="network_message">¿Quieres permitir que la descarga se realice a través de redes de datos móviles o de itinerancia? Podrían generarse costos por parte del proveedor. Puede cambiar esto desde las configuraciones.</string>
     <string name="network_title">Tipos de red permitidos</string>
-    <string name="battery_optimizations_message">Por favor, desactiva las optimizaciones de batería para la reproducción de medios mientras la pantalla esté apagada.</string>
     <string name="connect_button_text">Conectar</string>
     <string name="host_input_hint">Servidor</string>
     <string name="connect_to_server_title">Conectar al servidor</string>
@@ -57,14 +56,6 @@
     <string name="external_player_app">Reproductor de video externo</string>
     <string name="music_notification_channel_description">Se utiliza para controlar la reproducción de música</string>
     <string name="music_notification_channel">Reproductor de música de Jellyfin</string>
-    <string name="media_service_car_item_no_title">Sin título</string>
-    <string name="media_service_car_section_genres">Géneros</string>
-    <string name="media_service_car_section_songs">Canciones</string>
-    <string name="media_service_car_section_artists">Artistas</string>
-    <string name="media_service_car_section_albums">Álbumes</string>
-    <string name="media_service_car_section_recents">Reproducido recientemente</string>
-    <string name="media_service_item_not_found">No se puede encontrar el elemento</string>
-    <string name="media_service_generic_error">Ha ocurrido un error</string>
     <string name="pref_download_location">Ubicación de las descargas</string>
     <string name="pref_category_downloads">Descargas</string>
     <string name="dialog_button_close_app">Cerrar aplicación</string>
@@ -131,13 +122,6 @@
     <string name="store_videos_in_internal_storage">Guardar contenido en almacenamiento interno</string>
     <string name="tv_show_desc">%1$s - T%2$dE%3$d</string>
     <string name="special_episode">Especial</string>
-    <string name="media_service_unknown_page">Paágina desconocida</string>
-    <string name="media_service_no_items">No se encontraron ítems</string>
-    <string name="media_service_auth_expired">Por favor, abre la aplicación en tu teléfono para ingresar a tu servidor Jellyfin.</string>
-    <string name="media_service_invalid_id">ID de item inválido</string>
-    <string name="media_service_car_section_favorites">Favoritos</string>
-    <string name="media_service_car_section_audiobooks">Audiolibros</string>
-    <string name="media_service_car_section_playlists">Listas de reproducción</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gestos horizontales</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Permitir busqueda de video por gesto orizontal</string>
     <string name="pref_exoplayer_network_buffer">Tamaño del buffer de reproducción</string>

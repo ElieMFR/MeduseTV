@@ -7,7 +7,6 @@
     <string name="dialog_button_open_settings">פתח הגדרות</string>
     <string name="choose_server_button_text">בחר שרת</string>
     <string name="downloading">מוריד</string>
-    <string name="media_service_car_section_artists">אומנים</string>
     <string name="notification_action_previous">הקודם</string>
     <string name="notification_action_fast_forward">הרץ-קדימה</string>
     <string name="menu_item_none">ללא</string>
@@ -17,13 +16,10 @@
     <string name="dialog_button_ignore">התעלם</string>
     <string name="available_servers_title">שרתים זמינים</string>
     <string name="download_no_storage_permission">לא ניתן להוריד קבצים ללא הרשאות אחסון</string>
-    <string name="media_service_car_section_songs">שירים</string>
     <string name="dialog_web_view_not_supported_message">WebView לא מתמך במכשיר זה. 
 \nהתקן גרסה תואמת או החלף למכשיר נתמך.</string>
     <string name="toast_reopen_after_change">אנא פתח מחדש את האפליקציה לאחר ביצוע שינויים</string>
     <string name="network_title">סוגי רשת מאופשרים</string>
-    <string name="media_service_generic_error">התרחשה שגיאה</string>
-    <string name="media_service_car_section_genres">ז\'אנרים</string>
     <string name="notification_action_rewind">החזר לאחור</string>
     <string name="notification_action_next">הבא</string>
     <string name="menu_item_auto">אוטומטי</string>
@@ -32,7 +28,6 @@
     <string name="dialog_web_view_outdated">WebView מיושן</string>
     <string name="connect_to_server_title">התחבר לשרת</string>
     <string name="wifi_only">WiFi בלבד</string>
-    <string name="media_service_car_section_recents">נוגן לאחרונה</string>
     <string name="notification_action_play">נגן</string>
     <string name="player_error_unsupported_content">לא ניתן לנגן מדיה ממכשיר זה</string>
     <string name="dialog_web_view_outdated_message">גרסת ה WebView המשומשת במכשירך מיושנת. 
@@ -41,15 +36,12 @@
     <string name="dialog_button_check_for_updates">בדוק עדכונים</string>
     <string name="connection_error_unsupported_version_or_product">גרסה או מוצר לא נתמכים</string>
     <string name="mobile_data">נתונים ניידים</string>
-    <string name="media_service_car_section_albums">אלבומים</string>
-    <string name="media_service_car_item_no_title">אין כותרת</string>
     <string name="notification_action_pause">השהה</string>
     <string name="playback_info_stream_unknown_title">כותרת לא ידועה</string>
     <string name="pref_category_music_player">נגן מוזיקה</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">מחוות בהירות ועוצמת קול</string>
     <string name="mobile_data_and_roaming">נתונים סלולריים ורשתות בנדידה</string>
     <string name="music_notification_channel">נגן מוזיקה של Jellyfin</string>
-    <string name="media_service_item_not_found">פריט מדיה לא נמצא</string>
     <string name="player_error_unspecific_exception">משהו השתבש עם הנגן</string>
     <string name="button_use_different_server">השתמש בשרת אחר</string>
     <string name="network_message">האם לאפשר הורדה באמצעות נתונים סלולריים או רשתות בנדידה? עלולים להיות חיובים נוספים ממפעיל הסלולר. יש אפשרות לשנות זאת מאוחר יותר בהגדרות.</string>
@@ -58,7 +50,6 @@
     <string name="playback_info_audio_streams">שידור שמע</string>
     <string name="connection_error_cannot_connect">אין יכולת ליצור חיבור.
 \nבדוק בבקשה את שם המארח ואת החיבור לרשת.</string>
-    <string name="battery_optimizations_message">יש לכבות הגדרות שימור סוללה עבור ניגון מדיה בזמן שהמסך כבוי.</string>
     <string name="music_notification_channel_description">משמש לפקדי השמעת מוזיקה</string>
     <string name="player_error_network_failure">לא ניתן לטעון מידע על המדיה מהשרת</string>
     <string name="playback_info_transcoding">מעבר פורמט: %b</string>
@@ -139,13 +130,6 @@
     <string name="network_buffer_large_description">באפר גדול, עשוי לעזור בחיבורים יציבים למחצה</string>
     <string name="network_buffer_extra_large">גדול במיוחד</string>
     <string name="network_buffer_extra_large_description">גודל באפר מקסימלי, מיועד לחיבורים איטיים או לוויניים</string>
-    <string name="media_service_unknown_page">עמוד לא ידוע</string>
-    <string name="media_service_no_items">לא נמצאו פריטים</string>
-    <string name="media_service_auth_expired">נא לפתוח את האפליקציה בטלפון כדי להתחבר לשרת Jellyfin שלך.</string>
-    <string name="media_service_invalid_id">מזהה פריט שגוי</string>
-    <string name="media_service_car_section_favorites">מועדפים</string>
-    <string name="media_service_car_section_audiobooks">ספרים מוקלטים</string>
-    <string name="media_service_car_section_playlists">רשימות השמעה</string>
     <string name="downloads_empty">אין הורדות עדיין</string>
     <string name="downloads_empty_description">אפשר להוריד סרטים וסדרות כדי לצפות בהם בלי חיבור אינטרנט. חפשו את סמל ההורדות בדף פרטי התוכן.</string>
     <string name="downloading_title">מוריד %1$s</string>

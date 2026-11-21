@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="media_service_car_section_albums">Älbomdar</string>
     <string name="connect_button_text">Qosylu</string>
     <string name="external_player_system_default">Jüielık ädepkısı</string>
     <string name="external_player_vlc_player">VLC oinatqyşy</string>
@@ -30,12 +29,6 @@
     <string name="notification_action_previous">Aldyñğy</string>
     <string name="music_notification_channel_description">Muzyka oinatudy basqaru üşın qoldanylady</string>
     <string name="music_notification_channel">Jellyfin muzyka oinatqyşy</string>
-    <string name="media_service_car_item_no_title">Atauy joq</string>
-    <string name="media_service_car_section_genres">Janrlar</string>
-    <string name="media_service_car_section_songs">Äuender</string>
-    <string name="media_service_car_section_artists">Oryndauşylar</string>
-    <string name="media_service_car_section_recents">Juyqta oinatylğan</string>
-    <string name="media_service_generic_error">Qate paida boldy</string>
     <string name="downloading">Jüktep alynuda</string>
     <string name="mobile_data_and_roaming">Ūialy derekter men roumiñ</string>
     <string name="mobile_data">Ūialy derekter</string>
@@ -48,7 +41,6 @@
     <string name="connection_error_cannot_connect">Bailanys ornatu mümkın emes. 
 \nTüiın atauy men jelі bailanysyn tekserіñіz.</string>
     <string name="video_player_external_description">MX Player jäne VLC siaqty syrtqy beine oinatqyş qoldanbalar</string>
-    <string name="media_service_item_not_found">Tasyğyşderekter tarmağyn tabu mümkın bolmady</string>
     <string name="external_player_unknown_error">Syrtqy oinatqyşta belgısız qate . Oinatudy qadağalau öşırılgen.</string>
     <string name="external_player_invalid_player">Jaramsyz syrtqy oinatqyş tañdalğan. Oinatudy qadağalau öşırılgen.</string>
     <string name="video_player_web_description">Ueb paidalanuşylyq interfeisındegı ädepkı HTML beine oinatqyş</string>
@@ -64,7 +56,6 @@
     <string name="video_player_native_description">ExoPlayer negіzіnde äzırlengen, beine pışımder men kodekterdı köbırek qoldaidy jäne OJ ışıne tyğyzdau bіrіktіrіlgen</string>
     <string name="external_player_not_supported_yet">Tañdağanyñyz syrtqy oinatqyşta älı de oinatudy qadağalau üşın qoldau körsetіlmegen. Ony qoldauğa äreket jasau üşın äzırleuşılerımen bailanysyñyz.</string>
     <string name="network_message">Jüktep alu ūialy derekter nemese roumiñ jelіlerі arqyly oryndalsyn ba? Jetkızuşı üşın aqy alynuy mümkın.</string>
-    <string name="battery_optimizations_message">Tasyğyşderekterdı oinatuğa arnalğan batareiany oñtailandyrudy ekran öşırulı bolğanda öşırіñız.</string>
     <string name="pref_download_location">Jükteu orny</string>
     <string name="pref_category_downloads">Jükteuler</string>
     <string name="dialog_button_close_app">Qoldanbany jabu</string>

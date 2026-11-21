@@ -26,7 +26,6 @@
     <string name="bluetooth_permission_message">უსადენო ყურსასმენების ან დინამიკების დასაკვშირებლად და გამოსაყენებლად, აპლიკაციას სჭირდება Bluetooth-ის გამოყენების უფლება. Android-ზე ეს უფლება აღწერილია როგორც „ახლო მდებარეობაზე მოწყობილობების წვდომა“ და გაძლევთ გაფრთხილებას, რომ Bluetoot მოწყობილობები შეიძლება გამოყენებულ იქნას თქვენი ადგილმდებარეობის განსასაზღვრად. თუმცა, Jellyfin აპლიკაცია არასოდეს გამოიყენებს ამ უფლებას თქვენი ადგილმდებარეობის დასადგენად.</string>
     <string name="bluetooth_permission_continue">გაგრძელება</string>
     <string name="bluetooth_permission_granted">Bluetooth კავშირი დამყარებულია</string>
-    <string name="battery_optimizations_message">გთხოვთ, გამორთოთ ბატარეის ოპტიმიზაცია ვიდეოს გაშვებისათვის, როდესაც ეკრანი გამორთულია.</string>
     <string name="network_title">ნებადართული ქსელის ტიპები</string>
     <string name="network_message">გსურთ ჩამოტვირთვა მობილური ინტერნეტის ან როუმინგის ქსელის საშუალებით? თქვენმა მობილურმა ოპერატორმა შესაძლოა დაგაკისროთ დამატებითი საფასური. ამ მონაცემის ცვლილება შემდგომში შეგიძლიათ პარამეტრების განყოფილებიდან.</string>
     <string name="wifi_only">მხოლოდ უსადენო ქსელი (WiFi)</string>
@@ -37,14 +36,6 @@
     <string name="mobile_data_and_roaming_summary">მედია მონაცემები ჩამოიტვირთება უსადენო ინტერნეტის (WiFi) , მობილური ინტერნეტის და როუმინგის ინტერნეტის საშუალებით.</string>
     <string name="downloading">ჩამოტვირთვა</string>
     <string name="download_no_storage_permission">ფაილების ჩამოტვირთვა შეუძლებელია არასაკმარისი ადგილის გამო</string>
-    <string name="media_service_generic_error">დაფიქსირდა შეცდომა</string>
-    <string name="media_service_item_not_found">შესაბამისი მედია ფაილი ვერ მოიძებნა</string>
-    <string name="media_service_car_section_recents">ბოლოს ნანახი მედია ფაილი</string>
-    <string name="media_service_car_section_albums">ალბომები</string>
-    <string name="media_service_car_section_artists">მსახიობი</string>
-    <string name="media_service_car_section_songs">სიმღერები</string>
-    <string name="media_service_car_section_genres">ჟანრი</string>
-    <string name="media_service_car_item_no_title">სათაური არ მოიძებნა</string>
     <string name="music_notification_channel">Jellyfin მუსიკის პლეერი</string>
     <string name="music_notification_channel_description">გამოიყენება მუსიკის დაკვრის კონტროლისთვის</string>
     <string name="notification_action_previous">წინ</string>
@@ -78,8 +69,6 @@
     <string name="special_episode">სპეციალური</string>
     <string name="network_buffer_auto">ავტომატური</string>
     <string name="network_buffer_large">დიდი</string>
-    <string name="media_service_car_section_favorites">რჩეულები</string>
-    <string name="media_service_car_section_audiobooks">აუდიოწიგნები</string>
     <string name="activity_name_settings">Jellyfin-ის მორგება</string>
     <string name="pref_category_music_player">მუსიკის დამკვრელი</string>
     <string name="pref_category_video_player">ვიდეოს დამკვრელი</string>
@@ -96,7 +85,6 @@
     <string name="downloaded">%1$s გადმოწერილია</string>
     <string name="external_player_mpvkt">დამკვრელი mpvKt</string>
     <string name="network_buffer_extra_large">ძალიან დიდი</string>
-    <string name="media_service_unknown_page">უცნობი გვერდი</string>
     <string name="pref_music_notification_always_dismissible_title">მოცილებადი დამკვრელის გაფრთხილება</string>
     <string name="pref_video_player_type_title">ვიდეოდამკვრელის ტიპი</string>
     <string name="pref_exoplayer_remember_brightness">ეკრანის სიკაშკაშის დამახსოვრება</string>
@@ -107,8 +95,6 @@
     <string name="tv_show_desc">%1$s - S%2$dE%3$d</string>
     <string name="downloading_desc">%1$d ელემენტის გადმოწერა</string>
     <string name="pref_exoplayer_network_buffer">დაკვრის ბუფერის ზომა</string>
-    <string name="media_service_no_items">ელემენტები აღმოჩენილი არაა</string>
-    <string name="media_service_invalid_id">არასწორი ელემენტის ID</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">სიკაშკაშის და ხმის დონის ჟესტები</string>
     <string name="failed_thumbnail">მინიატურის გადმოწერა ჩავარდა</string>
     <string name="pref_exoplayer_allow_press_speed_up">ასაჩქარებლად გეჭიროთ</string>
@@ -122,7 +108,6 @@
     </plurals>
     <string name="download_cancel">გაუქმება</string>
     <string name="download_progress">%1$d%%</string>
-    <string name="media_service_car_section_playlists">დასაკრავი სიები</string>
     <string name="downloading_title">%1$s-ის გადმოწერა</string>
     <string name="download_completed">გადმოწერა დასრულდა</string>
     <string name="download_incomplete">გადმოწერა დაუსრულებელია</string>

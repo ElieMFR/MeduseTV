@@ -6,7 +6,6 @@
     <string name="wifi_only">Лише WiFi</string>
     <string name="network_message">Ви хочете дозволити завантаження через мобільні мережі передачі даних або в роумінгу? Ваш оператор може стягувати плату. Ви можете змінити цей параметр пізніше в налаштуваннях.</string>
     <string name="network_title">Дозволені типи мереж</string>
-    <string name="battery_optimizations_message">Відключіть оптимізацію акумулятора для відтворення медіа, коли екран вимкнено.</string>
     <string name="connect_button_text">Підключитись</string>
     <string name="host_input_hint">Сервер</string>
     <string name="connect_to_server_title">Підключення до сервера</string>
@@ -19,11 +18,6 @@
     <string name="notification_action_play">Відтворити</string>
     <string name="notification_action_previous">Попередній</string>
     <string name="music_notification_channel">Музичний плеєр Jellyfin</string>
-    <string name="media_service_car_item_no_title">Без назви</string>
-    <string name="media_service_car_section_genres">Жанри</string>
-    <string name="media_service_car_section_songs">Пісні</string>
-    <string name="media_service_car_section_albums">Альбоми</string>
-    <string name="media_service_generic_error">Сталася помилка</string>
     <string name="download_no_storage_permission">Неможливо завантажити файли без дозволу на зберігання</string>
     <string name="available_servers_title">Доступні сервера</string>
     <string name="choose_server_button_text">Виберіть сервер</string>
@@ -72,9 +66,6 @@
     <string name="player_error_invalid_play_options">Не вдається розкрити інформацію про відтворення</string>
     <string name="notification_action_rewind">Перемотати назад</string>
     <string name="music_notification_channel_description">Використовується для керування відтворенням музики</string>
-    <string name="media_service_car_section_artists">Виконавці</string>
-    <string name="media_service_car_section_recents">Недавно відтворювалось</string>
-    <string name="media_service_item_not_found">Не вдалося знайти медіа</string>
     <string name="connection_error_unsupported_version_or_product">Непідтримувана версія або продукт</string>
     <string name="connection_error_unable_to_reach_sever">Неможливо зв’язатись з сервером</string>
     <plurals name="connection_error_prefix">
@@ -137,13 +128,6 @@
     <string name="network_buffer_large_description">Збільшений буфер, може допомогти при середній або нестабільній швидкості з\'єднання</string>
     <string name="network_buffer_extra_large">Максимальний</string>
     <string name="network_buffer_extra_large_description">Максимальний буфер, призначений для повільного або супутникового з\'єднання</string>
-    <string name="media_service_unknown_page">Невідома сторінка</string>
-    <string name="media_service_no_items">Нічого не знайдено</string>
-    <string name="media_service_auth_expired">Відкрийте програму на телефоні, щоб увійти на сервер Jellyfin.</string>
-    <string name="media_service_invalid_id">Недійсний ID елемента</string>
-    <string name="media_service_car_section_favorites">Улюблене</string>
-    <string name="media_service_car_section_audiobooks">Аудіокниги</string>
-    <string name="media_service_car_section_playlists">Плейлисти</string>
     <string name="downloading_title">Завантаження %1$s</string>
     <string name="download_cancel">Відміна</string>
     <string name="download_completed">Завантаження завершено</string>

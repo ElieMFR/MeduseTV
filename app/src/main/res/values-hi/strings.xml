@@ -38,7 +38,6 @@
     <string name="bluetooth_permission_title">ब्लूटूथ एक्सेस की अनुमति दें?</string>
     <string name="bluetooth_permission_continue">जारी रखें</string>
     <string name="bluetooth_permission_granted">ब्लूटूथ की अनुमति दे दी गई</string>
-    <string name="battery_optimizations_message">कृपया स्क्रीन बंद होने पर मीडिया प्लेबैक के लिए बैटरी खर्च अक्षम करें।</string>
     <string name="network_title">स्वीकृत नेटवर्क प्रकार</string>
     <string name="wifi_only">केवल WiFi</string>
     <string name="mobile_data">मोबाइल डाटा</string>
@@ -47,14 +46,6 @@
     <string name="mobile_data_summary">मीडिया को WiFi और मोबाइल नेटवर्क के माध्यम से डाउनलोड किया जाएगा।</string>
     <string name="downloading">डाउनलोड हो रहा है</string>
     <string name="download_no_storage_permission">स्टोरेज की अनुमति के बिना फ़ाइलें डाउनलोड नहीं की जा सकतीं</string>
-    <string name="media_service_generic_error">कोई त्रुटि हुई</string>
-    <string name="media_service_item_not_found">मीडिया आइटम नहीं मिला</string>
-    <string name="media_service_car_section_recents">हाल ही में चलाया गया</string>
-    <string name="media_service_car_section_albums">एल्बम</string>
-    <string name="media_service_car_section_artists">कलाकार</string>
-    <string name="media_service_car_section_songs">गाने</string>
-    <string name="media_service_car_section_genres">शैली</string>
-    <string name="media_service_car_item_no_title">कोई शीर्षक नहीं</string>
     <string name="music_notification_channel">जेलिफ़िन संगीत प्लेयर</string>
     <string name="music_notification_channel_description">संगीत प्लेबैक नियंत्रण के लिए उपयोग किया जाता है</string>
     <string name="notification_action_previous">पिछला</string>
@@ -111,12 +102,6 @@
     <string name="pref_category_downloads">डाउनलोड</string>
     <string name="pref_download_location">डाउनलोड स्थान</string>
     <string name="skip_media_segment">स्किप</string>
-    <string name="media_service_unknown_page">अज्ञात पृष्ठ</string>
-    <string name="media_service_no_items">कोई चीज़ नहीं मिली</string>
-    <string name="media_service_auth_expired">अपने जेलिफ़िन सर्वर में साइन इन करने के लिए कृपया अपने फोन पर ऐप खोलें।</string>
-    <string name="media_service_invalid_id">अमान्य आइटम आईडी</string>
-    <string name="media_service_car_section_favorites">पसंदीदा</string>
-    <string name="media_service_car_section_audiobooks">ऑडियोबुक्स</string>
     <string name="pref_exoplayer_allow_press_speed_up">गति बढ़ाने के लिए स्क्रीन दबाके रखें</string>
     <string name="pref_exoplayer_allow_press_speed_up_summary">प्लेबैक को कुछ समय के लिए तेज़ करने के लिए स्क्रीन को टच करके रखें</string>
     <string name="pref_exoplayer_network_buffer">प्लेबैक बफ़र की लंबाई</string>

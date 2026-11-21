@@ -6,7 +6,6 @@
     <string name="wifi_only">Sólo Wi-Fi</string>
     <string name="network_message">¿Desea permitir que la descarga se ejecute a través de datos móviles o redes de itinerancia? Podrían generarse costos por parte del proveedor. Podes cambiar esta opcion despues desde configuración.</string>
     <string name="network_title">Tipos de red permitidos</string>
-    <string name="battery_optimizations_message">Por favor deshabilite las optimizaciones de batería para la reproducción de medios mientras la pantalla está apagada.</string>
     <string name="connect_to_server_title">Conectar al servidor</string>
     <string name="connect_button_text">Conectar</string>
     <string name="host_input_hint">Servidor</string>
@@ -57,14 +56,6 @@
     <string name="external_player_app">Reproductor externo de video</string>
     <string name="music_notification_channel_description">Usado par control del reproductor musical</string>
     <string name="music_notification_channel">Reproductor Musical Jellfyfin</string>
-    <string name="media_service_car_item_no_title">Sin Titulo</string>
-    <string name="media_service_car_section_genres">Generos</string>
-    <string name="media_service_car_section_songs">Canciones</string>
-    <string name="media_service_car_section_artists">Artistas</string>
-    <string name="media_service_car_section_albums">Albumes</string>
-    <string name="media_service_car_section_recents">Recientemente reproducido</string>
-    <string name="media_service_item_not_found">No se encuentran los medios del item</string>
-    <string name="media_service_generic_error">Ha ocurrido un error</string>
     <string name="pref_download_location">Ubicación de Descargas</string>
     <string name="pref_category_downloads">Descargas</string>
     <string name="dialog_button_close_app">Cerrar Aplicacion</string>
@@ -131,12 +122,6 @@
     <string name="downloading_desc">Descargando %1$d títulos</string>
     <string name="downloaded">Se descargó %1$s</string>
     <string name="special_episode">Especial</string>
-    <string name="media_service_unknown_page">Página desconocida</string>
-    <string name="media_service_no_items">No se encontraron artículos</string>
-    <string name="media_service_auth_expired">Por favor, abre la aplicación en tu teléfono para iniciar sesión en tu servidor Jellyfin.</string>
-    <string name="media_service_invalid_id">ID de artículo no válido</string>
-    <string name="media_service_car_section_favorites">Favoritos</string>
-    <string name="media_service_car_section_audiobooks">Audiolibros</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gestos horizontales</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Permitir el control gestual horizontal para la búsqueda de vídeo</string>
     <string name="pref_exoplayer_network_buffer">Tamaño del búfer de reproducción</string>
@@ -174,5 +159,4 @@
     <string name="download_location_not_set_description">Para descargar archivos multimedia, porfavor seleccione una carpeta donde se guardarán los archivos</string>
     <string name="download_location_inaccessible">Ubicación de descarga inaccesible</string>
     <string name="download_location_inaccessible_description">La ubicación de descarga seleccionada ya no está disponible, seleccione otra carpeta para reanudar las descargas</string>
-    <string name="media_service_car_section_playlists">Listas de reproducción</string>
 </resources>

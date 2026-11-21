@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="network_message">Autoriser le téléchargement via les données mobiles et l\'itinérance ? Des frais de votre fournisseur peuvent s\'appliquer. Vous pourrez modifier cette option ultérieurement à partir des paramètres.</string>
-    <string name="battery_optimizations_message">Veuillez désactiver les optimisations de la batterie pour permettre la lecture avec écran éteint.</string>
     <string name="downloading">Téléchargement en cours</string>
     <string name="mobile_data_and_roaming">Données mobiles et itinérance</string>
     <string name="mobile_data">Données mobiles</string>
@@ -56,14 +55,6 @@
     <string name="external_player_mpv">Lecteur MPV</string>
     <string name="external_player_app">Application externe de lecture</string>
     <string name="music_notification_channel">Lecteur de musique Jellyfin</string>
-    <string name="media_service_car_item_no_title">Aucun titre</string>
-    <string name="media_service_car_section_genres">Genres</string>
-    <string name="media_service_car_section_songs">Chansons</string>
-    <string name="media_service_car_section_artists">Artistes</string>
-    <string name="media_service_car_section_albums">Albums</string>
-    <string name="media_service_car_section_recents">Lus récemment</string>
-    <string name="media_service_generic_error">Une erreur est survenue</string>
-    <string name="media_service_item_not_found">L\'élément multimédia est introuvable</string>
     <string name="music_notification_channel_description">Utilisé pour le contrôle de la lecture de musique</string>
     <string name="pref_download_location">Emplacement des téléchargements</string>
     <string name="pref_category_downloads">Téléchargements</string>
@@ -131,20 +122,13 @@
     <string name="store_videos_in_internal_storage">Enregistrer les vidéos dans le stockage interne</string>
     <string name="skip_media_segment">Passer</string>
     <string name="special_episode">Spécial</string>
-    <string name="media_service_auth_expired">Veuillez ouvrir l\'application sur votre téléphone afin de vous connecter à votre serveur Jellyfin.</string>
-    <string name="media_service_invalid_id">ID d\'item invalide</string>
-    <string name="media_service_car_section_favorites">Favoris</string>
     <string name="pref_exoplayer_network_buffer">Taille du tampon de lecture</string>
     <string name="network_buffer_auto">Automatique</string>
-    <string name="media_service_no_items">Aucun item trouvé</string>
-    <string name="media_service_unknown_page">Page inconnue</string>
     <string name="network_buffer_extra_large">Extra large</string>
     <string name="network_buffer_extra_large_description">Tampon maximal, à l\'intention des connections lentes ou via satellites</string>
     <string name="network_buffer_auto_description">Tampon par défaut, adéquat pour la plupart des scénarios de lecture</string>
     <string name="network_buffer_large">Large</string>
     <string name="network_buffer_large_description">Tampon large, peut aider pour les connections moyennes ou variables</string>
-    <string name="media_service_car_section_audiobooks">Livres audio</string>
-    <string name="media_service_car_section_playlists">Listes de lecture</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gestes horizontaux</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Autoriser le contrôle par gestes horizontaux pour le défilement des vidéos</string>
     <string name="downloads_empty">Aucun téléchargement pour l\'instant</string>

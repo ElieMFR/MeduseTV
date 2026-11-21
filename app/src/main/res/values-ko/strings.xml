@@ -9,7 +9,6 @@
     <string name="connect_button_text">연결</string>
     <string name="host_input_hint">호스트</string>
     <string name="connect_to_server_title">서버 연결</string>
-    <string name="battery_optimizations_message">화면을 끈 상태로 미디어를 재생하려면 배터리 최적화를 해제하세요.</string>
     <string name="pref_exoplayer_allow_background_audio">백그라운드 오디오</string>
     <string name="pref_category_video_player">비디오 재생기</string>
     <string name="pref_music_notification_always_dismissible_title">지울 수 있는 음악 플레이어 알림</string>
@@ -55,17 +54,10 @@
     <string name="external_player_mpv_description">간단한 경량 비디오 플레이어 (무료) . 다양한 미디어 파일 형식을 지원합니다.</string>
     <string name="external_player_mpv">MPV 플레이어</string>
     <string name="external_player_app">외부 플레이어 앱</string>
-    <string name="media_service_generic_error">오류가 발생했습니다</string>
     <string name="pref_download_location">다운로드 위치</string>
     <string name="pref_category_downloads">다운로드</string>
     <string name="pref_music_notification_always_dismissible_summary_on">알림은 재생 중일 때를 포함하여, 항상 지울 수 있습니다</string>
     <string name="pref_music_notification_always_dismissible_summary_off">알림은 재생 중이지 않을 때만 지울 수 있습니다</string>
-    <string name="media_service_car_item_no_title">제목 없음</string>
-    <string name="media_service_car_section_genres">장르</string>
-    <string name="media_service_car_section_songs">음악</string>
-    <string name="media_service_car_section_artists">아티스트</string>
-    <string name="media_service_car_section_albums">앨범</string>
-    <string name="media_service_car_section_recents">최근에 재생됨</string>
     <string name="dialog_button_close_app">앱 종료</string>
     <string name="dialog_button_check_for_updates">업데이트 확인</string>
     <string name="dialog_web_view_not_supported_message">이 기기에서는 WebView가 지원되지 않습니다.
@@ -75,7 +67,6 @@
     </plurals>
     <string name="connection_error_unable_to_reach_sever">서버에 연결할 수 없음</string>
     <string name="pref_exoplayer_allow_background_audio_summary">백그라운드에서 영상의 소리만 재생하도록 허용</string>
-    <string name="media_service_item_not_found">미디어 찾을 수 없음</string>
     <string name="player_error_network_failure">서버에서 미디어 정보를 불러올 수 없음</string>
     <string name="player_error_invalid_play_options">재생 정보를 해석할 수 없음</string>
     <string name="playback_info_stream_unknown_title">알 수 없는 타이틀</string>

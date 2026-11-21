@@ -11,10 +11,6 @@
     <string name="dialog_button_ignore">Balewalain</string>
     <string name="connect_to_server_title">Komunekta sa Server</string>
     <string name="bluetooth_permission_continue">Magpatuloy</string>
-    <string name="media_service_car_section_artists">Mga Artista</string>
-    <string name="media_service_car_section_songs">Mga Kanta</string>
-    <string name="media_service_car_section_genres">Mga Genre</string>
-    <string name="media_service_car_item_no_title">Walang Pamagat</string>
     <string name="music_notification_channel">Player pangkanta ng Jellyfin</string>
     <string name="dialog_web_view_not_supported">Hindi man supportado ng WebView</string>
     <string name="button_use_different_server">Gumamit na iba na Server</string>

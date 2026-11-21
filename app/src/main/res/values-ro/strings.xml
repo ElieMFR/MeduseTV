@@ -6,7 +6,6 @@
     <string name="wifi_only">Doar WiFi</string>
     <string name="network_message">Doriți să permiteți descărcarea prin rețele de date mobile sau roaming? Se pot aplica taxe de la furnizorul dumneavoastra. Puteți schimba această opțiune mai târziu din setări.</string>
     <string name="network_title">Tipuri de rețea permise</string>
-    <string name="battery_optimizations_message">Vă rugăm să dezactivați optimizările bateriei pentru redarea media cand ecranul e stins.</string>
     <string name="connect_button_text">Conectați</string>
     <string name="host_input_hint">Server</string>
     <string name="connect_to_server_title">Conectați-vă la server</string>
@@ -57,14 +56,6 @@
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gesturi de luminozitate și volum</string>
     <string name="music_notification_channel_description">Folosit pentru comenzile de redare a muzicii</string>
     <string name="music_notification_channel">Jellyfin Music Player</string>
-    <string name="media_service_car_item_no_title">Fără titlu</string>
-    <string name="media_service_car_section_genres">Genuri</string>
-    <string name="media_service_car_section_songs">Melodii</string>
-    <string name="media_service_car_section_artists">Artiști</string>
-    <string name="media_service_car_section_albums">Albume</string>
-    <string name="media_service_car_section_recents">Rulate Recent</string>
-    <string name="media_service_item_not_found">Articolul media nu a putut fi găsit</string>
-    <string name="media_service_generic_error">A apărut o eroare</string>
     <string name="pref_download_location">Locație descărcări</string>
     <string name="pref_category_downloads">Descărcări</string>
     <string name="dialog_web_view_not_supported_message">WebViews nu sunt suportate de acest dispozitiv.
@@ -131,13 +122,6 @@
     <string name="downloaded">S-a descărcat %1$s</string>
     <string name="skip_media_segment">Omite</string>
     <string name="special_episode">Special</string>
-    <string name="media_service_unknown_page">Pagină necunoscută</string>
-    <string name="media_service_no_items">Niciun obiect găsit</string>
-    <string name="media_service_auth_expired">Te rog deschide aplicația pe telefon pentru a te conecta la server-ul tău Jellyfin.</string>
-    <string name="media_service_invalid_id">ID obiect invalid</string>
-    <string name="media_service_car_section_favorites">Favorite</string>
-    <string name="media_service_car_section_audiobooks">Cărți audio</string>
-    <string name="media_service_car_section_playlists">Listă de redare</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gesturi orizontale</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Permite controlul gesturilor orizontale pentru căutarea videoclipurilor</string>
     <string name="pref_exoplayer_network_buffer">Dimensiunea bufferului de redare</string>

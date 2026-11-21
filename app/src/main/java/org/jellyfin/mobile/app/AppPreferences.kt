@@ -31,14 +31,6 @@ class AppPreferences(context: Context) {
             }
         }
 
-    var ignoreBatteryOptimizations: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_IGNORE_BATTERY_OPTIMIZATIONS, false)
-        set(value) {
-            sharedPreferences.edit {
-                putBoolean(Constants.PREF_IGNORE_BATTERY_OPTIMIZATIONS, value)
-            }
-        }
-
     var ignoreWebViewChecks: Boolean
         get() = sharedPreferences.getBoolean(Constants.PREF_IGNORE_WEBVIEW_CHECKS, false)
         set(value) {
