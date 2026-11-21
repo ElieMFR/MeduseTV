@@ -59,17 +59,18 @@ import org.jellyfin.mobile.ui.utils.CenterRow
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalComposeUiApi::class)
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 @Composable
 fun ServerSelection(
     showExternalConnectionError: Boolean,
+    serverSelectionMode: ServerSelectionMode,
+    onServerSelectionModeChange: (ServerSelectionMode) -> Unit,
     apiClientController: ApiClientController = koinInject(),
     connectionHelper: ConnectionHelper = koinInject(),
     onConnected: suspend (String) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
-    var serverSelectionMode by remember { mutableStateOf(ServerSelectionMode.ADDRESS) }
     var hostname by remember { mutableStateOf("") }
     val serverSuggestions = remember { mutableStateListOf<ServerSuggestion>() }
     var checkUrlState by remember<MutableState<CheckUrlState>> { mutableStateOf(CheckUrlState.Unchecked) }
@@ -149,7 +150,7 @@ fun ServerSelection(
                     onDiscoveryClick = {
                         externalError = false
                         keyboardController?.hide()
-                        serverSelectionMode = ServerSelectionMode.AUTO_DISCOVERY
+                        onServerSelectionModeChange(ServerSelectionMode.AUTO_DISCOVERY)
                     },
                     onSubmit = {
                         onSubmit()
@@ -158,11 +159,11 @@ fun ServerSelection(
                 ServerSelectionMode.AUTO_DISCOVERY -> ServerDiscoveryList(
                     serverSuggestions = serverSuggestions,
                     onGoBack = {
-                        serverSelectionMode = ServerSelectionMode.ADDRESS
+                        onServerSelectionModeChange(ServerSelectionMode.ADDRESS)
                     },
                     onSelectServer = { url ->
                         hostname = url
-                        serverSelectionMode = ServerSelectionMode.ADDRESS
+                        onServerSelectionModeChange(ServerSelectionMode.ADDRESS)
                         onSubmit()
                     },
                 )

@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import org.jellyfin.mobile.MainViewModel
 import org.jellyfin.mobile.R
+import org.jellyfin.mobile.ui.state.ServerSelectionMode
 import org.jellyfin.mobile.ui.utils.CenterRow
 
 // Pas de bouton « Voir les téléchargements » : sur TV le dossier de téléchargement n'est jamais choisi (le réglage
@@ -27,6 +28,8 @@ import org.jellyfin.mobile.ui.utils.CenterRow
 fun ConnectScreen(
     mainViewModel: MainViewModel,
     showExternalConnectionError: Boolean,
+    serverSelectionMode: ServerSelectionMode,
+    onServerSelectionModeChange: (ServerSelectionMode) -> Unit,
 ) {
     Surface(color = MaterialTheme.colors.background) {
         Column(
@@ -38,6 +41,8 @@ fun ConnectScreen(
             LogoHeader()
             ServerSelection(
                 showExternalConnectionError = showExternalConnectionError,
+                serverSelectionMode = serverSelectionMode,
+                onServerSelectionModeChange = onServerSelectionModeChange,
                 onConnected = { hostname ->
                     mainViewModel.switchServer(hostname)
                 },
