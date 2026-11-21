@@ -27,6 +27,7 @@ const code = [
     decouper('    const FOCUSABLE', '    const inOverlay'), // FOCUSABLE, KEYS, isVisible
     decouper('    const moveInside', '        return best;\n    };\n', true),
     decouper('    const visibleBanner', '    });\n', true),
+    decouper('    const JE_PAGES', '        return { next: moveInside(page, active, dir) };\n    };\n', true),
 ].join('\n');
 
 // Écran de la TV : 1920 x 1080 (viewport fixé par nativeshell.js)
@@ -40,11 +41,11 @@ const document = {
         return page.bannieres;
     },
 };
-const { FOCUSABLE, isVisible, moveInside, visibleBanner } = new Function(
+const { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep } = new Function(
     'window',
     'getComputedStyle',
     'document',
-    `${code}\nreturn { FOCUSABLE, isVisible, moveInside, visibleBanner };`,
+    `${code}\nreturn { FOCUSABLE, isVisible, moveInside, visibleBanner, jePageStep };`,
 )(fenetre, getComputedStyle, document);
 
 // Élément simulé : coin haut-gauche (left, top), taille, et ce que jellyfin ou le navigateur en dirait
@@ -187,4 +188,32 @@ test("visibleBanner : parmi plusieurs bannières, la première remplie est reten
     const pleine = banniere({ diapositive: true, hauteur: 500 });
     page.bannieres = [vide, pleine];
     assert.equal(visibleBanner(), pleine);
+});
+
+// Pages Demandes et Calendrier de Jellyfin Enhanced : Droite/Gauche sans voisin ne doivent pas sauter à l'onglet du haut
+function dansPage(el, page) {
+    el.closest = (sel) => (page && sel.includes('#je-native-tab-panel-requests') ? page : null);
+    return el;
+}
+
+test("jePageStep : sans voisin à droite, la touche est prise en charge et le focus reste (pas de saut vers l'onglet)", () => {
+    const dernier = element(1000, 500, { largeur: 100 });
+    const page = conteneur(element(100, 500), dernier);
+    const pas = jePageStep(dansPage(dernier, page), 'right');
+    assert.ok(pas, 'la touche doit être gérée ici');
+    assert.ok(!pas.next, 'aucun voisin : le focus ne bouge pas');
+});
+
+test('jePageStep : avec un voisin à droite, le focus va dessus', () => {
+    const a = element(100, 500, { largeur: 100 });
+    const b = element(400, 500, { largeur: 100 });
+    const page = conteneur(a, b);
+    assert.equal(jePageStep(dansPage(a, page), 'right').next, b);
+});
+
+test('jePageStep : Haut, Bas et les éléments hors de ces pages ne sont pas touchés', () => {
+    const a = element(100, 500);
+    assert.equal(jePageStep(dansPage(a, conteneur(a)), 'down'), null);
+    assert.equal(jePageStep(dansPage(element(0, 0), null), 'right'), null);
+    assert.equal(jePageStep(null, 'right'), null);
 });

@@ -246,6 +246,21 @@
         return best;
     };
 
+    // Pages Demandes et Calendrier de Jellyfin Enhanced : sans voisin à gauche ou à droite, la navigation par
+    // défaut de jellyfin sautait à l'onglet du haut. On cherche le voisin dans la page, sinon le focus reste.
+    const JE_PAGES = '#je-native-tab-panel-requests, #je-native-tab-panel-calendar';
+    const jePageStep = (active, dir) => {
+        const page = active?.closest?.(JE_PAGES);
+        if (!page || (dir !== 'left' && dir !== 'right')) return null;
+        return { next: moveInside(page, active, dir) };
+    };
+    window.addEventListener('keydown', (e) => {
+        const step = jePageStep(document.activeElement, KEYS[e.key]);
+        if (!step) return;
+        e.preventDefault();
+        step.next?.focus();
+    }, true);
+
     // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
