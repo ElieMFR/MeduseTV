@@ -34,7 +34,6 @@ import org.jellyfin.mobile.webapp.RemotePlayerService
 import org.jellyfin.mobile.webapp.RemoteVolumeProvider
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
-import org.json.JSONArray
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.component.inject
@@ -69,9 +68,6 @@ class NativeInterface(private val context: Context) : KoinComponent {
 
     @JavascriptInterface
     fun getCodecCapabilities(): String = deviceProfileBuilder.getWebCodecCapabilitiesJson()
-
-    @JavascriptInterface
-    fun hasChromecast(): Boolean = false
 
     @JavascriptInterface
     fun enableFullscreen(): Boolean {
@@ -149,11 +145,6 @@ class NativeInterface(private val context: Context) : KoinComponent {
     @JavascriptInterface
     fun exitApp() {
         emitEvent(ActivityEvent.ExitApp)
-    }
-
-    @JavascriptInterface
-    fun execCast(action: String, args: String) {
-        emitEvent(ActivityEvent.CastMessage(action, JSONArray(args)))
     }
 
     @Suppress("NOTHING_TO_INLINE")

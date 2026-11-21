@@ -23,8 +23,6 @@ import androidx.lifecycle.withStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.events.ActivityEventHandler
-import org.jellyfin.mobile.player.cast.Chromecast
-import org.jellyfin.mobile.player.cast.IChromecast
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.setup.ConnectFragment
 import org.jellyfin.mobile.update.TvUpdateChecker
@@ -47,7 +45,6 @@ class MainActivity : AppCompatActivity() {
     private val activityEventHandler: ActivityEventHandler = get()
     val mainViewModel: MainViewModel by viewModel()
     val bluetoothPermissionHelper: BluetoothPermissionHelper = BluetoothPermissionHelper(this, get())
-    val chromecast: IChromecast = Chromecast()
     private val permissionRequestHelper: PermissionRequestHelper by inject()
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
@@ -151,8 +148,6 @@ class MainActivity : AppCompatActivity() {
 
         // Handle back presses
         onBackPressedDispatcher.addCallback(this, onBackPressed = onBackPressedCallback)
-
-        // TV build: no Chromecast sender (the box has no Cast module), so the plugin is not initialised
     }
 
     override fun onStart() {
@@ -222,7 +217,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         if (serviceBindRequested) unbindService(serviceConnection)
-        chromecast.destroy()
         super.onDestroy()
     }
 }

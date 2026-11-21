@@ -1,7 +1,6 @@
 (() => {
     const scripts = [
         '/native/nativeshell.js',
-        '/native/EventEmitter.js',
         '/native/tvfocus.js',
         document.currentScript.src.concat('?deferred=true&ts=', Date.now())
     ];

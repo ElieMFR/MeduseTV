@@ -58,7 +58,7 @@ val applicationModule = module {
     single { ApiClientController(get(), get(), get(), get(), get()) }
 
     // Event handlers and channels
-    single { ActivityEventHandler(get()) }
+    single { ActivityEventHandler() }
     single { WebappFunctionChannel() }
 
     // Bridge interfaces

@@ -89,20 +89,7 @@ window.NativeShell = {
         return plugins;
     },
 
-    async execCast(action, args, callback) {
-        this.castCallbacks = this.castCallbacks || {};
-        this.castCallbacks[action] = callback;
-        window.NativeInterface.execCast(action, JSON.stringify(args));
-    },
-
-    async castCallback(action, keep, err, result) {
-        const callbacks = this.castCallbacks || {};
-        const callback = callbacks[action];
-        callback && callback(err || null, result);
-        if (!keep) {
-            delete callbacks[action];
-        }
-    }
+    // Version TV : plus de pont Chromecast (voir chrome.cast.js)
 };
 
 function getDeviceProfile(profileBuilder, item) {
@@ -130,9 +117,6 @@ window.NativeShell.AppHost = {
     },
     supports(command) {
         command = command.toLowerCase();
-        if (command === "chromecast") {
-            return window.NativeInterface.hasChromecast();
-        }
         return features.includes(command);
     },
     getDeviceProfile,

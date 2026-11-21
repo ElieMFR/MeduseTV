@@ -85,11 +85,6 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <receiver
-            android:name="androidx.mediarouter.media.MediaTransferReceiver"
-            android:exported="true"
-            tools:ignore="ExportedReceiver" />
-
         <provider
             android:name=".ui.content.ImageProvider"
             android:authorities="${applicationId}.image-provider"
@@ -107,12 +102,6 @@
                 android:resource="@xml/update_provider_paths" />
         </provider>
 
-        <meta-data
-            android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
-        <meta-data
-            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="org.jellyfin.mobile.player.cast.CastOptionsProvider" />
         <meta-data
             android:name="android.webkit.WebView.EnableSafeBrowsing"
             android:value="false" />

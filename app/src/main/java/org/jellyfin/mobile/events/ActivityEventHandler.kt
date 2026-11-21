@@ -13,19 +13,15 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.MainActivity
 import org.jellyfin.mobile.R
-import org.jellyfin.mobile.bridge.JavascriptCallback
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.player.ui.PlayerFullscreenHelper
 import org.jellyfin.mobile.settings.SettingsFragment
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.extensions.addFragment
 import org.jellyfin.mobile.utils.isWebUrl
-import org.jellyfin.mobile.webapp.WebappFunctionChannel
 import timber.log.Timber
 
-class ActivityEventHandler(
-    private val webappFunctionChannel: WebappFunctionChannel,
-) {
+class ActivityEventHandler {
     private val eventsFlow = MutableSharedFlow<ActivityEvent>(
         extraBufferCapacity = 10,
         onBufferOverflow = BufferOverflow.SUSPEND,
@@ -74,20 +70,6 @@ class ActivityEventHandler(
                 } catch (e: ActivityNotFoundException) {
                     Timber.e("openIntent: %s", e.message)
                 }
-            }
-            is ActivityEvent.CastMessage -> {
-                val action = event.action
-                chromecast.execute(
-                    action,
-                    event.args,
-                    object : JavascriptCallback() {
-                        override fun callback(keep: Boolean, err: String?, result: String?) {
-                            webappFunctionChannel.call(
-                                """window.NativeShell.castCallback("$action", $keep, $err, $result);""",
-                            )
-                        }
-                    },
-                )
             }
             ActivityEvent.RequestBluetoothPermission -> {
                 lifecycleScope.launch {

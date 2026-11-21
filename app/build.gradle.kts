@@ -129,8 +129,6 @@ android {
 base.archivesName.set("jellyfin-android-v${project.getVersionName()}")
 
 dependencies {
-    val proprietaryImplementation by configurations
-
     // Kotlin
     implementation(libs.bundles.coroutines)
     implementation(libs.kotlin.serialization.json)
@@ -170,10 +168,7 @@ dependencies {
 
     // Media
     implementation(libs.androidx.media)
-    implementation(libs.androidx.mediarouter)
     implementation(libs.bundles.androidx.media3)
-    proprietaryImplementation(libs.androidx.media3.cast)
-    proprietaryImplementation(libs.bundles.playservices)
 
     // Room
     implementation(libs.bundles.androidx.room)
