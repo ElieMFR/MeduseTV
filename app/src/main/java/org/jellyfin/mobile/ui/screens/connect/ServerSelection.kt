@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.CircularProgressIndicator
@@ -61,6 +62,7 @@ import org.jellyfin.mobile.setup.ConnectionHelper
 import org.jellyfin.mobile.ui.state.CheckUrlState
 import org.jellyfin.mobile.ui.state.ServerSelectionMode
 import org.jellyfin.mobile.ui.utils.CenterRow
+import org.jellyfin.mobile.ui.utils.tvFocusRing
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -229,6 +231,7 @@ private fun ServerUrlField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
+            .tvFocusRing()
             // Télécommande : sans cela, Bas reste bloqué dans le champ et « Choisir un serveur » est inatteignable.
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.type == KeyEventType.KeyDown && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -295,7 +298,7 @@ private fun ServerDiscoveryList(
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onGoBack) {
+            IconButton(onClick = onGoBack, modifier = Modifier.tvFocusRing(CircleShape)) {
                 Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
             }
             Text(
@@ -342,6 +345,7 @@ private fun ServerDiscoveryItem(
     ListItem(
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
+            .tvFocusRing(MaterialTheme.shapes.medium)
             .clickable(onClick = onClickServer),
         text = {
             Text(text = serverSuggestion.name)

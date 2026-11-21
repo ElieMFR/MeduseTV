@@ -21,6 +21,7 @@ import org.jellyfin.mobile.MainViewModel
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.ui.state.ServerSelectionMode
 import org.jellyfin.mobile.ui.utils.CenterRow
+import org.jellyfin.mobile.ui.utils.tvFocusRing
 
 // Pas de bouton « Voir les téléchargements » : sur TV le dossier de téléchargement n'est jamais choisi (le réglage
 // est masqué), l'écran des téléchargements ne ferait que proposer le sélecteur de dossiers d'Android
@@ -77,7 +78,8 @@ fun StyledTextButton(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+            .tvFocusRing(),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(),
     ) {
