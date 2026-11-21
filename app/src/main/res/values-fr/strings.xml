@@ -8,6 +8,7 @@
     <string name="network_title">Types de réseaux autorisés</string>
     <string name="connect_button_text">Se connecter</string>
     <string name="host_input_hint">Hôte</string>
+    <string name="connect_host_help">Adresse de ton serveur Jellyfin, par exemple http://192.168.1.10:8096</string>
     <string name="connect_to_server_title">Se connecter au serveur</string>
     <string name="pref_category_video_player">Lecteur vidéo</string>
     <string name="activity_name_settings">Paramètres Jellyfin</string>

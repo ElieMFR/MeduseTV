@@ -26,6 +26,7 @@ import androidx.compose.material.IconButton
 import androidx.compose.material.ListItem
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
+import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -45,6 +46,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -52,6 +54,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -134,9 +137,18 @@ fun ServerSelection(
     Column {
         Text(
             text = stringResource(R.string.connect_to_server_title),
-            modifier = Modifier.padding(bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 4.dp),
             style = MaterialTheme.typography.h5,
+            fontWeight = FontWeight.Bold,
         )
+        if (serverSelectionMode == ServerSelectionMode.ADDRESS) {
+            Text(
+                text = stringResource(R.string.connect_host_help),
+                modifier = Modifier.padding(bottom = 16.dp),
+                style = MaterialTheme.typography.body2,
+                color = Color(0xFF94A3B8),
+            )
+        }
         Crossfade(
             targetState = serverSelectionMode,
             label = "Server selection mode",
@@ -206,6 +218,7 @@ private fun AddressSelection(
             )
             StyledTextButton(
                 text = stringResource(R.string.choose_server_button_text),
+                primary = false,
                 onClick = onDiscoveryClick,
             )
         } else {
@@ -264,6 +277,12 @@ private fun ServerUrlField(
             },
         ),
         singleLine = true,
+        colors = TextFieldDefaults.outlinedTextFieldColors(
+            unfocusedBorderColor = Color(0xFF475569),
+            focusedBorderColor = Color(0xFF818CF8),
+            focusedLabelColor = Color(0xFFA5B4FC),
+            cursorColor = Color.White,
+        ),
     )
 }
 
@@ -319,7 +338,7 @@ private fun ServerDiscoveryList(
                 .padding(bottom = 16.dp)
                 .fillMaxSize()
                 .background(
-                    color = MaterialTheme.colors.surface,
+                    color = Color(0xFF1E293B),
                     shape = MaterialTheme.shapes.medium,
                 ),
         ) {
