@@ -25,7 +25,7 @@ Elle s'installe à côté des autres applis Jellyfin, sans les remplacer. Les ve
 
 ## Construire
 
-JDK 21 et SDK Android. `./gradlew assembleProprietaryDebug` (débogage), `./gradlew installProprietaryDebug` (appareil branché ; s'installe comme appli séparée, suffixe `.debug`).
+JDK 21 et SDK Android. `./gradlew assembleProprietaryDebug` (débogage), `./gradlew installProprietaryDebug` (appareil branché). Cette version s'installe comme appli séparée, avec le suffixe `.debug`.
 Version publiée : `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signée avec `keystore.file`, `keystore.password`,
 `signing.key.alias` et `signing.key.password` (la construction indique celles qui manquent). Les mises à jour exigent toujours
 la même clé . Joindre un seul APK à chaque release.
