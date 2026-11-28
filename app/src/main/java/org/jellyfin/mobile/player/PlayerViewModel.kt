@@ -780,12 +780,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     override fun onPlayerError(error: PlaybackException) {
         if (error.cause is MediaCodecDecoderException && !fallbackPreferExtensionRenderers) {
             Timber.e(error.cause, "Decoder failed, attempting to restart playback with decoder extensions preferred")
+            // TV build: restart where the playback stopped, not at the position it was first opened at
+            val playedTime = (playerOrNull?.currentPosition ?: 0L).milliseconds
             playerOrNull?.run {
                 removeListener(this@PlayerViewModel)
                 release()
             }
             fallbackPreferExtensionRenderers = true
             setupPlayer()
+            queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
             queueManager.tryRestartPlayback()
         } else {
             Timber.w(error, "Playback error, attempting fallback")
