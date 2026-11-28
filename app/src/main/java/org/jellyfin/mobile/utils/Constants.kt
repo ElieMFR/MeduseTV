@@ -116,7 +116,8 @@ object Constants {
     const val DISPLAY_PREFERENCES_CLIENT_EMBY = "emby"
     const val DISPLAY_PREFERENCES_SKIP_BACK_LENGTH = "skipBackLength"
     const val DISPLAY_PREFERENCES_SKIP_FORWARD_LENGTH = "skipForwardLength"
-    const val DEFAULT_SEEK_TIME_MS = 10000L
+    const val DEFAULT_SKIP_BACK_MS = 10_000L
+    const val DEFAULT_SKIP_FORWARD_MS = 30_000L
     const val MAX_SKIP_TO_PREV_MS = 3000L
     const val DOUBLE_TAP_RIPPLE_DURATION_MS = 100L
     const val FULL_SWIPE_RANGE_SCREEN_RATIO = 0.66f

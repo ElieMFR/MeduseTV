@@ -187,9 +187,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
             displayPreferences = DisplayPreferences(
                 skipBackLength = customPrefs?.get(Constants.DISPLAY_PREFERENCES_SKIP_BACK_LENGTH)?.toLongOrNull()
-                    ?: Constants.DEFAULT_SEEK_TIME_MS,
+                    ?: Constants.DEFAULT_SKIP_BACK_MS,
                 skipForwardLength = customPrefs?.get(Constants.DISPLAY_PREFERENCES_SKIP_FORWARD_LENGTH)?.toLongOrNull()
-                    ?: Constants.DEFAULT_SEEK_TIME_MS,
+                    ?: Constants.DEFAULT_SKIP_FORWARD_MS,
             )
         }
 

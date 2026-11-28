@@ -1,0 +1,36 @@
+package org.jellyfin.mobile.player.ui
+
+import android.view.KeyEvent
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+class PlayerRemoteKeysTest {
+    @Test
+    fun `les pas par défaut sont ceux du lecteur web`() {
+        DisplayPreferences().skipBackLength shouldBe 10_000L
+        DisplayPreferences().skipForwardLength shouldBe 30_000L
+    }
+
+    @Test
+    fun `les touches avance, recul, suivant et précédent sont reconnues`() {
+        playerKeyAction(KeyEvent.KEYCODE_MEDIA_REWIND, false) shouldBe PlayerKeyAction.REWIND
+        playerKeyAction(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, false) shouldBe PlayerKeyAction.FAST_FORWARD
+        playerKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT, false) shouldBe PlayerKeyAction.NEXT
+        playerKeyAction(KeyEvent.KEYCODE_MEDIA_PREVIOUS, false) shouldBe PlayerKeyAction.PREVIOUS
+    }
+
+    @Test
+    fun `gauche et droite font un pas seulement sur la barre de temps`() {
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_LEFT, true) shouldBe PlayerKeyAction.REWIND
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_RIGHT, true) shouldBe PlayerKeyAction.FAST_FORWARD
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_LEFT, false) shouldBe null
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_RIGHT, false) shouldBe null
+    }
+
+    @Test
+    fun `les autres touches restent au lecteur`() {
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_CENTER, true) shouldBe null
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_UP, true) shouldBe null
+        playerKeyAction(KeyEvent.KEYCODE_BACK, false) shouldBe null
+    }
+}

@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -194,6 +195,13 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         permissionRequestHelper.handleRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    // TV build: the built-in player handles some remote keys before Media3 does
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
+        if (currentFragment is PlayerFragment && currentFragment.onRemoteKey(event)) return true
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onSupportNavigateUp(): Boolean {

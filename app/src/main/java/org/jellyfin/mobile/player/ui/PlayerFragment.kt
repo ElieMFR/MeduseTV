@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
 import android.view.View
@@ -30,6 +31,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
@@ -62,6 +64,9 @@ import kotlin.math.max
 import androidx.media3.ui.R as Media3R
 
 @Suppress("TooManyFunctions")
+/** Share of the screen height left under the subtitles while the controls are shown. */
+private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.24f
+
 class PlayerFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
     private val viewModel: PlayerViewModel by viewModels()
@@ -218,6 +223,15 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         playerLockScreenHelper = PlayerLockScreenHelper(this, playerBinding, orientationListener)
         playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper)
+
+        // TV build: keep the subtitles above the controls while they are shown
+        playerView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                playerView.subtitleView?.setBottomPaddingFraction(
+                    if (visibility == View.VISIBLE) SUBTITLE_PADDING_WITH_CONTROLS else SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION,
+                )
+            },
+        )
 
         // Handle fullscreen switcher
         fullscreenSwitcher.setOnClickListener {
@@ -386,6 +400,30 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         if (!AndroidVersion.isAtLeastR) {
             updateFullscreenState(resources.configuration)
         }
+    }
+
+    /** TV build: back first hides the controls, a second press leaves the player. */
+    override fun onInterceptBackPressed(): Boolean {
+        if (_playerBinding == null || !playerView.isControllerFullyVisible) return false
+        playerView.hideController()
+        return true
+    }
+
+    /** TV build: skip with the same steps as the web player, and make next / previous change the episode. */
+    fun onRemoteKey(event: KeyEvent): Boolean {
+        val controls = _playerControlsBinding ?: return false
+        val timeBarFocused = playerView.isControllerFullyVisible && controls.exoProgress.isFocused
+        val action = playerKeyAction(event.keyCode, timeBarFocused) ?: return false
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (action) {
+                PlayerKeyAction.REWIND -> viewModel.rewind()
+                PlayerKeyAction.FAST_FORWARD -> viewModel.fastForward()
+                PlayerKeyAction.NEXT -> if (event.repeatCount == 0) viewModel.skipToNext()
+                PlayerKeyAction.PREVIOUS -> if (event.repeatCount == 0) viewModel.skipToPrevious()
+            }
+            playerView.showController()
+        }
+        return true
     }
 
     fun onUserLeaveHint() {
