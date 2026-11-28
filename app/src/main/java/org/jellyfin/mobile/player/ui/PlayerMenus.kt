@@ -324,7 +324,7 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
-    private fun createDecoderMenu() = PopupMenu(context, qualityButton).apply {
+    private fun createDecoderMenu() = PopupMenu(context, decoderButton).apply {
         menu.add(
             DECODER_MENU_GROUP,
             DecoderType.HARDWARE.ordinal,

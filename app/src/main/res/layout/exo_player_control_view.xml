@@ -167,6 +167,7 @@
         android:background="@drawable/ripple_background_circular"
         android:padding="@dimen/exo_bottom_controls_padding"
         android:src="@drawable/ic_screen_lock_white_24dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -179,7 +180,8 @@
         android:padding="@dimen/exo_bottom_controls_padding"
         android:src="@drawable/ic_music_note_white_24dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@id/lock_screen_button" />
+        app:layout_constraintStart_toEndOf="@id/lock_screen_button"
+        app:layout_goneMarginStart="@dimen/exo_bottom_controls_margin" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/subtitles_button"
@@ -245,6 +247,7 @@
         android:background="@drawable/ripple_background_circular"
         android:padding="@dimen/exo_bottom_controls_padding"
         android:src="@drawable/ic_fullscreen_enter_white_32dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
