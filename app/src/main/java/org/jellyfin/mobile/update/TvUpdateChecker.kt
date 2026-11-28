@@ -63,7 +63,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     private fun fetchLatestRelease(): Release? {
         // « latest » = dernière release publiée (brouillons et pré-versions ignorés)
-        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases/latest") ?: return null
+        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases/latest")
         val root = Json.parseToJsonElement(json).jsonObject
         val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull ?: return null
         val apk = root["assets"]?.jsonArray
@@ -145,11 +145,12 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         return file
     }
 
-    private fun httpGet(url: String): String? {
+    internal fun httpGet(url: String): String {
         val connection = open(url)
         return try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) null
-            else connection.inputStream.bufferedReader().use { it.readText() }
+            // Un serveur en panne n'est pas « à jour » : la vérification échoue
+            check(connection.responseCode == HttpURLConnection.HTTP_OK) { "HTTP ${connection.responseCode}" }
+            connection.inputStream.bufferedReader().use { it.readText() }
         } finally {
             connection.disconnect()
         }
