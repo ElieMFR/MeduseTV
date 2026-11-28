@@ -59,6 +59,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/ripple_background_circular"
+            android:nextFocusDown="@id/exo_progress"
             android:padding="@dimen/exo_center_icon_padding"
             android:tint="?android:textColorPrimary" />
     </FrameLayout>
@@ -127,6 +128,7 @@
             android:id="@+id/exo_progress"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:nextFocusUp="@id/exo_play_pause"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
