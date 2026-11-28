@@ -313,7 +313,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
         applyMediaSegments(jellyfinMediaSource)
 
-        player.playWhenReady = playWhenReady
+        // TV build: a source that finishes loading after the app was left must not start playing
+        player.playWhenReady = shouldPlayAfterLoad(playWhenReady, ProcessLifecycleOwner.get().lifecycle.currentState)
 
         mediaSession.setMetadata(jellyfinMediaSource.toMediaMetadata())
 

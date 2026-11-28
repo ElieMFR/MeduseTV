@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="host_input_hint">Máy chủ</string>
-    <string name="pref_exoplayer_allow_background_audio">Âm thanh nền</string>
     <string name="video_player_external_description">Các ứng dụng phát lại video bên ngoài như MX Player và VLC</string>
     <string name="video_player_native_description">Dựa trên ExoPlayer, hỗ trợ nhiều định dạng video và mã hóa hơn, đồng thời được tích hợp nhiều hơn vào hệ điều hành</string>
     <string name="video_player_web_description">Trình phát video HTML mặc định từ giao diện người dùng Web</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebView không được thiết bị này hỗ trợ.
 \nCài đặt triển khai WebView tương thích hoặc chuyển sang thiết bị được hỗ trợ.</string>
     <string name="dialog_web_view_not_supported">WebView không được hỗ trợ</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Cho phép phát video trong nền chỉ có âm thanh</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Thông báo luôn có thể bị loại bỏ, ngay cả khi phát phương tiện</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Chỉ có thể loại bỏ thông báo khi quá trình phát bị tạm dừng</string>
     <string name="connection_error_unsupported_version_or_product">Phiên bản hoặc sản phẩm không được hỗ trợ</string>

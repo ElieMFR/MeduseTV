@@ -21,7 +21,6 @@
     <string name="playback_info_play_method">Método de reproducción: %s</string>
     <string name="connection_error_cannot_connect">La conexión no puede ser establecida.
 \nPor favor, revisa el nombre del servidor y tu conexión de red.</string>
-    <string name="pref_exoplayer_allow_background_audio">Audio en segundo plano</string>
     <string name="video_player_external_description">Aplicaciones de reproducción de video como MX Player y VLC</string>
     <string name="video_player_native_description">Basado en ExoPlayer, soporta mas codecs y formatos de video, esta mas integrado en el SO</string>
     <string name="video_player_web_description">Reproductor de video HTML por defecto desde el Web UI</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebView no está soportado por este dispositivo.
 \nInstale una implementación de WebView compatible o cambie a un dispositivo soportado.</string>
     <string name="dialog_web_view_not_supported">WebView no soportado</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permitir la reproducción de videos en segundo plano solo con audio</string>
     <string name="pref_music_notification_always_dismissible_summary_on">La notificación puede ser descartada, incluso cuando se esta reproduciendo</string>
     <string name="pref_music_notification_always_dismissible_summary_off">La notificación solo puede ser decartada cuando se pausa la reproducción</string>
     <string name="connection_error_unsupported_version_or_product">Versión de producto no soportada</string>

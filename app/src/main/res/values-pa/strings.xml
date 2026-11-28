@@ -12,7 +12,6 @@
     <string name="external_player_mpv">MPV ਪਲੇਅਰ</string>
     <string name="external_player_app">ਬਾਹਰੀ ਖਿਡਾਰੀ ਐਪ</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">ਦੇਸੀ ਖਿਡਾਰੀ ਵਿੱਚ ਚਮਕ ਅਤੇ ਵਾਲੀਅਮ ਸੰਕੇਤਾਂ ਦੀ ਆਗਿਆ ਦਿਓ</string>
-    <string name="pref_exoplayer_allow_background_audio">ਦੇਸੀ ਪਲੇਅਰ ਵਿਚ ਬੈਕਗ੍ਰਾਉਂਡ ਵਿਚ ਆਡੀਓ ਚਲਾਉਣ ਦੀ ਆਗਿਆ ਦਿਓ</string>
     <string name="video_player_external_description">ਬਾਹਰੀ ਵੀਡੀਓ ਪਲੇਬੈਕ ਐਪਸ ਜਿਵੇਂ ਐਮਐਕਸ ਪਲੇਅਰ ਅਤੇ ਵੀਐਲਸੀ</string>
     <string name="video_player_native_description">ਐਕਸੋਪਲੇਅਰ ਦੇ ਅਧਾਰ ਤੇ, ਵਧੇਰੇ ਵਿਡੀਓ ਫਾਰਮੈਟਾਂ ਅਤੇ ਕੋਡੇਕਸ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ, ਅਤੇ ਓਐਸ ਵਿੱਚ ਵਧੇਰੇ ਏਕੀਕ੍ਰਿਤ ਹੈ</string>
     <string name="video_player_web_description">ਵੈਬ UI ਤੋਂ ਡਿਫੌਲਟ HTML ਵੀਡੀਓ ਪਲੇਅਰ</string>

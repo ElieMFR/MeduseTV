@@ -6,7 +6,6 @@
     <string name="wifi_only">Apenas WiFi</string>
     <string name="network_message">Deseja permitir que a transferência seja executada utilizando dados móveis ou redes de roaming? Poderão ser aplicadas taxas pela sua operadora. Pode alterar esta opção mais tarde nas definições.</string>
     <string name="network_title">Tipos de Rede Permitidos</string>
-    <string name="pref_exoplayer_allow_background_audio">Áudio em segundo plano</string>
     <string name="video_player_external_description">Aplicações externas de reprodução de vídeo, tais como MX Player e VLC</string>
     <string name="video_player_native_description">Baseado no ExoPlayer, suporta mais formatos e codecs de vídeo, e está melhor integrado com o sistema operativo</string>
     <string name="video_player_web_description">O reprodutor de vídeo HTML por defeito da interface Web</string>
@@ -81,7 +80,6 @@
     <string name="dialog_button_ignore">Ignorar</string>
     <string name="pref_download_location">Localização das transferências</string>
     <string name="pref_category_downloads">Transferências</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permitir a reprodução de vídeos em segundo plano apenas com o áudio</string>
     <string name="pref_exoplayer_remember_brightness">Lembrar configurações de brilho</string>
     <string name="video_player_integrated">Reprodutor integrado</string>
     <string name="pref_music_notification_always_dismissible_summary_on">A notificação pode ser sempre dispensada, mesmo aquando da reprodução de conteúdo</string>

@@ -13,7 +13,6 @@
     <string name="external_player_mx_player_free_description">強大的影片播放器，支援進階的硬體加速及字幕。</string>
     <string name="external_player_mpv">MPV 播放器</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">亮度及音量調整手勢</string>
-    <string name="pref_exoplayer_allow_background_audio">背景音訊</string>
     <string name="video_player_external_description">像是 MX Player 和 VLC 的外部影片播放器</string>
     <string name="video_player_native_description">基於 ExoPlayer，支援更多的影片格式和編碼，且與系統更契合</string>
     <string name="video_player_external">外部播放器</string>
@@ -52,7 +51,6 @@
     <string name="external_player_not_supported_yet">您選取的外部播放器尚未支援播放追蹤。請聯絡開發者以增加對其的支援。</string>
     <string name="pref_music_notification_always_dismissible_title">可滑動關閉的播放器通知</string>
     <string name="external_player_app">外部播放器</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">允許在背景中播放純音訊</string>
     <string name="pref_exoplayer_remember_brightness">記住顯示亮度</string>
     <string name="video_player_web_description">Web UI中預設的HTML影片播放器</string>
     <string name="video_player_integrated">內建的播放器</string>

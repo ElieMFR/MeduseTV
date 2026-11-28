@@ -15,7 +15,6 @@
     <string name="connection_error_cannot_connect">कनेक्शन स्थापित नहीं किया जा सका।
 \nकृपया होस्टनाम और अपना नेटवर्क कनेक्शन जांचें।</string>
     <string name="mobile_data_and_roaming_summary">मीडिया को WiFi, मोबाइल और रोमिंग नेटवर्क पर डाउनलोड किया जाएगा।</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">केवल ऑडियो के साथ पृष्ठभूमि में वीडियो चलाने की अनुमति दें</string>
     <string name="bluetooth_permission_message">वायरलेस हेडफ़ोन या स्पीकर के डिस्कनेक्ट होने का पता लगाने के लिए, ऐप को ब्लूटूथ एक्सेस की आवश्यकता पड़ती है। एंड्रॉयड पर, इस अनुमति को एक्सेस टू Nearby Devices के रूप में वर्णित किया जाता है, और चेतावनी दी जाती है कि ब्लूटूथ डिवाइस का उपयोग वर्तमान स्थान का अनुमान लगाने के लिए किया जा सकता है। हालाँकि, जेलिफ़िन ऐप आपके स्थान का पता लगाने के लिए इस अनुमति का उपयोग कभी नहीं करेगा।</string>
     <string name="network_message">क्या आप मोबाइल डेटा या रोमिंग नेटवर्क पर डाउनलोड करने की अनुमति देना चाहते हैं? आपके प्रोवाइडर द्वारा शुल्क लागू हो सकते हैं। आप बाद में सेटिंग से इस विकल्प को बदल सकते हैं।</string>
     <string name="pref_music_notification_always_dismissible_title">खारिज करने योग्य प्लेयर नोटिफिकेशन</string>
@@ -84,7 +83,6 @@
     <string name="pref_exoplayer_start_landscape_video_in_landscape">लैंडस्केप मोड वीडियो को लैंडस्केप ओरिएंटेशन में शुरू करें</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">ब्राइटनेस और वॉल्यूम जेस्चर</string>
     <string name="pref_exoplayer_remember_brightness">डिस्प्ले की ब्राइटनेस याद रखें</string>
-    <string name="pref_exoplayer_allow_background_audio">बैकग्राउंड ऑडियो</string>
     <string name="pref_exoplayer_direct_play_ass">Direct Play में SSA/ASS उपशीर्षक की अनुमति दें</string>
     <string name="external_player_app">बाहरी प्लेयर ऐप</string>
     <string name="external_player_mpv">MPV प्लेयर</string>

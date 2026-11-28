@@ -18,7 +18,6 @@
     <string name="external_player_invalid_player">Geen geldige externe speler geselecteerd. Volgen van afspelen uitgeschakeld.</string>
     <string name="external_player_not_supported_yet">Het volgen van afspelen wordt nog niet ondersteund in de geselecteerde externe speler. Neem contact op met de ontwikkelaars om er ondersteuning voor toe te voegen.</string>
     <string name="external_player_invalid_play_method">Ongeldige afspeelmethode.</string>
-    <string name="pref_exoplayer_allow_background_audio">Achtergrondgeluid</string>
     <string name="playback_info_and_x_more">...en nog %d meer</string>
     <string name="playback_info_audio_streams">Audiostreams</string>
     <string name="playback_info_video_streams">Videostreams</string>
@@ -76,7 +75,6 @@
     <string name="toast_reopen_after_change">Heropen de app nadat veranderingen zijn aangebracht</string>
     <string name="dialog_button_ignore">Negeren</string>
     <string name="dialog_button_open_settings">Instellingen openen</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Sta toe om video\'s op de achtergrond af te spelen met alleen geluid</string>
     <string name="pref_exoplayer_remember_brightness">Schermhelderheid onthouden</string>
     <string name="video_player_integrated">Geïntegreerde speler</string>
     <string name="pref_music_notification_always_dismissible_summary_on">De melding kan altijd worden verwijderd, zelfs tijdens het afspelen van media</string>

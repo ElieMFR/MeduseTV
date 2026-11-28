@@ -22,7 +22,6 @@
     <string name="playback_info_video_streams">Streaming de vídeo</string>
     <string name="host_input_hint">Host</string>
     <string name="notification_action_rewind">Retroceder</string>
-    <string name="pref_exoplayer_allow_background_audio">Reproducción de audio en segundo plano</string>
     <string name="notification_action_stop">Detener</string>
     <string name="notification_action_next">Siguiente</string>
     <string name="notification_action_fast_forward">Avanzar</string>
@@ -67,7 +66,6 @@
     <string name="dialog_web_view_not_supported">WebView no soportado</string>
     <string name="pref_music_notification_always_dismissible_summary_on">La notificación se puede descartar incluso cuando se esta reproduciendo contenido</string>
     <string name="player_error_unsupported_content">No se pueden reproducir los medios desde este dispositivo</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permitir la reproducción de sonido procedente de videos en segundo plano</string>
     <string name="pref_music_notification_always_dismissible_summary_off">La notificación solo se puede eliminar mientras la reproducción esta pausada</string>
     <string name="player_error_network_failure">No se puede cargar la información de los medios desde el servidor</string>
     <string name="player_error_invalid_play_options">No se puede resolver la información de reproducción</string>

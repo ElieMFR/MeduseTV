@@ -25,7 +25,6 @@
     <string name="notification_action_previous">Anterior</string>
     <string name="download_no_storage_permission">Não é possível baixar arquivos sem permissões de armazenamento</string>
     <string name="external_player_invalid_play_method">Método de reprodução inválido.</string>
-    <string name="pref_exoplayer_allow_background_audio">Áudio em segundo plano</string>
     <string name="notification_action_stop">Parar</string>
     <string name="notification_action_next">Próximo</string>
     <string name="notification_action_fast_forward">Avanço rápido</string>
@@ -64,7 +63,6 @@
     <string name="dialog_web_view_outdated">WebView desatualizada</string>
     <string name="dialog_web_view_not_supported_message">As WebViews não são suportadas por este dispositivo.\nInstale uma implementação de WebView compatível ou mude para um dispositivo suportado.</string>
     <string name="dialog_web_view_not_supported">Visualização Web não suportada</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permite a reprodução de vídeos em segundo plano somente com o áudio</string>
     <string name="pref_music_notification_always_dismissible_summary_on">A notificação sempre pode ser descartada, mesmo enquanto ocorre a reprodução de mídia</string>
     <string name="pref_music_notification_always_dismissible_summary_off">A notificação só pode ser descartada quando a reprodução estiver em pausa</string>
     <string name="player_error_invalid_play_options">Não foi possível obter informações de reprodução</string>

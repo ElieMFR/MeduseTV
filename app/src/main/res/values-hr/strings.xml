@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pref_exoplayer_allow_background_audio">Zvuk u pozadini</string>
     <string name="video_player_external_description">Vanjske aplikacije za reproduciranje medija kao MXPlayer i VLC</string>
     <string name="video_player_native_description">Zasnovan na ExoPlayeru, podržava više video formata i kodeka i više je integriran u OS</string>
     <string name="video_player_web_description">Zadani HTML video player iz Web sučelja</string>
@@ -64,7 +63,6 @@
     <string name="dialog_web_view_outdated">Zastarjeli WebView</string>
     <string name="dialog_web_view_not_supported_message">Ovaj uređaj ne podržava WebViews. \nInstaliraj odgovarajuću WebView implementaciju ili koristi podržani uređaj.</string>
     <string name="dialog_web_view_not_supported">WebView nepodržan</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Dopusti reprodukciju zvuka videozapisa u pozadini</string>
     <string name="pref_exoplayer_remember_brightness">Zapamti svjetlinu zaslona</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Obavijest uvijek može biti odbačena, čak i tijekom reprodukcije medija</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Obavijest može biti odbačena samo kada je reprodukcija pauzirana</string>

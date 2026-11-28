@@ -57,7 +57,6 @@
     <string name="external_player_mpv">MPV-afspiller</string>
     <string name="external_player_app">Ekstern afspiller app</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Håndbevægelser til lys- og lyd</string>
-    <string name="pref_exoplayer_allow_background_audio">Baggrundslyd</string>
     <string name="dialog_button_close_app">Luk app</string>
     <string name="dialog_button_check_for_updates">Søg efter opdateringer</string>
     <string name="dialog_web_view_not_supported_message">WebViews er ikke understøttet af denne enhed.
@@ -79,7 +78,6 @@
     <string name="playback_info_stream_unknown_title">Ukendt titel</string>
     <string name="player_error_unsupported_content">Mediet kan ikke afspilles af denne enhed</string>
     <string name="player_error_network_failure">Ude af stand til at hente medieoplysninger fra server</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Tillad lyd fra videoer, der afspilles i baggrunden</string>
     <string name="pref_exoplayer_remember_brightness">Husk lysstyrke på skærmen</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Notifikationen kan kun afvises når afspilning er sat på pause</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Notifikationen kan altid afvises - også imens et medie afspilles</string>

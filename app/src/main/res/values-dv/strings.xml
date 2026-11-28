@@ -82,8 +82,6 @@
     <string name="pref_exoplayer_allow_brightness_volume_gesture">ސްލައިޑް ކޮއްގެން އަލި އަދި އަޑު ކޮންޓްރޯލް ކޮއްލާ</string>
     <string name="external_player_mx_player_free">އެމްއެކްސް ޕްލޭޔަރު ފްރީ</string>
     <string name="external_player_mx_player_pro">އެމްއެކްސް ޕްލޭޔަރ ޕްރޯ</string>
-    <string name="pref_exoplayer_allow_background_audio">ބެކްގްރައުންޑް އޯޑިއޯ</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">ވީޑިއޯތައް ބެކްގްރައުންޑުން ހަމަ އެކަނި އޯޑިއޯގެ ގޮތުގައި ޕްލޭކުރަން ހުއްދަދީ</string>
     <string name="pref_exoplayer_direct_play_ass">ޑައިރެކްޓްކޮށް ބަލާއިރު އެސްއެސްއޭ/އޭއެސްއެސް ސަބްޓައިޓަލް ދެއްކިޔަސް އޯކޭ</string>
     <string name="external_player_mpv">އެމްޕީވީ ޕްލޭޔަރ</string>
     <string name="pref_exoplayer_direct_play_ass_summary">ޓްރާންސްކޯޑިން ހުއްޓާލައި ސަބްޓައިޓަލް ހަމައެކަނި ބޭސިކް ސްޓައިލްގައި ދައްކާ. މި އޮޕްޝަން ހިޔާރުކޮއްފިނަމަ ސަބްޓައިޓަލް ސްޓައިލަށް ގެނެވުނު މޮޅެތި ބަދަލުތަކެއް ނުފެންނާނެ.</string>

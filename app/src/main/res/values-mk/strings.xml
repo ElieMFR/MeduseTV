@@ -33,7 +33,6 @@
     <string name="video_player_web">Плеер за веб</string>
     <string name="video_player_integrated">Вграден плеер</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Гестови за осветленост и јачина на звук</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Дозволете репродукција на видеа во заднина само со аудио</string>
     <string name="external_player_app">Надворешен плеер</string>
     <string name="external_player_mpv">MPV плеер</string>
     <string name="external_player_mx_player_pro">MX плеер Pro</string>
@@ -88,7 +87,6 @@
     <string name="video_player_external_description">Надворешни апликации за репродукција на видео како MX Player и VLC</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Започнете ги видеата во режим на пејзаж во ориентација на пејзаж</string>
     <string name="pref_exoplayer_remember_brightness">Запомни ја осветленоста на екранот</string>
-    <string name="pref_exoplayer_allow_background_audio">Аудио во позадина</string>
     <string name="pref_exoplayer_direct_play_ass">Дозволете SSA/ASS преводи во директна репродукција</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Спречете транскодирање и прикажувајте преводи само со основен стил. Напредниот стил на титл нема да биде достапен ако е овозможено.</string>
     <string name="external_player_mpv_description">Едноставен, мал и лесен бесплатен (како во слобода) видео плеер. Поддржува широк спектар на формати на медиумски датотеки.</string>

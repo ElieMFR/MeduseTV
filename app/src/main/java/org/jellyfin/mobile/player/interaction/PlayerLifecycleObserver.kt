@@ -10,9 +10,8 @@ class PlayerLifecycleObserver(private val viewModel: PlayerViewModel) : DefaultL
         viewModel.setupPlayer()
     }
 
+    // TV build: no background playback, leaving the app always pauses the video
     override fun onStop(owner: LifecycleOwner) {
-        if (!viewModel.notificationHelper.allowBackgroundAudio) {
-            viewModel.pause()
-        }
+        viewModel.pause()
     }
 }

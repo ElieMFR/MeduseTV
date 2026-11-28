@@ -37,8 +37,6 @@
     <string name="external_player_mpv_description">Прост, малък и лек безплатен видео плейър. Поддържа голямо разнообразие от различни формати на медийни файлове.</string>
     <string name="external_player_mpv">MPV плейър</string>
     <string name="external_player_app">Приложение за външен плейър</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Разрешете видеото да се възпроизвежда във фонов режим само с аудио</string>
-    <string name="pref_exoplayer_allow_background_audio">Фоново аудио</string>
     <string name="pref_exoplayer_remember_brightness">Запомнете яркостта на дисплея</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Жестове за яркост и звук</string>
     <string name="video_player_external_description">Външни приложения за възпроизвеждане на видео като MX Player и VLC</string>

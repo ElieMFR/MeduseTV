@@ -29,7 +29,6 @@
     <string name="host_input_hint">ホスト</string>
     <string name="connect_to_server_title">サーバーへ接続</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">輝度と音量のジェスチャー</string>
-    <string name="pref_exoplayer_allow_background_audio">バックグラウンドオーディオ</string>
     <string name="video_player_external_description">MX PlayerやVLCのような外部のビデオ再生アプリ</string>
     <string name="video_player_native_description">ExoPlayerを元にし、より多くのビデオフォーマットとコーデックをサポートし、よりOSに統合</string>
     <string name="video_player_web_description">Web UIによるデフォルトのHTMLビデオプレーヤー</string>
@@ -72,7 +71,6 @@
     <string name="dialog_button_close_app">アプリを終了する</string>
     <string name="dialog_button_check_for_updates">アップデートを確認する</string>
     <string name="dialog_web_view_outdated">WebViewの古いバージョン</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">バックグラウンドで音声のみでの動画再生を可能にする</string>
     <string name="pref_music_notification_always_dismissible_summary_off">再生が一時停止しているときのみ、通知を解除することができる</string>
     <string name="pref_music_notification_always_dismissible_summary_on">メディア再生中でも常に通知を解除することができる</string>
     <string name="connection_error_unsupported_version_or_product">サポートされていないバージョンまたは製品</string>

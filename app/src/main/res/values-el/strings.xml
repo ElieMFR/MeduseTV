@@ -73,8 +73,6 @@
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Ξεκινήστε τα βίντεο σε οριζόντιο προσανατολισμό</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Χειρονομίες φωτεινότητας και έντασης</string>
     <string name="pref_exoplayer_remember_brightness">Να θυμάται τη φωτεινότητα της οθόνης</string>
-    <string name="pref_exoplayer_allow_background_audio">Ήχος Παρασκηνίου</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Να επιτρέπεται η αναπαραγωγή βίντεο στο παρασκήνιο μόνο με ήχο</string>
     <string name="pref_exoplayer_direct_play_ass">Επιτρέψτε τους υπότιτλους SSA/ASS σε απευθείας αναπαραγωγή</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Αποτρέψτε τη διακωδικοποίηση και εμφανίστε υπότιτλους μόνο με βασικό στυλ. Το σύνθετο στυλ υπότιτλων δεν θα είναι διαθέσιμο εάν είναι ενεργοποιημένο.</string>
     <string name="external_player_app">Εξωτερική εφαρμογή αναπαραγωγής</string>

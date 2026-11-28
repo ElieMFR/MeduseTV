@@ -29,7 +29,6 @@
 \nJu lutemi të kontrolloni emrin e hostit si dhe lidhjen tuaj të internetit.</string>
     <string name="host_input_hint">Host</string>
     <string name="connect_to_server_title">Lidhu me Server</string>
-    <string name="pref_exoplayer_allow_background_audio">Audio në sfond</string>
     <string name="video_player_native_description">I bazuar në ExoPlayer, mbështet më shumë video formate dhe kodues dhe është më i integruar në SO</string>
     <string name="video_player_external">Luajtës i jashtëm</string>
     <string name="available_servers_title">Server të disponueshem</string>
@@ -47,7 +46,6 @@
     <string name="external_player_mpv_description">Një video-lexues i thjeshtë, i vogël dhe pa peshë (si në liri). Ai mbështet një larmi të gjerë të formateve të skedarëve mediatikë.</string>
     <string name="external_player_mpv">MPV Player-i</string>
     <string name="external_player_app">Aplikacionet e jashtme për luajtje</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Lejo videot të luhen në prapavi vetëm me zë</string>
     <string name="pref_exoplayer_remember_brightness">Mbaj mend ndriqimin e ekranit</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gjestet e ndriçimit dhe volumit të zërit</string>
     <string name="video_player_external_description">Aplikacione të jashtme për riprodhimin e videos si MX Player dhe VLC</string>

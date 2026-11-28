@@ -21,7 +21,6 @@
     <string name="connection_error_cannot_connect">Připojení se nezdařilo.
 \nZkontrolujte název hostitele a síťové připojení.</string>
     <string name="playback_info_play_method">Způsob přehrávání: %s</string>
-    <string name="pref_exoplayer_allow_background_audio">Zvuk na pozadí</string>
     <string name="notification_action_stop">Zastavit</string>
     <string name="notification_action_next">Další</string>
     <string name="notification_action_fast_forward">Přetočit vpřed</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebViews není na tomto zařízení podporován.
 \nNainstalujte kompatibilní implementaci WebView nebo změňte zařízení.</string>
     <string name="dialog_web_view_not_supported">WebView není podporován</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Umožnit přehrávání pouze zvuku videí na pozadí</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Oznámení je možné odstranit kdykoliv, i při přehrávání médií</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Oznámení je možné odstranit pouze při pozastaveném přehrávání</string>
     <string name="connection_error_unsupported_version_or_product">Nepodporovaná verze nebo produkt</string>

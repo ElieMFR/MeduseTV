@@ -31,7 +31,6 @@
     <string name="notification_action_play">Toista</string>
     <string name="notification_action_pause">Pysäytä</string>
     <string name="choose_server_button_text">Valitse palvelin</string>
-    <string name="pref_exoplayer_allow_background_audio">Äänentoisto taustalla</string>
     <string name="video_player_external_description">Ulkoiset videotoistosovellukset kuten MX Player ja VLC</string>
     <string name="video_player_native_description">Perustuu ExoPlayeriin, tukee useampia videoformaatteja sekä koodekkeja ja on integroitu käyttöjärjestelmään vahvemmin</string>
     <string name="video_player_web_description">Oletus HTML-videosoitin web-käyttöliittymästä</string>
@@ -63,7 +62,6 @@
     <string name="pref_music_notification_always_dismissible_summary_off">Ilmoitus</string>
     <string name="dialog_web_view_outdated">WebView vanhentunut</string>
     <string name="dialog_web_view_not_supported">WebView ei ole tuettu</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Salli videoiden toistaminen taustalla pelkällä äänellä</string>
     <string name="pref_exoplayer_remember_brightness">Muista näytön kirkkaus</string>
     <string name="video_player_integrated">Integroitu soitin</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Ilmoitus voidaan aina hylätä, myös mediaa toistettaessa</string>

@@ -22,7 +22,6 @@
     <string name="playback_info_play_method">Méthode de lecture : %s</string>
     <string name="connection_error_cannot_connect">La connexion n\'a pas pu être établie. 
 \nVérifiez le nom de l\'hôte et votre connexion réseau.</string>
-    <string name="pref_exoplayer_allow_background_audio">Audio en arrière-plan</string>
     <string name="notification_action_stop">Arrêter</string>
     <string name="notification_action_next">Suivant</string>
     <string name="notification_action_fast_forward">Avance rapide</string>
@@ -67,7 +66,6 @@
 \nInstallez une implémentation de WebView compatible, ou utilisez un appareil supporté.</string>
     <string name="dialog_button_check_for_updates">Chercher des mises à jour</string>
     <string name="dialog_button_close_app">Fermer l\'application</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Autoriser la lecture de vidéos en arrière-plan avec l\'audio uniquement</string>
     <string name="pref_music_notification_always_dismissible_summary_on">La notification peut toujours être rejetée, même lorsque la lecture d\'un média est en cours</string>
     <string name="pref_music_notification_always_dismissible_summary_off">La notification peut être rejetée uniquement lorsque la lecture est en pause</string>
     <plurals name="connection_error_prefix">

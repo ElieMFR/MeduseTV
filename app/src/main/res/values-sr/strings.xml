@@ -69,7 +69,6 @@
     <string name="video_player_native_description">Заснован на ExoPlayer-у, подржава више формата и боље је интегрисан у оперативни систем</string>
     <string name="video_player_external_description">Спољни видео плејери као MX Player и VLC</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Започни положене видее у положеној орјентацији</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Дозволи репродукцију видеа у позадини само са звуком</string>
     <string name="pref_exoplayer_direct_play_ass">Дозволи SSA/ASS титлове у директној репродукцији</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Онемогућу транскодовање и прикажи титлове са основним изгледом. Ако изаберете ову опцију, неће бити могуће детаљно мењање изгледа титлова.</string>
     <string name="external_player_mpv_description">Једноставан, мали, лаган и слободан видео плејер који подржава разнолике формате датотека.</string>
@@ -108,7 +107,6 @@
     <string name="downloaded">Преузето %1$s</string>
     <string name="pref_exoplayer_allow_press_speed_up">Задржи за убрзање</string>
     <string name="pref_exoplayer_allow_press_speed_up_summary">Додирни и држи екран за привремено убрзање репродукције</string>
-    <string name="pref_exoplayer_allow_background_audio">Звук у позадини</string>
     <string name="external_player_mx_player_free">MX Player Free</string>
     <string name="external_player_mx_player_pro_description">Плаћена верзија MX Player-а која дозвољава уживање у видеима без прекидања.</string>
     <string name="external_player_vlc_player">VLC Player</string>

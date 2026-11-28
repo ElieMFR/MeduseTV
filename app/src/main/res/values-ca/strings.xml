@@ -33,7 +33,6 @@
     <string name="video_player_external">Reproductor extern</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Iniciar vídeos en mode paisatge en orientació paisatge</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gestos de brillantor i volum</string>
-    <string name="pref_exoplayer_allow_background_audio">Àudio en segon pla</string>
     <string name="external_player_app">Aplicació de reproductor extern</string>
     <string name="external_player_mpv">Reproductor MPV</string>
     <string name="external_player_mx_player_pro">MX Player Pro</string>
@@ -82,7 +81,6 @@
     <string name="video_player_native_description">Basat en ExoPlayer, admet més formats i codecs de vídeo i està més integrat en el sistema operatiu</string>
     <string name="video_player_external_description">Aplicacions externes de reproducció de vídeo com MX Player i VLC</string>
     <string name="pref_exoplayer_remember_brightness">Recorda la brillantor de la pantalla</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permet la reproducció de vídeos en segon pla només amb àudio</string>
     <string name="pref_exoplayer_direct_play_ass">Permet subtítols SSA/ASS en reproducció directa</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Evita la transcodificació i mostra només subtítols amb un estil bàsic. L\'estil avançat dels subtítols no estarà disponible si s\'activa aquesta opció.</string>
     <string name="external_player_mpv_description">Un reproductor de vídeo lliure, simple, petit i lleuger. Admet una gran varietat de formats de fitxers multimèdia.</string>

@@ -82,8 +82,6 @@
     <string name="pref_exoplayer_remember_brightness">Ekran parlaqlığını yadda saxla</string>
     <string name="pref_exoplayer_allow_press_speed_up">Sürətləndirmək üçün basılı saxla</string>
     <string name="pref_exoplayer_allow_press_speed_up_summary">Oxutmanı müvəqqəti sürətləndirmək üçün ekrana toxunub basılı saxlayın</string>
-    <string name="pref_exoplayer_allow_background_audio">Arxa plan səsi</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Videoların arxa planda yalnız səs rejimində oxudulmasına icazə ver</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Üfüqi jestlər</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Videoda irəli-geri keçid üçün üfüqi jest idarəetməsinə icazə ver</string>
     <string name="pref_exoplayer_direct_play_ass">Birbaşa oxutmada SSA/ASS altyazılarına icazə ver</string>

@@ -11,7 +11,6 @@
 \nFavor de revisar la dirección de este y la conexión de red.</string>
     <string name="host_input_hint">Dirección del Servidor</string>
     <string name="connect_to_server_title">Conectar al Servidor</string>
-    <string name="pref_exoplayer_allow_background_audio">Reproducción de audio en segundo plano</string>
     <string name="video_player_external_description">Apps externas de reproducción de video como MX Player y VLC</string>
     <string name="video_player_native_description">Basado en ExoPlayer, soporta más formatos y codecs, se integra mejor con el sistema</string>
     <string name="video_player_web_description">El reproductor de video HTML predeterminado de la interfaz Web</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebView no está soportado por este dispositivo.
 \nInstale una implementación de WebView compatible o cambie a un dispositivo soportado.</string>
     <string name="dialog_web_view_not_supported">WebView no soportado</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Permitir la reproducción de vídeos en segundo plano solo con audio</string>
     <string name="pref_music_notification_always_dismissible_summary_on">La notificación se podrá descartar en cualquier momento, incluso mientras se reproduce un medio</string>
     <string name="pref_music_notification_always_dismissible_summary_off">La notificación solamente se podrá descartar cuando la reproducción esté en pausa</string>
     <string name="player_error_unsupported_content">El medio no se puede reproducir en este dispositivo</string>

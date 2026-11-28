@@ -35,7 +35,6 @@
     <string name="connection_error_cannot_connect">Anslutning kan inte upprättas. 
 \nVar god och kontrollera värdnamn och din nätverksanslutning.</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gester för ljusstyrka och volym</string>
-    <string name="pref_exoplayer_allow_background_audio">Bakgrundsljud</string>
     <string name="video_player_external_description">Externa videospelare som MX Player och VLC</string>
     <string name="video_player_native_description">Baserad på ExoPlayer, har stöd för fler videoformat och codecs, och är mer integrerad i operativsystemet</string>
     <string name="video_player_web_description">HTML-videospelaren som är standard i webb-gränssnittet</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebViews stöds ej av denna enhet.
 \nInstallera en kompatibel WebView-implementering eller använd en enhet som stöds.</string>
     <string name="dialog_web_view_not_supported">WebView stöds ej</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Tillåt att videor spelas i bakgrunden med endast ljud</string>
     <string name="pref_exoplayer_remember_brightness">Kom ihåg skärmens ljusstyrka</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Notifikationen kan alltid avfärdas, även vid uppspelning av media</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Notifikationen kan endast avfärdas när uppspelningen är pausad</string>

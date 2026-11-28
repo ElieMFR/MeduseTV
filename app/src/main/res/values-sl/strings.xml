@@ -18,7 +18,6 @@
     <string name="playback_info_play_method">Način predvajanja: %s</string>
     <string name="connection_error_cannot_connect">Povezave ni mogoče vzpostaviti.
 \nPreverite naslov in vašo internetno povezavo.</string>
-    <string name="pref_exoplayer_allow_background_audio">Zvok v ozadju</string>
     <string name="video_player_external_description">Zunanji predvajalniki, na premer aplikacije MX Player in VLC</string>
     <string name="video_player_native_description">Temelji na ExoPlayer, podpira več video formatov in kodekov ter je bolj integriran z operacijskim sistemom</string>
     <string name="video_player_web_description">Privzeti HTML video predvajalnik iz spletnega vmesnika</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">Ta naprava ne podpira WebView.
 \nNamestite združljivo orodje WebView ali preklopite na podprto napravo.</string>
     <string name="dialog_web_view_not_supported">WebView ni podprt</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Dovoli predvajanje videov v ozadju samo z zvokom</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Obvestilo je mogoče skriti vedno, tudi ko se predvaja predstavnost</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Obvestilo je mogoče skriti samo ko je predvajanje ustavljeno</string>
     <string name="player_error_unsupported_content">Predstavnosti ni mogoče predvajati na tej napravi</string>

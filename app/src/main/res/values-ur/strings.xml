@@ -17,7 +17,6 @@
     <string name="video_player_integrated">مربوط پلیئر</string>
     <string name="video_player_external">بیرونی پلیئر</string>
     <string name="pref_exoplayer_remember_brightness">ڈسپلے کی چمک(برائٹنس) کو یاد رکھیں</string>
-    <string name="pref_exoplayer_allow_background_audio">بیک گراؤنڈ(پس منظر) کی آڈیو</string>
     <string name="external_player_app">بیرونی پلیئر ایپ</string>
     <string name="external_player_mx_player_pro">ایم ایکس پلیئر پرو</string>
     <string name="external_player_vlc_player">وی ایل سی پلیئر</string>
@@ -69,7 +68,6 @@
     <string name="video_player_external_description">بیرونی ویڈیو پلے بیک ایپس جیسے ایم ایکس پلیئر اور وی ایل سی</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">لینڈ اسکیپ موڈ ویڈیوز لینڈ اسکیپ اورینٹیشن میں شروع کریں</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">چمک (برائٹنس) اور حجم (والیم) کے اشارے</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">صرف آڈیو کے ساتھ بیک گراؤنڈ(پس منظر) میں ویڈیوز چلانے کی اجازت دیں</string>
     <string name="pref_exoplayer_direct_play_ass">براہ راست پلے میں ایس ایس اے/اے ایس ایس سب ٹائٹلز کی اجازت دیں</string>
     <string name="pref_exoplayer_direct_play_ass_summary">ٹرانس کوڈنگ کو روکیں اور صرف بنیادی اسٹائل کے ساتھ سب ٹائٹلز دکھائیں۔ فعال ہونے پر، اعلی درجے کی سب ٹائٹل اسٹائلنگ دستیاب نہیں ہوگی۔</string>
     <string name="external_player_mpv">ایم پی وی پلئیر</string>

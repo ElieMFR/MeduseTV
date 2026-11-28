@@ -87,7 +87,6 @@
     <string name="external_player_mx_player_free">MX Player Free</string>
     <string name="failed_thumbnail">Nepavyko atsisiųsti miniatiūros</string>
     <string name="download_notifications_description">Atsisiuntimo pranešimai</string>
-    <string name="pref_exoplayer_allow_background_audio">Foninis garsas</string>
     <string name="yes">Taip</string>
     <string name="no">Ne</string>
     <string name="downloading_desc">Atsisiunčiama %1$d pavadinimų</string>
@@ -107,7 +106,6 @@
     <string name="external_player_mpv_description">Paprastas, mažas, lengvas ir nemokamas (kaip ir laisvėje) vaizdo grotuvas. Palaiko įvairius medijos failų formatus.</string>
     <string name="pref_exoplayer_allow_press_speed_up">Laikykite, kad pagreitintumėte</string>
     <string name="pref_exoplayer_allow_press_speed_up_summary">Palieskite ir palaikykite ekraną, kad laikinai pagreitintumėte atkūrimą</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Leisti atkurti vaizdo įrašus fone naudojant tik garsą</string>
     <string name="pref_exoplayer_direct_play_ass">Leisti naudoti SSA/ASS subtitrus tiesioginio rodymo metu</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Neleisti transkoduoti ir rodyti tik pagrindinio stiliaus subtitrus. Jei įjungta, išplėstinis subtitrų stilius nebus prieinamas.</string>
     <string name="pref_subtitle_style">Pritaikyti subtitrų stilių</string>

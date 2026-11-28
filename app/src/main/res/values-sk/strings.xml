@@ -18,7 +18,6 @@
     <string name="playback_info_audio_streams">Zvukové streamy</string>
     <string name="playback_info_video_streams">Video streamy</string>
     <string name="playback_info_transcoding">Prekódovanie: %b</string>
-    <string name="pref_exoplayer_allow_background_audio">Zvuk na pozadí</string>
     <string name="video_player_external_description">Externý prehrávač videa, napr. MX Player alebo VLC</string>
     <string name="video_player_native_description">Založený na prehrávači ExoPlayer, podporuje viac video formátov a kodekov, a je lepšie integrovaný do systému</string>
     <string name="video_player_web_description">Predvolený HTML prehrávač videa z webového rozhrania</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebViews nie sú podporované týmto zariadením.
 \nNainštalujte kompatibilnú WebView implementáciu alebo použite iné podporované zariadenie.</string>
     <string name="dialog_web_view_not_supported">WebView nie je podporovaný</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Povoliť prehrávanie videí na pozadí len ako zvuk</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Upozornenie môže byť vždy odstránené, aj počas prehrávania média</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Upozornenie môže byť odstránené len pri pozastavenom prehrávaní</string>
     <string name="player_error_unsupported_content">Na tomto zariadení sa médium nedá prehrať</string>

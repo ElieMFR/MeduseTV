@@ -21,7 +21,6 @@
     <string name="connection_error_cannot_connect">Es konnte keine Verbindung hergestellt werden.
 \nBitte überprüfe den Hostnamen und die Netzwerkverbindung.</string>
     <string name="playback_info_play_method">Wiedergabemethode: %s</string>
-    <string name="pref_exoplayer_allow_background_audio">Hintergrundwiedergabe</string>
     <string name="notification_action_stop">Stopp</string>
     <string name="notification_action_next">Nächstes</string>
     <string name="notification_action_fast_forward">Vorspulen</string>
@@ -65,7 +64,6 @@
     <string name="dialog_web_view_outdated">WebView veraltet</string>
     <string name="dialog_web_view_not_supported_message">WebViews werden von diesem Gerät nicht unterstützt.\nInstalliere eine kompatible WebView-Implementierung oder wechsle zu einem unterstützten Gerät.</string>
     <string name="dialog_web_view_not_supported">WebView nicht unterstützt</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Hintergrundwiedergabe von Videos zulassen (nur Ton)</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Die Benachrichtigung kann immer verworfen werden, auch während der Medienwiedergabe</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Die Benachrichtigung kann nur verworfen werden, wenn die Wiedergabe pausiert ist</string>
     <string name="player_error_unsupported_content">Datei kann nicht von diesem Gerät wiedergegeben werden</string>

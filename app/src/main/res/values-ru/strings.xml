@@ -13,7 +13,6 @@
     <string name="menu_item_none">Ничего</string>
     <string name="connect_button_text">Соединение</string>
     <string name="host_input_hint">Узел</string>
-    <string name="pref_exoplayer_allow_background_audio">Фоновое аудио</string>
     <string name="video_player_external_description">Приложения внешнего воспроизведения видео, такие как MX Player и VLC</string>
     <string name="video_player_native_description">Основано на ExoPlayer, поддерживается больше видео форматов и кодеков и теснее интегрировано с ОС</string>
     <string name="pref_music_notification_always_dismissible_title">Отключаемое уведомление проигрывателя</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebView не поддерживается данным устройством.
 \nУстановите совместимую реализацию WebView или переключитесь на поддерживаемое устройство.</string>
     <string name="dialog_web_view_not_supported">WebView не поддерживается</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Разрешить воспроизведение видео в фоновом режиме только со звуком</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Уведомление всегда можно отключить, даже при воспроизведении медиаданных</string>
     <string name="pref_music_notification_always_dismissible_summary_off">Уведомление можно отключить, только когда воспроизведение на паузе</string>
     <string name="connection_error_unsupported_version_or_product">Неподдерживаемая версия или продукт</string>

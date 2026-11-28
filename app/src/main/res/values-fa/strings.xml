@@ -14,8 +14,6 @@
     <string name="external_player_mpv">پخش کننده MPV</string>
     <string name="external_player_app">برنامه پخش کننده خارجی</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">حرکات روشنایی و حجم</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">پخش فیلم در پس زمینه فقط با صدا مجاز است</string>
-    <string name="pref_exoplayer_allow_background_audio">صدای پس زمینه</string>
     <string name="video_player_external_description">برنامه های پخش فیلم خارجی مانند MX Player و VLC</string>
     <string name="video_player_native_description">بر اساس ExoPlayer ، از فرمت های ویدیویی و کدک های بیشتری پشتیبانی می کند و بیشتر در سیستم عامل ادغام شده است</string>
     <string name="video_player_web_description">پخش کننده ویدیوی HTML پیش فرض از UI Web</string>

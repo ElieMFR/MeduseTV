@@ -21,7 +21,6 @@
     <string name="playback_info_play_method">வாசிக்கும் முறை: %s</string>
     <string name="connection_error_cannot_connect">இணைப்பை நிறுவ முடியாது.
 \nஹோஸ்ட்பெயர் மற்றும் உங்கள் பிணைய இணைப்பை சரிபார்க்கவும்.</string>
-    <string name="pref_exoplayer_allow_background_audio">பின்னணி ஆடியோ</string>
     <string name="notification_action_stop">நிறுத்து</string>
     <string name="notification_action_next">அடுத்து</string>
     <string name="notification_action_fast_forward">வேகமாக முன்னோக்கி</string>
@@ -66,7 +65,6 @@
     <string name="dialog_web_view_not_supported_message">WebViews இந்த சாதனத்தால் ஆதரிக்கப்படவில்லை.
 \nஇணக்கமான WebView செயலாக்கத்தை நிறுவவும் அல்லது ஆதரிக்கப்படும் சாதனத்திற்கு மாறவும்.</string>
     <string name="dialog_web_view_not_supported">WebView ஆதரிக்கப்படவில்லை</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">ஆடியோ மட்டும் மூலம் பின்னணியில் வீடியோக்களை இயக்க அனுமதிக்கவும்</string>
     <string name="pref_music_notification_always_dismissible_summary_on">மீடியா இயக்கப்படும்போது கூட அறிவிப்பை எப்போதும் தள்ளுபடி செய்யலாம்</string>
     <string name="pref_music_notification_always_dismissible_summary_off">பிளேபேக் இடைநிறுத்தப்படும்போது மட்டுமே அறிவிப்பை நிராகரிக்க முடியும்</string>
     <string name="player_error_unsupported_content">இந்த சாதனத்தால் மீடியாவை இயக்க முடியாது</string>

@@ -6,7 +6,6 @@ import android.widget.ImageButton
 import androidx.core.view.isVisible
 import androidx.media3.ui.PlayerView
 import org.jellyfin.mobile.databinding.FragmentPlayerBinding
-import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.extensions.lockOrientation
 import org.jellyfin.mobile.utils.isAutoRotateOn
@@ -47,11 +46,9 @@ class PlayerLockScreenHelper(
             activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
         orientationListener.enable()
-        if (!AndroidVersion.isAtLeastN || !activity.isInPictureInPictureMode) {
-            playerView.useController = true
-            playerView.apply {
-                if (!isControllerFullyVisible) showController()
-            }
+        playerView.useController = true
+        playerView.apply {
+            if (!isControllerFullyVisible) showController()
         }
     }
 

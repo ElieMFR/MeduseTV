@@ -1,11 +1,7 @@
 package org.jellyfin.mobile.player.ui
 
-import android.app.Activity
-import android.app.PictureInPictureParams
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.graphics.Rect
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,7 +13,6 @@ import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.Button
 import android.widget.ImageButton
-import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -47,12 +42,9 @@ import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.DEFAULT_CONTROLS_TIMEOUT_MS
-import org.jellyfin.mobile.utils.Constants.PIP_MAX_RATIONAL
-import org.jellyfin.mobile.utils.Constants.PIP_MIN_RATIONAL
 import org.jellyfin.mobile.utils.SmartOrientationListener
 import org.jellyfin.mobile.utils.blockWebViewFocus
 import org.jellyfin.mobile.utils.brightness
-import org.jellyfin.mobile.utils.extensions.aspectRational
 import org.jellyfin.mobile.utils.extensions.getParcelableCompat
 import org.jellyfin.mobile.utils.extensions.isLandscape
 import org.jellyfin.mobile.utils.extensions.keepScreenOn
@@ -61,12 +53,11 @@ import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
 import kotlin.math.max
-import androidx.media3.ui.R as Media3R
 
-@Suppress("TooManyFunctions")
 /** Share of the screen height left under the subtitles while the controls are shown. */
 private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.24f
 
+@Suppress("TooManyFunctions")
 class PlayerFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
     private val viewModel: PlayerViewModel by viewModels()
@@ -109,8 +100,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Observe ViewModel
         viewModel.player.observe(this) { player ->
             playerView.player = player
-            // Automatically close fragment, unless we're in PiP mode
-            if (player == null && !(AndroidVersion.isAtLeastN && requireActivity().isInPictureInPictureMode)) {
+            // Automatically close fragment
+            if (player == null) {
                 parentFragmentManager.popBackStack()
             }
         }
@@ -269,7 +260,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             playerFullscreenHelper.enableFullscreen()
         }
 
-        // If playback ended during picture in picture we'll return to the main app when PiP is closed
+        // If playback ended while the app was in the background, return to the main app
         if (viewModel.playerOrNull == null) {
             parentFragmentManager.popBackStack()
         }
@@ -279,11 +270,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
      * Handle current orientation and update fullscreen state and switcher icon
      */
     private fun updateFullscreenState(configuration: Configuration) {
-        // Do not handle any orientation changes while being in Picture-in-Picture mode
-        if (AndroidVersion.isAtLeastN && activity?.isInPictureInPictureMode == true) {
-            return
-        }
-
         when {
             isLandscape(configuration) -> {
                 // Landscape orientation is always fullscreen
@@ -424,47 +410,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             playerView.showController()
         }
         return true
-    }
-
-    fun onUserLeaveHint() {
-        if (AndroidVersion.isAtLeastN && viewModel.playerOrNull != null) {
-            requireActivity().enterPictureInPicture()
-        }
-    }
-
-    @Suppress("NestedBlockDepth")
-    @RequiresApi(Build.VERSION_CODES.N)
-    private fun Activity.enterPictureInPicture() {
-        if (AndroidVersion.isAtLeastO) {
-            val params = PictureInPictureParams.Builder().apply {
-                val aspectRational = currentVideoStream?.aspectRational?.let { aspectRational ->
-                    when {
-                        aspectRational < PIP_MIN_RATIONAL -> PIP_MIN_RATIONAL
-                        aspectRational > PIP_MAX_RATIONAL -> PIP_MAX_RATIONAL
-                        else -> aspectRational
-                    }
-                }
-                setAspectRatio(aspectRational)
-                val contentFrame: View = playerView.findViewById(Media3R.id.exo_content_frame)
-                val contentRect = with(contentFrame) {
-                    val (x, y) = intArrayOf(0, 0).also(::getLocationInWindow)
-                    Rect(x, y, x + width, y + height)
-                }
-                setSourceRectHint(contentRect)
-            }.build()
-            enterPictureInPictureMode(params)
-        } else {
-            @Suppress("DEPRECATION")
-            enterPictureInPictureMode()
-        }
-    }
-
-    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean) {
-        playerView.useController = !isInPictureInPictureMode
-        if (isInPictureInPictureMode) {
-            playerMenus?.dismissPlaybackInfo()
-            playerLockScreenHelper.hideUnlockButton()
-        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

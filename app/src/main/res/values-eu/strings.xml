@@ -13,8 +13,6 @@
     <string name="external_player_mpv_description">Bideo-irakurgailu sinple, txiki, arin eta askea. Multimedia formatu ugari onartzen ditu.</string>
     <string name="external_player_mpv">MPV erreproduzitzailea</string>
     <string name="external_player_app">Kanpoko bideo-irakurgailua</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Bigarren planoko bideoetatik datorren soinua erreproduzitzeko aukera ematea</string>
-    <string name="pref_exoplayer_allow_background_audio">Audioa bigarren planoan erreproduzitzea</string>
     <string name="pref_exoplayer_remember_brightness">Gogoratu pantaila-distira</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Distira eta bolumena kontrolatzeko keinuak</string>
     <string name="video_player_external_description">Bideoa erreproduzitzeko kanpoko aplikazioak, hala nola MX Player eta VLC</string>

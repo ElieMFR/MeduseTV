@@ -25,8 +25,6 @@
     <string name="external_player_mpv_description">مشغل فيديو بسيط وصغير وخفيف الوزن مجاني (كما هو الحال في الحرية). وهو يدعم مجموعة متنوعة من تنسيقات ملفات الوسائط.</string>
     <string name="external_player_mpv">مشغل MPV</string>
     <string name="external_player_app">تطبيق المشغل الخارجي</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">السماح بتشغيل مقاطع الفيديو في الخلفية بالصوت فقط</string>
-    <string name="pref_exoplayer_allow_background_audio">صوت في الخلفية</string>
     <string name="pref_exoplayer_remember_brightness">تذكر سطوع الشاشة</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">إيماءات السطوع الشاشة والصوت</string>
     <string name="video_player_external_description">تطبيقات تشغيل الفيديو الخارجية مثل MX Player و VLC</string>

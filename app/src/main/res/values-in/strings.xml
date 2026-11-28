@@ -21,7 +21,6 @@
     <string name="playback_info_play_method">Metode pemutar: %s</string>
     <string name="connection_error_cannot_connect">Koneksi tidak dapat dibuat.
 \nSilakan periksa nama host dan koneksi jaringan Anda.</string>
-    <string name="pref_exoplayer_allow_background_audio">Audio latar belakang</string>
     <string name="notification_action_fast_forward">Maju cepat</string>
     <string name="notification_action_pause">Berhenti sebentar</string>
     <string name="notification_action_stop">Berhenti</string>
@@ -61,7 +60,6 @@
     <string name="toast_reopen_after_change">Silakan aplikasinya dibuka ulang setelah perubahan</string>
     <string name="dialog_button_open_settings">Buka pengaturan</string>
     <string name="dialog_button_close_app">Tutup aplikasi</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Izinkan memutar video di belakang dengan suara-saja</string>
     <string name="pref_exoplayer_remember_brightness">Ingat kecerahan layar</string>
     <string name="video_player_integrated">Pemutar terintegrasi</string>
     <string name="pref_music_notification_always_dismissible_summary_on">Notifikasi selalu bisa dihapus, walaupun sedang memutar media</string>

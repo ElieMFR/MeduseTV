@@ -55,8 +55,6 @@
     <string name="external_player_mpv_description">Prosty, mały i lekki, darmowy odtwarzacz wideo. Obsługuje szeroką gamę formatów plików multimedialnych.</string>
     <string name="external_player_mpv">Odtwarzacz MPV</string>
     <string name="external_player_app">Aplikacja odtwarzacza zewnętrznego</string>
-    <string name="pref_exoplayer_allow_background_audio_summary">Umożliwienie odtwarzania filmów w tle tylko z dźwiękiem</string>
-    <string name="pref_exoplayer_allow_background_audio">Dźwięk w tle</string>
     <string name="pref_exoplayer_remember_brightness">Zapamiętaj jasność wyświetlacza</string>
     <string name="pref_exoplayer_allow_brightness_volume_gesture">Gesty jasności i głośności</string>
     <string name="video_player_external_description">Zewnętrzne aplikacje do odtwarzania wideo, takie jak MX Player i VLC</string>
