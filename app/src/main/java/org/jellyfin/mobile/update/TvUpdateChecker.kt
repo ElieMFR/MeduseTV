@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
@@ -78,28 +77,13 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             versionCode = versionCodeOf(versionName),
             apkUrl = url,
             apkSize = apk["size"]?.jsonPrimitive?.longOrNull ?: -1,
-            notes = plainText(root["body"]?.jsonPrimitive?.contentOrNull.orEmpty()),
+            notes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
         )
     }
 
-    /** Les notes de version sont en Markdown sur Gitea, la fenêtre affiche du texte brut */
-    private fun plainText(markdown: String) = markdown
-        .replace(Regex("""\*\*|__|`"""), "")
-        .replace(Regex("""(?m)^#+\s*"""), "")
-        .replace(Regex("""(?m)^\s*[-*]\s+"""), "• ")
-        .trim()
-
     private fun showUpdateDialog(release: Release) {
         if (activity.isFinishing) return
-        AlertDialog.Builder(activity).apply {
-            setTitle(activity.getString(R.string.tv_update_available_title, release.versionName))
-            setMessage(
-                activity.getString(R.string.tv_update_available_message, BuildConfig.VERSION_NAME) +
-                    release.notes.takeIf(String::isNotBlank)?.let { "\n\n$it" }.orEmpty(),
-            )
-            setPositiveButton(R.string.tv_update_install) { _, _ -> downloadAndInstall(release) }
-            setNegativeButton(R.string.tv_update_later, null)
-        }.show()
+        showTvUpdateDialog(activity, release) { downloadAndInstall(release) }
     }
 
     private fun downloadAndInstall(release: Release) {

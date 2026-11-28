@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV build: update checker (Gitea releases) -->
 <resources>
-    <string name="tv_update_available_title">Mise à jour disponible : %1$s</string>
+    <string name="tv_update_available_title">Version %1$s disponible</string>
     <string name="tv_update_available_message">Version installée : %1$s</string>
+    <string name="tv_update_size">Téléchargement : %1$s Mo</string>
+    <string name="tv_update_scroll_hint">Haut et Bas pour faire défiler</string>
     <string name="tv_update_install">Installer</string>
     <string name="tv_update_later">Plus tard</string>
     <string name="tv_update_downloading">Téléchargement de la mise à jour…</string>

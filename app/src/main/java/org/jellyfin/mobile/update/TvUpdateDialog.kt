@@ -1,0 +1,230 @@
+package org.jellyfin.mobile.update
+
+import androidx.activity.ComponentDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import androidx.compose.material.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.launch
+import org.jellyfin.mobile.BuildConfig
+import org.jellyfin.mobile.R
+import org.jellyfin.mobile.ui.screens.connect.AccentViolet
+import org.jellyfin.mobile.ui.screens.connect.ConnectBackground
+import org.jellyfin.mobile.ui.utils.AppTheme
+import org.jellyfin.mobile.ui.utils.tvFocusRing
+import java.util.Locale
+
+/** Fenêtre « nouvelle version », aux couleurs de l'écran d'adresse du serveur. Retour équivaut à « Plus tard ». */
+fun showTvUpdateDialog(activity: AppCompatActivity, release: TvUpdateChecker.Release, onInstall: () -> Unit) {
+    // ComponentDialog fournit à Compose le cycle de vie qu'un AlertDialog n'a pas
+    val dialog = ComponentDialog(activity, android.R.style.Theme_Translucent_NoTitleBar)
+    val observer = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
+    }
+    activity.lifecycle.addObserver(observer)
+    dialog.setOnDismissListener { activity.lifecycle.removeObserver(observer) }
+    dialog.setContentView(
+        ComposeView(activity).apply {
+            setContent {
+                AppTheme {
+                    UpdateContent(
+                        release = release,
+                        onInstall = {
+                            dialog.dismiss()
+                            onInstall()
+                        },
+                        onLater = dialog::dismiss,
+                    )
+                }
+            }
+        },
+    )
+    dialog.show()
+}
+
+@Composable
+private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Unit, onLater: () -> Unit) {
+    val notes = remember(release) { parseReleaseNotes(release.notes) }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val scrollStep = with(LocalDensity.current) { 120.dp.toPx() }
+    val installFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { installFocus.requestFocus() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.75f))
+            .padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            color = ConnectBackground,
+            contentColor = Color.White,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, BorderColor),
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxWidth(),
+        ) {
+            Column(
+                // Haut et Bas font défiler les notes, Gauche et Droite passent d'un bouton à l'autre
+                modifier = Modifier
+                    .onPreviewKeyEvent { event ->
+                        val direction = when (event.key) {
+                            Key.DirectionUp -> -1
+                            Key.DirectionDown -> 1
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        if (event.type == KeyEventType.KeyDown) {
+                            scope.launch { scrollState.animateScrollBy(direction * scrollStep) }
+                        }
+                        true
+                    }
+                    .padding(horizontal = 32.dp, vertical = 24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.tv_update_available_title, release.versionName),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                val installed = stringResource(R.string.tv_update_available_message, BuildConfig.VERSION_NAME)
+                val size = if (release.apkSize > 0) {
+                    val megabytes = String.format(Locale.FRANCE, "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
+                    stringResource(R.string.tv_update_size, megabytes)
+                } else {
+                    null
+                }
+                Text(
+                    text = listOfNotNull(installed, size).joinToString("  •  "),
+                    color = MutedText,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Column(
+                    // weight : les notes prennent la place restante, les boutons restent toujours visibles
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(top = 8.dp)
+                        .verticalScroll(scrollState),
+                ) {
+                    notes.forEach { NoteRow(it) }
+                }
+                if (scrollState.maxValue > 0 && scrollState.maxValue < Int.MAX_VALUE) {
+                    Text(
+                        text = stringResource(R.string.tv_update_scroll_hint),
+                        color = MutedText,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+                ) {
+                    DialogButton(stringResource(R.string.tv_update_later), primary = false, onClick = onLater)
+                    DialogButton(
+                        text = stringResource(R.string.tv_update_install),
+                        primary = true,
+                        modifier = Modifier.focusRequester(installFocus),
+                        onClick = onInstall,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteRow(line: NoteLine) {
+    val text = buildAnnotatedString {
+        line.parts.forEach { part ->
+            if (part.bold) {
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part.text) }
+            } else {
+                append(part.text)
+            }
+        }
+    }
+    when (line.kind) {
+        NoteLine.Kind.HEADING -> Text(
+            text = text,
+            color = HeadingText,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+        )
+        NoteLine.Kind.BULLET -> Row(modifier = Modifier.padding(vertical = 3.dp)) {
+            Text(text = "•", color = HeadingText, modifier = Modifier.padding(end = 12.dp))
+            Text(text = text, fontSize = 15.sp)
+        }
+        NoteLine.Kind.TEXT -> Text(text = text, fontSize = 15.sp, modifier = Modifier.padding(vertical = 3.dp))
+    }
+}
+
+@Composable
+private fun DialogButton(text: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier
+            .widthIn(min = 160.dp)
+            .heightIn(min = 48.dp)
+            .tvFocusRing(),
+        border = if (primary) null else BorderStroke(1.dp, BorderColor),
+        colors = ButtonDefaults.textButtonColors(
+            backgroundColor = if (primary) AccentViolet else SecondaryButton,
+            contentColor = Color.White,
+        ),
+    ) {
+        Text(text = text)
+    }
+}
+
+private const val BYTES_PER_MEGABYTE = 1_000_000.0
+private val BorderColor = Color(0xFF475569)
+private val SecondaryButton = Color(0xFF1E293B)
+private val MutedText = Color(0xFF94A3B8)
+private val HeadingText = Color(0xFFA5B4FC)

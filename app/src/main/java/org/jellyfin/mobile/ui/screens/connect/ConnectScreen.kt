@@ -105,5 +105,5 @@ fun StyledTextButton(
     }
 }
 
-private val ConnectBackground = Color(0xFF0F172A)
-private val AccentViolet = Color(0xFF3D36B2)
+internal val ConnectBackground = Color(0xFF0F172A)
+internal val AccentViolet = Color(0xFF3D36B2)
