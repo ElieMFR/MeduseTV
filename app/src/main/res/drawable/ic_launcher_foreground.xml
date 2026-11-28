@@ -2,18 +2,42 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="1024"
-    android:viewportHeight="1024">
-    <path android:pathData="m512 284.789466c-57.344 0-241.850182 334.568734-213.736727 391.074914 28.113454 56.50618 399.639277 55.85454 427.473457 0 27.83418-55.85455-156.39273-391.074914-213.73673-391.074914zm140.10182 342.109094c-18.24582 36.58473-261.67855 37.05018-280.11055 0-18.431997-37.05018 102.49309-256.27928 140.00873-256.27928s158.34764 219.60146 140.10182 256.27928zm-140.10182-176.128c-18.99055 0-80.24436 111.05745-70.93527 129.76873 9.30909 18.71127 132.65454 18.52509 141.87054 0s-51.85163-129.76873-70.93527-129.76873z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endColor="#00A4DC"
-                android:endX="752"
-                android:endY="692"
-                android:startColor="#AA5CC3"
-                android:startX="366"
-                android:startY="469"
-                android:type="linear" />
-        </aapt:attr>
-    </path>
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.57"
+        android:scaleY="0.57"
+        android:translateX="54"
+        android:translateY="27.5">
+        <!-- Tête, percée d'un triangle de lecture -->
+        <path android:pathData="M-44 42C-44 15 -25 0 0 0C25 0 44 15 44 42C44 54 22 57 15 47C8 57 -8 57 -15 47C-22 57 -44 54 -44 42ZM-13 12L-13 42A3 3 0 0 0 -8.622 44.665L20.378 29.665A3 3 0 0 0 20.378 24.335L-8.622 9.335A3 3 0 0 0 -13 12Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endColor="#00A4DC"
+                    android:endX="44"
+                    android:endY="92"
+                    android:startColor="#AA5CC3"
+                    android:startX="-44"
+                    android:startY="0"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+        <!-- Filaments -->
+        <path
+            android:pathData="M-27 50C-35 61 -19 71 -27 82M0 53C-8 64 8 75 0 86M27 50C35 61 19 71 27 82"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="12">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#00A4DC"
+                    android:endX="44"
+                    android:endY="92"
+                    android:startColor="#AA5CC3"
+                    android:startX="-44"
+                    android:startY="0"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+    </group>
 </vector>
