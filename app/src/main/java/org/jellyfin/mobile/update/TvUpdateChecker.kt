@@ -71,6 +71,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk", ignoreCase = true) == true }
             ?: return null
         val url = apk["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return null
+        // Une release qui renvoie ailleurs que sur le dépôt de l'appli est refusée
+        check(isTrustedApkUrl(url, BuildConfig.UPDATE_REPO_API)) { "Adresse d'APK refusée : $url" }
         val versionName = tag.removePrefix("v")
         return Release(
             versionName = versionName,
@@ -142,6 +144,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             connection.disconnect()
         }
         check(expectedSize < 0 || file.length() == expectedSize) { "APK incomplet : ${file.length()} / $expectedSize" }
+        // Seule une version de cette appli est proposée à l'installeur (la signature est contrôlée par Android)
+        val apkPackage = activity.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.packageName
+        check(isExpectedPackage(apkPackage, activity.packageName, BuildConfig.DEBUG)) { "APK d'une autre appli : $apkPackage" }
         return file
     }
 
@@ -183,6 +188,16 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             pendingRelease = null
             TvUpdateChecker(activity).downloadAndInstall(release)
         }
+
+        /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
+        fun isTrustedApkUrl(apkUrl: String, repoApi: String): Boolean {
+            val url = runCatching { URL(apkUrl) }.getOrNull() ?: return false
+            return url.protocol.equals("https", ignoreCase = true) && url.host.equals(URL(repoApi).host, ignoreCase = true)
+        }
+
+        /** La version de débogage (suffixe « .debug ») télécharge l'APK publié, qui porte le nom sans suffixe */
+        fun isExpectedPackage(apkPackage: String?, appPackage: String, debug: Boolean): Boolean =
+            apkPackage == appPackage || (debug && apkPackage == appPackage.removeSuffix(".debug"))
 
         /**
          * Même calcul que tvVersionCode() dans app/build.gradle.kts, qui doit rester identique :
