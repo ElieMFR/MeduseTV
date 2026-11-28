@@ -104,6 +104,8 @@ android {
 
     androidResources {
         generateLocaleConfig = true
+        // Version TV : français, et l'anglais (textes par défaut) pour les autres langues
+        localeFilters += listOf("en", "fr")
     }
 
     buildFeatures {
