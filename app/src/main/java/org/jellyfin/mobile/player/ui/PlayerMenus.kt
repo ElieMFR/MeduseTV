@@ -82,7 +82,11 @@ class PlayerMenus(
     )
 
     private val playerMenuHelper: PlayerMenuHelper = PlayerMenuHelper(
-        skipMediaSegmentButton = SkipMediaSegmentButton(skipSegmentButton, playerBinding.playerView, fragment::onSkipMediaSegment),
+        skipMediaSegmentButton = SkipMediaSegmentButton(
+            skipSegmentButton,
+            playerBinding.playerView,
+            fragment::onSkipMediaSegment,
+        ),
     )
 
     init {

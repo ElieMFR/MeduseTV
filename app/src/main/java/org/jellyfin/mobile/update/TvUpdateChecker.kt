@@ -146,7 +146,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         check(expectedSize < 0 || file.length() == expectedSize) { "APK incomplet : ${file.length()} / $expectedSize" }
         // Seule une version de cette appli est proposée à l'installeur (la signature est contrôlée par Android)
         val apkPackage = activity.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.packageName
-        check(isExpectedPackage(apkPackage, activity.packageName, BuildConfig.DEBUG)) { "APK d'une autre appli : $apkPackage" }
+        val expected = isExpectedPackage(apkPackage, activity.packageName, BuildConfig.DEBUG)
+        check(expected) { "APK d'une autre appli : $apkPackage" }
         return file
     }
 
@@ -192,7 +193,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
         fun isTrustedApkUrl(apkUrl: String, repoApi: String): Boolean {
             val url = runCatching { URL(apkUrl) }.getOrNull() ?: return false
-            return url.protocol.equals("https", ignoreCase = true) && url.host.equals(URL(repoApi).host, ignoreCase = true)
+            val repoHost = URL(repoApi).host
+            return url.protocol.equals("https", ignoreCase = true) && url.host.equals(repoHost, ignoreCase = true)
         }
 
         /** La version de débogage (suffixe « .debug ») télécharge l'APK publié, qui porte le nom sans suffixe */

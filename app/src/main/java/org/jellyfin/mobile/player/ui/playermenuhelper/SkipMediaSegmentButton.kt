@@ -26,7 +26,8 @@ class SkipMediaSegmentButton(
         }
         // TV build: while the controls are hidden, an arrow pressed on the button brings them back
         skipMediaSegmentButton.setOnKeyListener { _, keyCode, event ->
-            val showControls = event.action == KeyEvent.ACTION_DOWN && keyCode in ARROW_KEYS && !playerView.isControllerFullyVisible
+            val arrowPressed = event.action == KeyEvent.ACTION_DOWN && keyCode in ARROW_KEYS
+            val showControls = arrowPressed && !playerView.isControllerFullyVisible
             if (showControls) {
                 playerView.requestFocus()
                 playerView.dispatchKeyEvent(event)
