@@ -62,6 +62,9 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     lateinit var server: ServerEntity
         private set
     private var connected = false
+
+    // TV build: connection error that happened while the app was not in front, shown when it comes back
+    private var errorPending = false
     private val timeoutRunnable = Runnable {
         handleError()
     }
@@ -100,6 +103,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                 webView.removeCallbacks(showLoadingContainerRunnable)
                 connected = true
                 runOnUiThread {
+                    errorPending = false
                     webViewBinding.loadingContainer.isVisible = false
                     webView.fadeIn()
                 }
@@ -165,6 +169,16 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         viewLifecycleOwner.lifecycleScope.launch {
             for (function in webappFunctionChannel) {
                 webView.evaluateJavascript(function, null)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Posted: the activity is only marked as resumed once this callback has returned
+        if (errorPending) {
+            webViewBinding?.root?.post {
+                if (errorPending) handleError()
             }
         }
     }
@@ -257,6 +271,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     private fun onSelectServer(error: Boolean = false) = runOnUiThread {
         val activity = activity
         if (activity != null && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            errorPending = false
             val extras = when {
                 error -> Bundle().apply {
                     putBoolean(Constants.FRAGMENT_CONNECT_EXTRA_ERROR, true)
@@ -264,6 +279,8 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                 else -> null
             }
             parentFragmentManager.replaceFragment<ConnectFragment>(extras)
+        } else if (error) {
+            errorPending = true
         }
     }
 
