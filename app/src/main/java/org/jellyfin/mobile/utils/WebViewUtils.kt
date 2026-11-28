@@ -81,9 +81,18 @@ fun WebSettings.applyDefault() {
     textZoom = 100
     // Theme songs/videos start on their own when opening an item page
     mediaPlaybackRequiresUserGesture = false
-    // Without "Mobile" jellyfin-web stops treating the box as a touch phone
-    userAgentString = userAgentString.replace(" Mobile Safari/", " Safari/")
+    userAgentString = tvUserAgent(userAgentString)
 }
+
+/**
+ * TV build: without "Mobile" jellyfin-web stops treating the box as a touch phone. Without the WebView's
+ * "Version/4.0" it reads the real Chrome version, and no longer has HEVC videos converted by the server
+ */
+fun tvUserAgent(userAgent: String): String = userAgent
+    .replace(" Mobile Safari/", " Safari/")
+    .replace(WEB_VIEW_VERSION_TOKEN, "")
+
+private val WEB_VIEW_VERSION_TOKEN = Regex(""" Version/[\d.]+""")
 
 /**
  * Opens the requested file from the application's assets directory.
