@@ -24,8 +24,8 @@ const features = [
     // Version TV : ni « downloadmanagement », « filedownload » (entrées Télécharger / Copier l'URL du flux,
     // réglages de téléchargement) ni « fileinput » (envoi d'image) : inutiles sans gestionnaire de fichiers ni
     // presse-papiers sur une TV
+    // « externallinks » absent non plus : pas de navigateur sur la TV, et le lien « contribuer aux traductions » encombre les réglages
     "exit",
-    "externallinks",
     "htmlaudioautoplay",
     "htmlvideoautoplay",
     "multiserver",
