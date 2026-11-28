@@ -41,6 +41,10 @@ android {
         versionCode = tvVersionCode(versionName!!)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        // Version TV : les box Android TV sont en ARM, les bibliothèques pour processeurs de PC sont inutiles
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        }
     }
 
     signingConfigs {
