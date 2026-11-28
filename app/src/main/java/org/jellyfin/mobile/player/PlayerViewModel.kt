@@ -622,6 +622,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }
     }
 
+    fun showError(error: PlayerException) {
+        _error.postValue(getApplication<Application>().getString(error.messageRes))
+    }
+
     fun skipToPrevious() {
         val player = playerOrNull ?: return
         when {

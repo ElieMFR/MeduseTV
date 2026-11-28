@@ -136,15 +136,14 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             val context = requireContext()
             val playOptions = requireArguments().getParcelableCompat<PlayOptions>(Constants.EXTRA_MEDIA_PLAY_OPTIONS)
             val preferences = requireArguments().getParcelableCompat<PlayerWebPreferences>(Constants.EXTRA_WEB_PREFERENCES)
-            if (playOptions == null) {
-                context.toast(R.string.player_error_invalid_play_options)
-                return@launch
+            val error = when (playOptions) {
+                null -> PlayerException.InvalidPlayOptions()
+                else -> viewModel.queueManager.initializePlaybackQueue(playOptions, preferences)
             }
-            when (viewModel.queueManager.initializePlaybackQueue(playOptions, preferences)) {
-                is PlayerException.InvalidPlayOptions -> context.toast(R.string.player_error_invalid_play_options)
-                is PlayerException.NetworkFailure -> context.toast(R.string.player_error_network_failure)
-                is PlayerException.UnsupportedContent -> context.toast(R.string.player_error_unsupported_content)
-                null -> Unit // success
+            if (error != null) {
+                context.toast(error.messageRes)
+                // TV build: leave the black player screen, the released player closes the fragment
+                viewModel.stop()
             }
         }
     }

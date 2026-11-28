@@ -83,7 +83,7 @@ class QueueManager(
             }.getOrNull()
         }
 
-        startRemotePlayback(
+        return startRemotePlayback(
             itemId = itemId,
             mediaSourceId = playOptions.mediaSourceId,
             maxStreamingBitrate = maxStreamingBitrate,
@@ -92,8 +92,6 @@ class QueueManager(
             subtitleStreamIndex = playOptions.subtitleStreamIndex,
             playWhenReady = true,
         )
-
-        return null
     }
 
     /**
@@ -235,12 +233,7 @@ class QueueManager(
 
         resetPlaybackFallback()
 
-        startRemotePlayback(
-            itemId = currentQueue[--currentQueueIndex],
-            mediaSourceId = null,
-            maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
-        )
-        return true
+        return playQueueItem(currentQueueIndex - 1, currentMediaSource.maxStreamingBitrate)
     }
 
     suspend fun next(): Boolean {
@@ -248,15 +241,31 @@ class QueueManager(
 
         resetPlaybackFallback()
 
-        when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
-            is RemoteJellyfinMediaSource -> startRemotePlayback(
-                itemId = currentQueue[++currentQueueIndex],
-                mediaSourceId = null,
-                maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
-            )
-            null -> return false
+        return when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
+            is RemoteJellyfinMediaSource -> playQueueItem(currentQueueIndex + 1, currentMediaSource.maxStreamingBitrate)
+            null -> false
         }
-        return true
+    }
+
+    /**
+     * Play another element of the queue. On failure the position in the queue is kept and the error is shown.
+     *
+     * @return true if the element is playing.
+     */
+    private suspend fun playQueueItem(index: Int, maxStreamingBitrate: Int?): Boolean {
+        val previousIndex = currentQueueIndex
+        // Updated first: observers of the new media source read hasNext()
+        currentQueueIndex = index
+        val error = startRemotePlayback(
+            itemId = currentQueue[index],
+            mediaSourceId = null,
+            maxStreamingBitrate = maxStreamingBitrate,
+        )
+        if (error != null) {
+            currentQueueIndex = previousIndex
+            viewModel.showError(error)
+        }
+        return error == null
     }
 
     /**

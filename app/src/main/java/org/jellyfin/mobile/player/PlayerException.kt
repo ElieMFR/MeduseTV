@@ -1,7 +1,10 @@
 package org.jellyfin.mobile.player
 
-sealed class PlayerException(cause: Throwable?) : Exception(cause) {
-    class InvalidPlayOptions(cause: Throwable? = null) : PlayerException(cause)
-    class NetworkFailure(cause: Throwable? = null) : PlayerException(cause)
-    class UnsupportedContent(cause: Throwable? = null) : PlayerException(cause)
+import androidx.annotation.StringRes
+import org.jellyfin.mobile.R
+
+sealed class PlayerException(cause: Throwable?, @StringRes val messageRes: Int) : Exception(cause) {
+    class InvalidPlayOptions(cause: Throwable? = null) : PlayerException(cause, R.string.player_error_invalid_play_options)
+    class NetworkFailure(cause: Throwable? = null) : PlayerException(cause, R.string.player_error_network_failure)
+    class UnsupportedContent(cause: Throwable? = null) : PlayerException(cause, R.string.player_error_unsupported_content)
 }
