@@ -16,6 +16,11 @@ class ReleaseNotesTest {
     }
 
     @Test
+    fun `les guillemets restent colles a leur mot`() {
+        parseReleaseNotes("Atteint « Choisir » ici").single().parts.single().text shouldBe "Atteint « Choisir » ici"
+    }
+
+    @Test
     fun `texte simple, separateurs et lignes vides`() {
         parseReleaseNotes("Bonjour\n\n---\n") shouldBe listOf(NoteLine(Kind.TEXT, listOf(Part("Bonjour", false))))
         parseReleaseNotes("") shouldBe emptyList()

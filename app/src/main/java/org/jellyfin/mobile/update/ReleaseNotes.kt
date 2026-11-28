@@ -32,6 +32,9 @@ fun parseReleaseNotes(markdown: String): List<NoteLine> = markdown
 private fun boldParts(text: String): List<NoteLine.Part> = text
     .replace("__", "**")
     .replace("`", "")
+    // Espaces insécables : un guillemet ne reste pas seul en bout de ligne
+    .replace("« ", "« ")
+    .replace(" »", " »")
     .split("**")
     .mapIndexed { index, part -> NoteLine.Part(part, bold = index % 2 == 1) }
     .filter { it.text.isNotEmpty() }
