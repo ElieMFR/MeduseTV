@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Surface
@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -92,61 +91,80 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
     val installFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { installFocus.requestFocus() }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.75f))
-            .padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            color = ConnectBackground,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, BorderColor),
+    // Plein écran en deux colonnes : la version et les boutons à gauche, les notes sur toute la hauteur à droite
+    Surface(color = ConnectBackground, contentColor = Color.White, modifier = Modifier.fillMaxSize()) {
+        Row(
+            // Haut et Bas font défiler les notes, Gauche et Droite passent d'un bouton à l'autre
             modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxWidth(),
+                .onPreviewKeyEvent { event ->
+                    val direction = when (event.key) {
+                        Key.DirectionUp -> -1
+                        Key.DirectionDown -> 1
+                        else -> return@onPreviewKeyEvent false
+                    }
+                    if (event.type == KeyEventType.KeyDown) {
+                        scope.launch { scrollState.animateScrollBy(direction * scrollStep) }
+                    }
+                    true
+                }
+                .padding(horizontal = 48.dp, vertical = 32.dp),
         ) {
             Column(
-                // Haut et Bas font défiler les notes, Gauche et Droite passent d'un bouton à l'autre
                 modifier = Modifier
-                    .onPreviewKeyEvent { event ->
-                        val direction = when (event.key) {
-                            Key.DirectionUp -> -1
-                            Key.DirectionDown -> 1
-                            else -> return@onPreviewKeyEvent false
-                        }
-                        if (event.type == KeyEventType.KeyDown) {
-                            scope.launch { scrollState.animateScrollBy(direction * scrollStep) }
-                        }
-                        true
-                    }
-                    .padding(horizontal = 32.dp, vertical = 24.dp),
+                    .weight(LEFT_WEIGHT)
+                    .fillMaxHeight()
+                    .padding(end = 32.dp),
             ) {
+                Spacer(Modifier.weight(1f))
+                Text(text = release.versionName, color = HeadingText, fontSize = 56.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    text = stringResource(R.string.tv_update_available_title, release.versionName),
-                    fontSize = 26.sp,
+                    text = stringResource(R.string.tv_update_available_title),
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                val installed = stringResource(R.string.tv_update_available_message, BuildConfig.VERSION_NAME)
-                val size = if (release.apkSize > 0) {
-                    val megabytes = String.format(Locale.FRANCE, "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
-                    stringResource(R.string.tv_update_size, megabytes)
-                } else {
-                    null
-                }
                 Text(
-                    text = listOfNotNull(installed, size).joinToString("  •  "),
+                    text = stringResource(R.string.tv_update_available_message, BuildConfig.VERSION_NAME),
                     color = MutedText,
                     fontSize = 14.sp,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 12.dp),
                 )
+                if (release.apkSize > 0) {
+                    val megabytes = String.format(Locale.FRANCE, "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
+                    Text(text = stringResource(R.string.tv_update_size, megabytes), color = MutedText, fontSize = 14.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DialogButton(
+                        text = stringResource(R.string.tv_update_install),
+                        primary = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(installFocus),
+                        onClick = onInstall,
+                    )
+                    DialogButton(
+                        text = stringResource(R.string.tv_update_later),
+                        primary = false,
+                        modifier = Modifier.weight(1f),
+                        onClick = onLater,
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(BorderColor),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(RIGHT_WEIGHT)
+                    .fillMaxHeight()
+                    .padding(start = 32.dp),
+            ) {
                 Column(
-                    // weight : les notes prennent la place restante, les boutons restent toujours visibles
                     modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(top = 8.dp)
+                        .weight(1f)
                         .verticalScroll(scrollState),
                 ) {
                     notes.forEach { NoteRow(it) }
@@ -157,20 +175,6 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                         color = MutedText,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 8.dp),
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
-                ) {
-                    DialogButton(stringResource(R.string.tv_update_later), primary = false, onClick = onLater)
-                    DialogButton(
-                        text = stringResource(R.string.tv_update_install),
-                        primary = true,
-                        modifier = Modifier.focusRequester(installFocus),
-                        onClick = onInstall,
                     )
                 }
             }
@@ -210,7 +214,6 @@ private fun DialogButton(text: String, primary: Boolean, modifier: Modifier = Mo
     TextButton(
         onClick = onClick,
         modifier = modifier
-            .widthIn(min = 160.dp)
             .heightIn(min = 48.dp)
             .tvFocusRing(),
         border = if (primary) null else BorderStroke(1.dp, BorderColor),
@@ -223,6 +226,8 @@ private fun DialogButton(text: String, primary: Boolean, modifier: Modifier = Mo
     }
 }
 
+private const val LEFT_WEIGHT = 0.4f
+private const val RIGHT_WEIGHT = 0.6f
 private const val BYTES_PER_MEGABYTE = 1_000_000.0
 private val BorderColor = Color(0xFF475569)
 private val SecondaryButton = Color(0xFF1E293B)
