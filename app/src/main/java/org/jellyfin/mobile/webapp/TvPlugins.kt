@@ -19,7 +19,8 @@ object TvPlugins {
 
     // Scripts servis par un CDN mais appartenant à un plugin
     private val CDN_PLUGINS = mapOf("cdn.jsdelivr.net/gh/intro-skipper/" to "IntroSkipper")
-    private val NOT_PLUGINS = setOf("web", "native")
+    // « videos » : le lecteur web demande les sous-titres sous la forme /Videos/.../Stream.js
+    private val NOT_PLUGINS = setOf("web", "native", "videos")
     private val SCRIPT_NAMES = setOf("script", "clientscript")
 
     private val LABELS = mapOf(
@@ -39,7 +40,10 @@ object TvPlugins {
     fun label(plugin: String) = LABELS[plugin] ?: plugin
 
     fun seen(context: Context): List<String> =
-        prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty().sortedBy { label(it).lowercase(Locale.ROOT) }
+        prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty()
+            // Une version précédente a pu retenir un nom qui n'est pas un plugin
+            .filterNot { it.lowercase(Locale.ROOT) in NOT_PLUGINS }
+            .sortedBy { label(it).lowercase(Locale.ROOT) }
 
     /** @return une réponse vide si [url] appartient à un plugin désactivé sur cette TV, null sinon */
     fun intercept(context: Context, server: Uri, url: Uri): WebResourceResponse? {
