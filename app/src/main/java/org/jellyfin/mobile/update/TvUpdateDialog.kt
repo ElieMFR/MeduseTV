@@ -3,6 +3,7 @@ package org.jellyfin.mobile.update
 import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -36,6 +39,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -115,22 +119,25 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                     .fillMaxHeight()
                     .padding(end = 32.dp),
             ) {
-                Spacer(Modifier.weight(1f))
-                Text(text = release.versionName, color = HeadingText, fontSize = 56.sp, fontWeight = FontWeight.Bold)
+                Image(
+                    painter = painterResource(R.drawable.app_logo),
+                    contentDescription = null,
+                    modifier = Modifier.height(40.dp),
+                )
                 Text(
                     text = stringResource(R.string.tv_update_available_title),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 32.dp, bottom = 16.dp),
                 )
-                Text(
-                    text = stringResource(R.string.tv_update_available_message, BuildConfig.VERSION_NAME),
-                    color = MutedText,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
+                InfoRow(stringResource(R.string.tv_update_new_version), release.versionName)
+                InfoRow(stringResource(R.string.tv_update_installed_version), BuildConfig.VERSION_NAME)
                 if (release.apkSize > 0) {
                     val megabytes = String.format(Locale.FRANCE, "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
-                    Text(text = stringResource(R.string.tv_update_size, megabytes), color = MutedText, fontSize = 14.sp)
+                    InfoRow(
+                        label = stringResource(R.string.tv_update_size),
+                        value = stringResource(R.string.tv_update_megabytes, megabytes),
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -179,6 +186,20 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                 }
             }
         }
+    }
+}
+
+/** Ligne « libellé : valeur » de la colonne de gauche, valeurs alignées à droite */
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label, color = MutedText, fontSize = 14.sp)
+        Text(text = value, fontSize = 14.sp)
     }
 }
 
