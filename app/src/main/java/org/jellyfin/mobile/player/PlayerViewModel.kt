@@ -141,6 +141,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private var progressUpdateJob: Job? = null
     private var chapterMarkingUpdateJob: Job? = null
     private var skipMediaSegmentUpdateJob: Job? = null
+    private var mediaSegmentJob: Job? = null
     private var fallbackRetryJob: Job? = null
 
     /**
@@ -425,8 +426,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private fun Player.updateSkipMediaSegmentButton() {
         val mediaSegments = askToSkipMediaSegments
-        if (mediaSegments.isEmpty()) return
-
         val playbackPosition = currentPosition.milliseconds
         val currentMediaSegment = mediaSegments.find { seg -> playbackPosition in seg.start..seg.end }
         if (currentMediaSegment != null) {
@@ -522,9 +521,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private fun applyMediaSegments(jellyfinMediaSource: JellyfinMediaSource) {
+        // TV build: nothing of the previous element may stay, neither its button nor a late answer
+        mediaSegmentJob?.cancel()
         askToSkipMediaSegments = emptyList()
+        playerMenuHelper?.skipMediaSegmentButton?.hideSkipSegmentButton()
 
-        viewModelScope.launch {
+        mediaSegmentJob = viewModelScope.launch {
             if (jellyfinMediaSource.item != null) {
                 val mediaSegments = mediaSegmentRepository.getSegmentsForItem(jellyfinMediaSource.item)
                 val newAskToSkipMediaSegments = mutableListOf<MediaSegmentDto>()

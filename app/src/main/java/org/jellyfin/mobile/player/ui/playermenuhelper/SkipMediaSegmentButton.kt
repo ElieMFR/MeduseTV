@@ -1,25 +1,53 @@
 package org.jellyfin.mobile.player.ui.playermenuhelper
 
+import android.view.KeyEvent
 import android.widget.Button
 import androidx.core.view.isVisible
+import androidx.media3.ui.PlayerView
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 
-class SkipMediaSegmentButton(private val skipMediaSegmentButton: Button, callback: (mediaSegment: MediaSegmentDto?) -> Unit) {
+private val ARROW_KEYS = setOf(
+    KeyEvent.KEYCODE_DPAD_UP,
+    KeyEvent.KEYCODE_DPAD_DOWN,
+    KeyEvent.KEYCODE_DPAD_LEFT,
+    KeyEvent.KEYCODE_DPAD_RIGHT,
+)
+
+class SkipMediaSegmentButton(
+    private val skipMediaSegmentButton: Button,
+    private val playerView: PlayerView,
+    callback: (mediaSegment: MediaSegmentDto?) -> Unit,
+) {
     private var mediaSegment: MediaSegmentDto? = null
 
     init {
         skipMediaSegmentButton.setOnClickListener {
             callback(mediaSegment)
         }
+        // TV build: while the controls are hidden, an arrow pressed on the button brings them back
+        skipMediaSegmentButton.setOnKeyListener { _, keyCode, event ->
+            val showControls = event.action == KeyEvent.ACTION_DOWN && keyCode in ARROW_KEYS && !playerView.isControllerFullyVisible
+            if (showControls) {
+                playerView.requestFocus()
+                playerView.dispatchKeyEvent(event)
+            }
+            showControls
+        }
     }
 
     fun showSkipSegmentButton(mediaSegmentDto: MediaSegmentDto) {
         mediaSegment = mediaSegmentDto
-        skipMediaSegmentButton.isVisible = true
+        // TV build: the button takes the focus when it appears (one OK to skip), not on every position update
+        if (!skipMediaSegmentButton.isVisible) {
+            skipMediaSegmentButton.isVisible = true
+            skipMediaSegmentButton.requestFocus()
+        }
     }
 
     fun hideSkipSegmentButton() {
         mediaSegment = null
+        val hadFocus = skipMediaSegmentButton.isFocused
         skipMediaSegmentButton.isVisible = false
+        if (hadFocus) playerView.requestFocus()
     }
 }
