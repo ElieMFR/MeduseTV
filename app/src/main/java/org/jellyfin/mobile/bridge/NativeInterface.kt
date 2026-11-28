@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.media.session.PlaybackState
+import android.os.Build
 import android.webkit.JavascriptInterface
 import androidx.core.content.ContextCompat
 import kotlinx.serialization.json.Json
@@ -18,6 +19,8 @@ import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.events.ActivityEvent
 import org.jellyfin.mobile.events.ActivityEventHandler
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
+import org.jellyfin.mobile.player.deviceprofile.hasHardwareAv1Decoder
+import org.jellyfin.mobile.player.deviceprofile.webPlayerShouldSkipAv1
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.EXTRA_ALBUM
 import org.jellyfin.mobile.utils.Constants.EXTRA_ARTIST
@@ -68,6 +71,9 @@ class NativeInterface(private val context: Context) : KoinComponent {
 
     @JavascriptInterface
     fun getCodecCapabilities(): String = deviceProfileBuilder.getWebCodecCapabilitiesJson()
+
+    @JavascriptInterface
+    fun shouldSkipWebAv1(): Boolean = webPlayerShouldSkipAv1(Build.VERSION.SDK_INT, ::hasHardwareAv1Decoder)
 
     @JavascriptInterface
     fun enableFullscreen(): Boolean {

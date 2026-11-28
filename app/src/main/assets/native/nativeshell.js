@@ -92,6 +92,15 @@ window.NativeShell = {
     // Version TV : plus de pont Chromecast (voir chrome.cast.js)
 };
 
+// Version TV : liste vide = « tous les codecs » pour le serveur, le profil vidéo disparaît alors en entier
+function withoutVideoCodec(profiles, codec) {
+    return (profiles || []).flatMap((p) => {
+        if (p.Type !== 'Video' || !p.VideoCodec) return [p];
+        const codecs = p.VideoCodec.split(',').filter((c) => c !== codec);
+        return codecs.length ? [{ ...p, VideoCodec: codecs.join(',') }] : [];
+    });
+}
+
 function getDeviceProfile(profileBuilder, item) {
     const profile = profileBuilder();
     // Version TV : le WebView des boîtiers Android TV décode mal le MP3 (grésillements, saturation),
@@ -107,6 +116,12 @@ function getDeviceProfile(profileBuilder, item) {
     profile.TranscodingProfiles = (profile.TranscodingProfiles || []).map((t) => (
         t.Type === 'Audio' ? { ...t, Container: 'aac', AudioCodec: 'aac', Protocol: 'http' } : t
     ));
+    // Version TV : un vieux boîtier sans décodeur AV1 matériel perd beaucoup d'images (39 % mesuré sur Android 8) :
+    // AV1 n'est plus annoncé, le serveur convertit
+    if (window.NativeInterface.shouldSkipWebAv1()) {
+        profile.DirectPlayProfiles = withoutVideoCodec(profile.DirectPlayProfiles, 'av1');
+        profile.TranscodingProfiles = withoutVideoCodec(profile.TranscodingProfiles, 'av1');
+    }
     return profile;
 }
 
