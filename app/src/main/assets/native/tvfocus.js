@@ -123,6 +123,8 @@
         '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
         // Écran de pause de Jellyfin Enhanced : son bouton de fermeture n'a qu'un style au survol
         '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
+        // Liste des épisodes (InPlayerEpisodePreview) : rien n'y montre l'élément sélectionné
+        '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; border-radius: 6px; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -360,6 +362,86 @@
         }
     }, true);
 
+    // Liste des épisodes d'InPlayerEpisodePreview (lecteur web) : le plugin ne gère pas la télécommande (rien de
+    // sélectionné, les flèches pilotaient le lecteur derrière). Le focus entre sur l'épisode en cours, Haut/Bas
+    // changent de ligne, Gauche/Droite parcourent les boutons de la ligne, OK sur un titre lance l'épisode.
+    // L'écran de pause de Jellyfin Enhanced, s'il la recouvre, garde la main
+    const episodeList = () => (pauseScreen() ? null : document.getElementById('previewPopup'));
+    // Pas isVisible : les lignes sous le bord de l'écran doivent rester atteignables, la liste défile
+    const episodeRows = (popup) => [...popup.querySelectorAll('.previewPopupTitle, .previewListItem')]
+        .map((line) => {
+            const items = line.classList.contains('previewListItem')
+                ? [...line.querySelectorAll('.previewItemTitle, .previewQuickActionContainer button')]
+                // Titre « Saison N » : il ramène à la liste des saisons quand sa flèche est affichée
+                : [line].filter((t) => t.querySelector('#popupTitleSwitchIcon:not(.hide)'));
+            return items.filter((el) => el.offsetParent !== null && !el.disabled);
+        })
+        .filter((row) => row.length);
+    // L'épisode en cours est le seul sans bouton de lecture sur sa vignette ; la saison en cours est cochée
+    const preferredEpisode = (popup, rows) => {
+        const current = (popup.querySelector('.cardOverlayContainer.hide')
+            || popup.querySelector('.previewGroupListItemTitle .check'))?.closest('.previewListItem');
+        const lines = rows.filter((row) => row[0].closest('.previewListItem'));
+        return (lines.find((row) => row[0].closest('.previewListItem') === current) || lines[0])?.[0];
+    };
+    const focusEpisode = (el) => {
+        if (!el) return;
+        if (el.classList.contains('previewPopupTitle')) el.tabIndex = 0;
+        el.focus();
+        el.scrollIntoView({ block: 'nearest' });
+    };
+    const closeEpisodeList = (popup) => {
+        popup.remove();
+        if (visibleOsd()) document.getElementById('popupPreviewButton')?.focus();
+        else showOsdIfLost();
+    };
+    const activateEpisode = (popup, el) => {
+        if (!el.classList.contains('previewItemTitle') || el.classList.contains('previewGroupListItemTitle')) {
+            el.click();
+            return;
+        }
+        // Un clic sur le titre ne fait que déplier la fiche : lancer la lecture (ou revenir à l'épisode en cours)
+        const line = el.closest('.previewListItem');
+        if (line.querySelector('.cardOverlayContainer.hide')) closeEpisodeList(popup);
+        else line.querySelector('[id^="start-item-"]')?.click();
+    };
+    // La liste se remplit après son ouverture (et à chaque changement de saison) : y garder le focus
+    let episodeFocusPending = false;
+    const enterEpisodeList = () => {
+        episodeFocusPending = false;
+        const popup = episodeList();
+        if (!popup) return;
+        const rows = episodeRows(popup);
+        if (!rows.some((row) => row.includes(document.activeElement))) focusEpisode(preferredEpisode(popup, rows));
+    };
+    const scheduleEpisodeFocus = () => {
+        if (episodeFocusPending || !episodeList()) return;
+        episodeFocusPending = true;
+        requestAnimationFrame(enterEpisodeList);
+    };
+    new MutationObserver(scheduleEpisodeFocus).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('focusin', scheduleEpisodeFocus);
+    window.addEventListener('keydown', (e) => {
+        const dir = KEYS[e.key];
+        if (!dir && e.key !== 'Enter') return;
+        const popup = episodeList();
+        if (!popup) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const rows = episodeRows(popup);
+        const active = document.activeElement;
+        const y = rows.findIndex((row) => row.includes(active));
+        if (y < 0) {
+            focusEpisode(preferredEpisode(popup, rows));
+        } else if (dir === 'up' || dir === 'down') {
+            focusEpisode(rows[y + (dir === 'down' ? 1 : -1)]?.[0]);
+        } else if (dir) {
+            focusEpisode(rows[y][rows[y].indexOf(active) + (dir === 'right' ? 1 : -1)]);
+        } else if (!e.repeat) {
+            activateEpisode(popup, active);
+        }
+    }, true);
+
     // Panneaux ouverts depuis un bouton de l'en-tête (flux actifs...) : les plugins les affichent comme des boîtes
     // flottantes, pas des dialogues. Le focus entre dedans, les flèches y restent, Retour les ferme.
     // La cloche NotifySync (6.0.1.5+) gère elle-même la télécommande en mode TV : on n'y touche pas, Retour
@@ -462,7 +544,12 @@
                 closePauseScreen();
                 return true;
             }
-            // Dialogues affichés par des plugins dans le conteneur de dialogues de jellyfin (ex. InPlayerEpisodePreview)
+            const episodes = episodeList();
+            if (episodes) {
+                closeEpisodeList(episodes);
+                return true;
+            }
+            // Dialogues affichés par des plugins dans le conteneur de dialogues de jellyfin
             // sans entrée d'historique : Retour quitterait la page. On ferme le plus haut comme le fait un clic
             // à l'extérieur (les dialogues propres à jellyfin le gèrent de la même façon).
             // Le bouton de fermeture du dialogue d'abord : Échap devient « retour » chez jellyfin et
