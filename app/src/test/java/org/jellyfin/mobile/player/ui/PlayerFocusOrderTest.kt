@@ -34,11 +34,23 @@ class PlayerFocusOrderTest {
     }
 
     @Test
-    fun `bas mene a la barre de temps, haut au bouton Passer`() {
-        row.forEach { id ->
-            view(id) shouldContain next("Down", "exo_progress")
-            view(id) shouldContain next("Up", "skip_segment_button")
-        }
+    fun `bas mene a la barre de temps`() {
+        row.forEach { id -> view(id) shouldContain next("Down", "exo_progress") }
+    }
+
+    // La carte de l'épisode suivant est en bas à droite, le bouton Passer en bas à gauche.
+    // Carte cachée, la sélection suit la chaîne : le haut de son bouton mène au bouton Passer.
+    @Test
+    fun `haut mene au bouton Passer a gauche, a la carte a droite`() {
+        row.take(5).forEach { id -> view(id) shouldContain next("Up", "skip_segment_button") }
+        row.drop(5).forEach { id -> view(id) shouldContain next("Up", "next_up_play_button") }
+        view("next_up_play_button", overlay) shouldContain next("Up", "skip_segment_button")
+    }
+
+    @Test
+    fun `la carte de l'episode suivant se parcourt avec gauche et droite`() {
+        view("next_up_play_button", overlay) shouldContain next("Right", "next_up_hide_button")
+        view("next_up_hide_button", overlay) shouldContain next("Left", "next_up_play_button")
     }
 
     @Test

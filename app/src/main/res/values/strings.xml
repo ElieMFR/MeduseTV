@@ -61,6 +61,12 @@
     <string name="skip_media_segment_intro">Skip intro</string>
     <string name="skip_media_segment_outro">Skip credits</string>
     <string name="skip_media_segment_recap">Skip recap</string>
+    <plurals name="next_up_countdown">
+        <item quantity="one">Next episode in %d second</item>
+        <item quantity="other">Next episode in %d seconds</item>
+    </plurals>
+    <string name="next_up_play">Start now</string>
+    <string name="next_up_hide">Hide</string>
     <string name="player_ends_at">Ends at %s</string>
     <string name="player_subtitles_current">Subtitles: %s</string>
     <string name="player_subtitles_disabled">Subtitles off</string>

@@ -167,5 +167,95 @@
             app:drawableEndCompat="@drawable/ic_skip_next_black_32dp"
             app:drawableTint="@color/skip_media_segment_content"
             tools:visibility="visible" />
+
+        <!-- TV build: carte de l'épisode suivant, en bas à droite -->
+        <LinearLayout
+            android:id="@+id/next_up_card"
+            android:layout_width="@dimen/player_next_up_width"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="32dp"
+            android:layout_marginBottom="@dimen/player_bottom_margin"
+            android:background="@drawable/player_next_up_background"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/next_up_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/player_text_secondary"
+                android:textSize="@dimen/player_info_text_size"
+                tools:text="Lecture du prochain épisode dans 25 secondes" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/next_up_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@android:color/white"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="Les Gens du Large - S1:E4 - Le phare" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/next_up_details"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/player_text_secondary"
+                android:textSize="@dimen/player_info_text_size"
+                tools:text="2024     23 min" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="end"
+                android:orientation="horizontal"
+                tools:ignore="ButtonStyle">
+
+                <Button
+                    android:id="@+id/next_up_play_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/player_skip_button_height"
+                    android:background="@drawable/skip_media_segment_background"
+                    android:nextFocusDown="@id/exo_play_pause"
+                    android:nextFocusLeft="@id/next_up_play_button"
+                    android:nextFocusRight="@id/next_up_hide_button"
+                    android:nextFocusUp="@id/skip_segment_button"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/next_up_play"
+                    android:textAllCaps="false"
+                    android:textColor="@color/skip_media_segment_content"
+                    android:textSize="18sp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <Button
+                    android:id="@+id/next_up_hide_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/player_skip_button_height"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/skip_media_segment_background"
+                    android:nextFocusDown="@id/exo_play_pause"
+                    android:nextFocusLeft="@id/next_up_play_button"
+                    android:nextFocusRight="@id/next_up_hide_button"
+                    android:nextFocusUp="@id/skip_segment_button"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/next_up_hide"
+                    android:textAllCaps="false"
+                    android:textColor="@color/skip_media_segment_content"
+                    android:textSize="18sp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
 </FrameLayout>

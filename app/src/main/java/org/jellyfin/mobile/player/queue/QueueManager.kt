@@ -20,9 +20,12 @@ import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.MediaSourceResolver
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.systemApi
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.api.client.extensions.videosApi
 import org.jellyfin.sdk.api.operations.VideosApi
+import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaProtocol
 import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
@@ -225,6 +228,17 @@ class QueueManager(
     fun hasPrevious(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex > 0
 
     fun hasNext(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex < currentQueue.lastIndex
+
+    /** TV build: details of the following element of the queue, null if there is none or the server does not answer. */
+    suspend fun getNextItem(): BaseItemDto? {
+        val itemId = currentQueue.getOrNull(currentQueueIndex + 1) ?: return null
+        return try {
+            withContext(Dispatchers.IO) { apiClient.userLibraryApi.getItem(itemId).content }
+        } catch (e: ApiClientException) {
+            Timber.w(e, "Failed to load the next item")
+            null
+        }
+    }
 
     suspend fun previous(): Boolean {
         if (!hasPrevious()) return false

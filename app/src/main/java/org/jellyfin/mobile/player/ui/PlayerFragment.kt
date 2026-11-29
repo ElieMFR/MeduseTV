@@ -60,6 +60,9 @@ import kotlin.math.max
 /** Share of the screen height left under the subtitles while the controls are shown. */
 private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.31f
 
+/** Same, while only the next episode card is shown. */
+private const val SUBTITLE_PADDING_WITH_NEXT_UP = 0.40f
+
 @Suppress("TooManyFunctions")
 class PlayerFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
@@ -222,11 +225,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // TV build: keep the subtitles above the controls while they are shown
         playerView.setControllerVisibilityListener(
-            PlayerView.ControllerVisibilityListener { visibility ->
-                playerView.subtitleView?.setBottomPaddingFraction(
-                    if (visibility == View.VISIBLE) SUBTITLE_PADDING_WITH_CONTROLS else SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION,
-                )
-            },
+            PlayerView.ControllerVisibilityListener { visibility -> placeOverlays(visibility == View.VISIBLE) },
         )
 
         // Handle fullscreen switcher
@@ -415,9 +414,27 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
     }
 
-    /** TV build: back first hides the controls, a second press leaves the player. */
+    /** TV build: the subtitles and the next episode card move out of the way of what is shown. */
+    fun updateOverlayPlacement() = placeOverlays(_playerBinding?.playerView?.isControllerFullyVisible == true)
+
+    private fun placeOverlays(controlsShown: Boolean) {
+        val binding = _playerBinding ?: return
+        binding.playerView.subtitleView?.setBottomPaddingFraction(
+            when {
+                controlsShown -> SUBTITLE_PADDING_WITH_CONTROLS
+                playerMenus?.isNextUpShown == true -> SUBTITLE_PADDING_WITH_NEXT_UP
+                else -> SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
+            },
+        )
+        val lift = if (controlsShown) resources.getDimension(R.dimen.player_next_up_lift) else 0f
+        binding.nextUpCard.translationY = -lift
+    }
+
+    /** TV build: back first closes the next episode card or hides the controls, then leaves the player. */
     override fun onInterceptBackPressed(): Boolean {
-        if (_playerBinding == null || !playerView.isControllerFullyVisible) return false
+        if (_playerBinding == null) return false
+        if (playerMenus?.dismissNextUp() == true) return true
+        if (!playerView.isControllerFullyVisible) return false
         playerView.hideController()
         return true
     }

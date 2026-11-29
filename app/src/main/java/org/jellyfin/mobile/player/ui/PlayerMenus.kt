@@ -22,6 +22,8 @@ import org.jellyfin.mobile.databinding.FragmentPlayerBinding
 import org.jellyfin.mobile.player.qualityoptions.QualityOptionsProvider
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
+import org.jellyfin.mobile.player.ui.playermenuhelper.NextUpCard
+import org.jellyfin.mobile.player.ui.playermenuhelper.NextUpViews
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.player.ui.playermenuhelper.SkipMediaSegmentButton
 import org.jellyfin.sdk.model.api.ChapterInfo
@@ -84,6 +86,12 @@ class PlayerMenus(
             skipSegmentButton,
             playerBinding.playerView,
             fragment::onSkipMediaSegment,
+        ),
+        nextUpCard = NextUpCard(
+            NextUpViews(playerBinding),
+            playerBinding.playerView,
+            fragment::onSkipToNext,
+            fragment::updateOverlayPlacement,
         ),
     )
 
@@ -424,6 +432,10 @@ class PlayerMenus(
     }
 
     fun showControls() = playerMenuHelper.skipMediaSegmentButton.showControls()
+
+    val isNextUpShown: Boolean get() = playerMenuHelper.nextUpCard.isShown
+
+    fun dismissNextUp(): Boolean = playerMenuHelper.nextUpCard.dismiss()
 
     fun dismissPlaybackInfo() {
         playbackInfo.isVisible = false

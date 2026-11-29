@@ -162,6 +162,13 @@
     <string name="skip_media_segment_intro">Passer l\'intro</string>
     <string name="skip_media_segment_outro">Passer le générique</string>
     <string name="skip_media_segment_recap">Passer le résumé</string>
+    <plurals name="next_up_countdown">
+        <item quantity="one">Lecture du prochain épisode dans %d seconde</item>
+        <item quantity="many">Lecture du prochain épisode dans %d de secondes</item>
+        <item quantity="other">Lecture du prochain épisode dans %d secondes</item>
+    </plurals>
+    <string name="next_up_play">Commencer maintenant</string>
+    <string name="next_up_hide">Cacher</string>
     <string name="player_ends_at">Se termine à %s</string>
     <string name="player_subtitles_current">Sous-titres : %s</string>
     <string name="player_subtitles_disabled">Sous-titres désactivés</string>

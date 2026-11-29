@@ -76,6 +76,8 @@ import org.jellyfin.sdk.api.operations.HlsSegmentApi
 import org.jellyfin.sdk.api.operations.PlayStateApi
 import org.jellyfin.sdk.api.operations.UserApi
 import org.jellyfin.sdk.model.api.ChapterInfo
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.PlayMethod
 import org.jellyfin.sdk.model.api.PlaybackOrder
@@ -141,6 +143,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private var progressUpdateJob: Job? = null
     private var chapterMarkingUpdateJob: Job? = null
     private var skipMediaSegmentUpdateJob: Job? = null
+    private var nextUpUpdateJob: Job? = null
+    private var nextItemJob: Job? = null
+    private var nextItem: BaseItemDto? = null
     private var mediaSegmentJob: Job? = null
     private var fallbackRetryJob: Job? = null
 
@@ -313,6 +318,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         if (startTime > Duration.ZERO) player.seekTo(startTime.inWholeMilliseconds)
 
         applyMediaSegments(jellyfinMediaSource)
+        loadNextEpisode(jellyfinMediaSource)
 
         // TV build: a source that finishes loading after the app was left must not start playing
         player.playWhenReady = shouldPlayAfterLoad(playWhenReady, ProcessLifecycleOwner.get().lifecycle.currentState)
@@ -364,6 +370,37 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private fun stopSkipMediaSegmentUpdates() {
         skipMediaSegmentUpdateJob?.cancel()
+    }
+
+    private fun startNextUpUpdates() {
+        nextUpUpdateJob?.cancel()
+        nextUpUpdateJob = viewModelScope.launch {
+            while (true) {
+                delay(Constants.SKIP_MEDIA_SEGMENT_UPDATE_DELAY)
+                playerOrNull?.updateNextUpCard()
+            }
+        }
+    }
+
+    private fun stopNextUpUpdates() {
+        nextUpUpdateJob?.cancel()
+    }
+
+    // TV build: details of the following episode, only if the account chains the episodes
+    private fun loadNextEpisode(jellyfinMediaSource: JellyfinMediaSource) {
+        nextItemJob?.cancel()
+        nextItem = null
+        playerMenuHelper?.nextUpCard?.onItemChanged(jellyfinMediaSource.itemId)
+        if (jellyfinMediaSource.item?.type != BaseItemKind.EPISODE) return
+
+        nextItemJob = viewModelScope.launch {
+            nextItem = queueManager.getNextItem()?.takeIf { it.type == BaseItemKind.EPISODE }
+        }
+    }
+
+    private fun Player.updateNextUpCard() {
+        val episode = nextItem.takeIf { autoPlayNextEpisodeEnabled }
+        playerMenuHelper?.nextUpCard?.update(episode, currentPosition, duration, playbackParameters.speed)
     }
 
     /**
@@ -741,10 +778,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             if (askToSkipMediaSegments.isNotEmpty()) {
                 startSkipMediaSegmentUpdates()
             }
+            startNextUpUpdates()
         } else {
             stopProgressUpdates()
             stopChapterMarkingUpdates()
             stopSkipMediaSegmentUpdates()
+            stopNextUpUpdates()
         }
 
         // Update media session
@@ -777,6 +816,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         super.onPositionDiscontinuity(oldPosition, newPosition, reason)
         playerOrNull?.setWatchedChapterMarkings()
         playerOrNull?.updateSkipMediaSegmentButton()
+        playerOrNull?.updateNextUpCard()
     }
 
     override fun onPlayerError(error: PlaybackException) {
