@@ -6,6 +6,7 @@ import androidx.media3.ui.PlayerView
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import org.jellyfin.mobile.R
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.junit.jupiter.api.Test
 
@@ -36,5 +37,32 @@ class SkipMediaSegmentButtonTest {
         skipButton.hideSkipSegmentButton()
 
         verify(exactly = 1) { playerView.requestFocus() }
+    }
+
+    @Test
+    fun `commandes affichées, la sélection va sur Pause et non sur le retour`() {
+        val playPause = mockk<View>()
+        every { playPause.requestFocus() } returns true
+        every { playerView.findViewById<View>(R.id.exo_play_pause) } returns playPause
+        every { playerView.isControllerFullyVisible } returns true
+        every { button.isFocused } returns true
+        val skipButton = SkipMediaSegmentButton(button, playerView) {}
+
+        skipButton.hideSkipSegmentButton()
+
+        verify(exactly = 1) { playPause.requestFocus() }
+        verify(exactly = 0) { playerView.requestFocus() }
+    }
+
+    @Test
+    fun `masqué sans la sélection, elle ne bouge pas`() {
+        every { playerView.isControllerFullyVisible } returns true
+        every { button.isFocused } returns false
+        val skipButton = SkipMediaSegmentButton(button, playerView) {}
+
+        skipButton.hideSkipSegmentButton()
+
+        verify(exactly = 0) { playerView.findViewById<View>(R.id.exo_play_pause) }
+        verify(exactly = 0) { playerView.requestFocus() }
     }
 }

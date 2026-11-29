@@ -1,9 +1,11 @@
 package org.jellyfin.mobile.player.ui.playermenuhelper
 
 import android.view.KeyEvent
+import android.view.View
 import android.widget.Button
 import androidx.core.view.isVisible
 import androidx.media3.ui.PlayerView
+import org.jellyfin.mobile.R
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 
 private val ARROW_KEYS = setOf(
@@ -49,6 +51,13 @@ class SkipMediaSegmentButton(
         mediaSegment = null
         val hadFocus = skipMediaSegmentButton.isFocused
         skipMediaSegmentButton.isVisible = false
-        if (hadFocus) playerView.requestFocus()
+        if (hadFocus) giveFocusBack()
+    }
+
+    // TV build: with the controls shown, Android would leave the selection on the back arrow, where OK closes the player
+    private fun giveFocusBack() {
+        val onPause = playerView.isControllerFullyVisible &&
+            playerView.findViewById<View>(R.id.exo_play_pause)?.requestFocus() == true
+        if (!onPause) playerView.requestFocus()
     }
 }
