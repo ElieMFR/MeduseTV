@@ -82,7 +82,7 @@
     <string name="dialog_button_ignore">Ignorer</string>
     <string name="dialog_button_open_settings">Ouvrir les paramètres</string>
     <string name="pref_exoplayer_remember_brightness">Se souvenir de la luminosité</string>
-    <string name="video_player_integrated">Lecteur integré</string>
+    <string name="video_player_integrated">Lecteur intégré</string>
     <string name="playback_info_stream_unknown_title">Titre inconnu</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Empêcher le transcodage et afficher les sous-titres avec un style de base uniquement. Le style de sous-titre avancé ne sera pas disponible s\'il est activé.</string>
     <string name="menu_item_auto">Automatique</string>
@@ -126,10 +126,10 @@
     <string name="pref_exoplayer_network_buffer">Taille du tampon de lecture</string>
     <string name="network_buffer_auto">Automatique</string>
     <string name="network_buffer_extra_large">Extra large</string>
-    <string name="network_buffer_extra_large_description">Tampon maximal, à l\'intention des connections lentes ou via satellites</string>
+    <string name="network_buffer_extra_large_description">Tampon maximal, à l\'intention des connexions lentes ou via satellites</string>
     <string name="network_buffer_auto_description">Tampon par défaut, adéquat pour la plupart des scénarios de lecture</string>
     <string name="network_buffer_large">Large</string>
-    <string name="network_buffer_large_description">Tampon large, peut aider pour les connections moyennes ou variables</string>
+    <string name="network_buffer_large_description">Tampon large, peut aider pour les connexions moyennes ou variables</string>
     <string name="pref_exoplayer_allow_horizontal_gesture">Gestes horizontaux</string>
     <string name="pref_exoplayer_allow_horizontal_gesture_summary">Autoriser le contrôle par gestes horizontaux pour le défilement des vidéos</string>
     <string name="downloads_empty">Aucun téléchargement pour l\'instant</string>
