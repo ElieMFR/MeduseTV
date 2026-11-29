@@ -6,14 +6,34 @@
 
     <dimen name="exo_title_text_size">16sp</dimen>
     <dimen name="exo_player_controls_display_padding">12dp</dimen>
-    <dimen name="exo_center_icon_padding">12dp</dimen>
-    <dimen name="exo_center_controls_distance">24dp</dimen>
-    <dimen name="exo_bottom_controls_size">42dp</dimen>
-    <dimen name="exo_bottom_controls_padding">8dp</dimen>
-    <dimen name="exo_bottom_controls_margin">8dp</dimen>
+    <!-- TV build: lecteur lisible à trois mètres, avec les marges d'un téléviseur -->
+    <dimen name="player_safe_margin">48dp</dimen>
+    <dimen name="player_bottom_margin">22dp</dimen>
+    <dimen name="player_row_margin">36dp</dimen>
+    <dimen name="player_top_bar_height">60dp</dimen>
+    <dimen name="player_top_bar_padding">32dp</dimen>
+    <dimen name="player_shade_height">240dp</dimen>
+    <dimen name="player_button_size">52dp</dimen>
+    <dimen name="player_button_padding">10dp</dimen>
+    <dimen name="player_button_spacing">6dp</dimen>
+    <dimen name="player_play_button_size">60dp</dimen>
+    <dimen name="player_play_button_padding">8dp</dimen>
+    <dimen name="player_title_text_size">22sp</dimen>
+    <dimen name="player_ends_at_text_size">18sp</dimen>
+    <dimen name="player_time_text_size">20sp</dimen>
+    <dimen name="player_time_min_width">76dp</dimen>
+    <dimen name="player_time_padding">8dp</dimen>
+    <dimen name="player_text_spacing">12dp</dimen>
+    <dimen name="player_info_text_size">16sp</dimen>
+    <dimen name="player_subtitle_track_max_width">420dp</dimen>
+    <dimen name="player_time_bar_height">6dp</dimen>
+    <dimen name="player_time_bar_target_height">36dp</dimen>
+    <dimen name="player_scrubber_half_width">4dp</dimen>
+    <dimen name="player_skip_button_margin_bottom">172dp</dimen>
+    <dimen name="player_skip_button_height">52dp</dimen>
     <dimen name="exo_gesture_overlay_width">160dp</dimen>
     <dimen name="exo_gesture_overlay_image_size">72dp</dimen>
     <dimen name="exo_chapter_marking_width">3dp</dimen>
-    <dimen name="exo_chapter_marking_height">15dp</dimen>
+    <dimen name="exo_chapter_marking_height">6dp</dimen>
     <dimen name="trickplay_thumbnail_height">160dp</dimen>
 </resources>

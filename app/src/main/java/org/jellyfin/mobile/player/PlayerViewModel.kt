@@ -419,7 +419,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         val chapterMarkings = playerMenuHelper?.chapterMarkings?.markings ?: emptyList()
 
         startPositions.zip(chapterMarkings).forEach { (pos, marking) ->
-            val color = if (playbackPosition >= pos) R.color.jellyfin_accent else R.color.playback_timebar_unplayed
+            val color = if (playbackPosition >= pos) R.color.player_chapter_mark_played else R.color.player_chapter_mark
             marking.setColor(color)
         }
     }

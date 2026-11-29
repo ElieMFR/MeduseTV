@@ -23,4 +23,9 @@
     <style name="ThemeOverlay.App.BackButton" parent="">
         <item name="colorControlNormal">?android:textColorPrimary</item>
     </style>
+
+    <style name="TextAppearance.App.PlayerTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">@dimen/player_title_text_size</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

@@ -58,6 +58,16 @@
     <string name="menu_item_hardware_decoding">Hardware Decoding</string>
     <string name="menu_item_software_decoding">Software Decoding</string>
     <string name="skip_media_segment">Skip</string>
+    <string name="skip_media_segment_intro">Skip intro</string>
+    <string name="skip_media_segment_outro">Skip credits</string>
+    <string name="skip_media_segment_recap">Skip recap</string>
+    <string name="player_ends_at">Ends at %s</string>
+    <string name="player_subtitles_current">Subtitles: %s</string>
+    <string name="player_subtitles_disabled">Subtitles off</string>
+    <string name="menu_item_speed">Playback speed</string>
+    <string name="menu_item_quality">Quality</string>
+    <string name="menu_item_decoder">Decoder</string>
+    <string name="menu_item_playback_info">Playback info</string>
 
     <string name="external_player_invalid_play_method">Invalid play method.</string>
     <string name="external_player_not_supported_yet">Playback tracking not supported in selected external player yet. Contact developers to try to add support for it.</string>

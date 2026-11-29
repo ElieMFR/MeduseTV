@@ -119,9 +119,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|top"
             android:layout_marginStart="@dimen/exo_player_controls_display_padding"
-            android:layout_marginTop="48dp"
+            android:layout_marginTop="68dp"
             android:layout_marginEnd="@dimen/exo_player_controls_display_padding"
-            android:layout_marginBottom="96dp"
+            android:layout_marginBottom="172dp"
             android:background="@drawable/playback_info_background"
             android:clickable="true"
             android:padding="16dp"
@@ -145,19 +145,27 @@
             tools:ignore="KeyboardInaccessibleWidget"
             tools:visibility="visible" />
 
+        <!-- TV build: en bas à gauche, au-dessus de la rangée des boutons -->
         <Button
             android:id="@+id/skip_segment_button"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/skip_media_segment"
-            android:layout_marginStart="@dimen/exo_player_controls_display_padding"
-            android:layout_marginEnd="@dimen/exo_player_controls_display_padding"
-            android:layout_marginBottom="96dp"
-            android:layout_gravity="end|bottom"
-            android:visibility="gone"
+            android:layout_height="@dimen/player_skip_button_height"
+            android:layout_gravity="start|bottom"
+            android:layout_marginStart="@dimen/player_safe_margin"
+            android:layout_marginBottom="@dimen/player_skip_button_margin_bottom"
             android:background="@drawable/skip_media_segment_background"
-            android:textColor="@color/skip_media_segment_text"
-            android:textSize="18sp"
-            tools:visibility="visible"/>
+            android:drawablePadding="8dp"
+            android:nextFocusDown="@id/exo_play_pause"
+            android:paddingStart="20dp"
+            android:paddingEnd="16dp"
+            android:text="@string/skip_media_segment"
+            android:textAllCaps="false"
+            android:textColor="@color/skip_media_segment_content"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:drawableEndCompat="@drawable/ic_skip_next_black_32dp"
+            app:drawableTint="@color/skip_media_segment_content"
+            tools:visibility="visible" />
     </FrameLayout>
 </FrameLayout>

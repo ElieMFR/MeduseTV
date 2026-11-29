@@ -1,6 +1,7 @@
 package org.jellyfin.mobile.player.ui
 
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -17,8 +18,18 @@ class PlayerTvButtonsTest {
         view("fullscreen_switcher") shouldContain "android:visibility=\"gone\""
     }
 
+    // Modèle A : la rangée commence par Précédent, ancré au bord, et plus au cadenas masqué
     @Test
-    fun `le premier bouton garde sa marge sans le cadenas`() {
-        view("audio_streams_button") shouldContain "app:layout_goneMarginStart=\"@dimen/exo_bottom_controls_margin\""
+    fun `le premier bouton garde sa marge sans dependre du cadenas`() {
+        view("previous_button") shouldContain "app:layout_constraintStart_toStartOf=\"parent\""
+        view("previous_button") shouldContain "android:layout_marginStart=\"@dimen/player_row_margin\""
+    }
+
+    @Test
+    fun `vitesse, qualite, decodeur et infos sont derriere le bouton des reglages`() {
+        listOf("speed_button", "quality_button", "decoder_button", "info_button").forEach { id ->
+            layout shouldNotContain "@+id/$id\""
+        }
+        view("settings_button") shouldContain "android:src=\"@drawable/ic_settings_white_24dp\""
     }
 }

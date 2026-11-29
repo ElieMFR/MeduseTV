@@ -15,10 +15,20 @@
     <!-- App colors -->
     <color name="theme_background">#101010</color>
     <color name="playback_controls_background">#60000000</color>
-    <color name="playback_info_background">#cc000000</color>
-    <color name="playback_timebar_unplayed">#333333</color>
+    <!-- TV build: couleurs du lecteur, reprises du thème ElegantFin -->
+    <color name="player_top_bar">#D9000000</color>
+    <color name="player_surface">#111827</color>
+    <color name="player_border">#4A525E</color>
+    <color name="player_text_secondary">#D1D5DB</color>
+    <color name="player_focus_background">#FFFFFF</color>
+    <color name="player_focus_content">#000000</color>
+    <color name="player_timebar_played">#FFFFFF</color>
+    <color name="player_timebar_buffered">#99D1D5DB</color>
+    <color name="player_chapter_mark_played">#111827</color>
+    <color name="player_chapter_mark">#111827</color>
+    <color name="playback_info_background">#E6111827</color>
+    <color name="playback_timebar_unplayed">#8C808080</color>
 
     <!-- Skip Media Segment Button -->
-    <color name="skip_media_segment_background">#202124</color>
-    <color name="skip_media_segment_text">#DDDDDD</color>
+    <color name="skip_media_segment_background">#F01D2635</color>
 </resources>

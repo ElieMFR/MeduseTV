@@ -14,7 +14,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.get
 import androidx.core.view.isVisible
 import androidx.core.view.size
-import androidx.core.view.updateLayoutParams
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.TimeBar
 import org.jellyfin.mobile.R
@@ -43,7 +42,6 @@ class PlayerMenus(
 
     private val context = playerBinding.root.context
     private val qualityOptionsProvider: QualityOptionsProvider by inject()
-    private val playPauseContainer: View by playerControlsBinding::playPauseContainer
     private val previousButton: View by playerControlsBinding::previousButton
     private val nextButton: View by playerControlsBinding::nextButton
     private val previousChapterButton: View by playerControlsBinding::previousChapterButton
@@ -51,16 +49,15 @@ class PlayerMenus(
     private val lockScreenButton: View by playerControlsBinding::lockScreenButton
     private val audioStreamsButton: View by playerControlsBinding::audioStreamsButton
     private val subtitlesButton: ImageButton by playerControlsBinding::subtitlesButton
-    private val speedButton: View by playerControlsBinding::speedButton
-    private val qualityButton: View by playerControlsBinding::qualityButton
-    private val decoderButton: View by playerControlsBinding::decoderButton
-    private val infoButton: View by playerControlsBinding::infoButton
+    private val settingsButton: View by playerControlsBinding::settingsButton
+    private val subtitleTrackText: TextView by playerControlsBinding::subtitleTrackText
     private val playbackInfo: TextView by playerBinding::playbackInfo
     private val audioStreamsMenu: PopupMenu = createAudioStreamsMenu()
     private val subtitlesMenu: PopupMenu = createSubtitlesMenu()
     private val speedMenu: PopupMenu = createSpeedMenu()
     private val qualityMenu: PopupMenu = createQualityMenu()
     private val decoderMenu: PopupMenu = createDecoderMenu()
+    private val settingsMenu: PopupMenu = createSettingsMenu()
     private val chapterMarkingContainer: ConstraintLayout by playerControlsBinding::chapterMarkingContainer
     private val exoProgress: DefaultTimeBar by playerControlsBinding::exoProgress
     private val seekBarContainer: View by playerControlsBinding::seekBarContainer
@@ -72,6 +69,7 @@ class PlayerMenus(
 
     private var subtitleCount = 0
     private var subtitlesEnabled = false
+    private var subtitleTitle: CharSequence? = null
 
     private val trickplayHelper = TrickplayHelper(
         trickplayContainer,
@@ -125,6 +123,8 @@ class PlayerMenus(
                 1 -> {
                     fragment.toggleSubtitles { enabled ->
                         subtitlesEnabled = enabled
+                        // The only track is listed after the "none" item
+                        subtitleTitle = subtitlesMenu.menu[subtitlesMenu.menu.size - 1].title
                         updateSubtitlesButton()
                     }
                 }
@@ -134,20 +134,9 @@ class PlayerMenus(
                 }
             }
         }
-        speedButton.setOnClickListener {
+        settingsButton.setOnClickListener {
             fragment.suppressControllerAutoHide(true)
-            speedMenu.show()
-        }
-        qualityButton.setOnClickListener {
-            fragment.suppressControllerAutoHide(true)
-            qualityMenu.show()
-        }
-        decoderButton.setOnClickListener {
-            fragment.suppressControllerAutoHide(true)
-            decoderMenu.show()
-        }
-        infoButton.setOnClickListener {
-            playbackInfo.isVisible = !playbackInfo.isVisible
+            settingsMenu.show()
         }
         playbackInfo.setOnClickListener {
             dismissPlaybackInfo()
@@ -163,7 +152,7 @@ class PlayerMenus(
         trickplayHelper.onMediaSourceChanged(mediaSource)
 
         val chapters = mediaSource.item?.chapters
-        updateLayoutConstraints(!chapters.isNullOrEmpty())
+        updateChapterButtons(!chapters.isNullOrEmpty())
         val runTimeTicks = mediaSource.item?.runTimeTicks
         setChapterMarkings(chapters, runTimeTicks)
 
@@ -188,6 +177,7 @@ class PlayerMenus(
         )
         subtitleCount = subtitleStreams.size
         subtitlesEnabled = selectedSubtitleStream != null
+        subtitleTitle = selectedSubtitleStream?.menuTitle()
 
         updateSubtitlesButton()
 
@@ -224,18 +214,10 @@ class PlayerMenus(
         ).joinToString("\n\n")
     }
 
-    private fun updateLayoutConstraints(hasChapters: Boolean) {
-        if (hasChapters) {
-            previousButton.updateLayoutParams<ConstraintLayout.LayoutParams> { endToStart = previousChapterButton.id }
-            nextButton.updateLayoutParams<ConstraintLayout.LayoutParams> { startToEnd = nextChapterButton.id }
-            previousChapterButton.isVisible = true
-            nextChapterButton.isVisible = true
-        } else {
-            previousButton.updateLayoutParams<ConstraintLayout.LayoutParams> { endToStart = playPauseContainer.id }
-            nextButton.updateLayoutParams<ConstraintLayout.LayoutParams> { startToEnd = playPauseContainer.id }
-            previousChapterButton.isVisible = false
-            nextChapterButton.isVisible = false
-        }
+    // TV build: the row is anchored from the left, hidden buttons simply leave no gap
+    private fun updateChapterButtons(hasChapters: Boolean) {
+        previousChapterButton.isVisible = hasChapters
+        nextChapterButton.isVisible = hasChapters
     }
 
     private fun setChapterMarkings(chapters: List<ChapterInfo>?, runTimeTicks: Long?) {
@@ -283,6 +265,7 @@ class PlayerMenus(
             val selectedSubtitleStreamIndex = clickedItem.itemId
             fragment.onSubtitleSelected(selectedSubtitleStreamIndex) {
                 subtitlesEnabled = selectedSubtitleStreamIndex >= 0
+                subtitleTitle = clickedItem.title
                 updateSubtitlesButton()
             }
             true
@@ -303,7 +286,7 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
-    private fun createSpeedMenu() = PopupMenu(context, speedButton).apply {
+    private fun createSpeedMenu() = PopupMenu(context, settingsButton).apply {
         for (step in SPEED_MENU_STEP_MIN..SPEED_MENU_STEP_MAX) {
             val newSpeed = step * SPEED_MENU_STEP_SIZE
             menu.add(SPEED_MENU_GROUP, step, Menu.NONE, "${newSpeed}x").isChecked = newSpeed == 1f
@@ -317,7 +300,7 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
-    private fun createQualityMenu() = PopupMenu(context, qualityButton).apply {
+    private fun createQualityMenu() = PopupMenu(context, settingsButton).apply {
         setOnMenuItemClickListener { item: MenuItem ->
             val newBitrate = item.itemId.takeUnless { bitrate -> bitrate == 0 }
             fragment.onBitrateChanged(newBitrate) {
@@ -328,7 +311,7 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
-    private fun createDecoderMenu() = PopupMenu(context, decoderButton).apply {
+    private fun createDecoderMenu() = PopupMenu(context, settingsButton).apply {
         menu.add(
             DECODER_MENU_GROUP,
             DecoderType.HARDWARE.ordinal,
@@ -352,6 +335,37 @@ class PlayerMenus(
         setOnDismissListener(this@PlayerMenus)
     }
 
+    /** TV build: speed, quality, decoder and playback info are gathered behind the settings button. */
+    private fun createSettingsMenu() = PopupMenu(context, settingsButton).apply {
+        listOf(
+            R.string.menu_item_speed,
+            R.string.menu_item_quality,
+            R.string.menu_item_decoder,
+            R.string.menu_item_playback_info,
+        ).forEach { title -> menu.add(SETTINGS_MENU_GROUP, title, Menu.NONE, context.getString(title)) }
+        setOnMenuItemClickListener { clickedItem: MenuItem ->
+            // Opened once this menu is closed, so that its dismissal does not restart the auto-hide
+            settingsButton.post { openSetting(clickedItem.itemId) }
+            true
+        }
+        setOnDismissListener(this@PlayerMenus)
+    }
+
+    private fun openSetting(setting: Int) {
+        val submenu = when (setting) {
+            R.string.menu_item_speed -> speedMenu
+            R.string.menu_item_quality -> qualityMenu
+            R.string.menu_item_decoder -> decoderMenu
+            else -> null
+        }
+        if (submenu == null) {
+            playbackInfo.isVisible = !playbackInfo.isVisible
+        } else {
+            fragment.suppressControllerAutoHide(true)
+            submenu.show()
+        }
+    }
+
     fun updatedSelectedDecoder(type: DecoderType) {
         decoderMenu.menu.findItem(type.ordinal).isChecked = true
     }
@@ -370,8 +384,7 @@ class PlayerMenus(
         }
         var selectedItem: MenuItem? = itemNone
         val menuItems = mediaStreams.map { mediaStream ->
-            val title = mediaStream.displayTitle ?: "${mediaStream.language} (${mediaStream.codec})"
-            menu.add(groupId, mediaStream.index, Menu.NONE, title).also { item ->
+            menu.add(groupId, mediaStream.index, Menu.NONE, mediaStream.menuTitle()).also { item ->
                 if (mediaStream === selectedStream) {
                     selectedItem = item
                 }
@@ -382,10 +395,16 @@ class PlayerMenus(
         (selectedItem ?: menuItems.firstOrNull())?.isChecked = true
     }
 
+    private fun MediaStream.menuTitle(): String = displayTitle ?: "$language ($codec)"
+
     private fun updateSubtitlesButton() {
         subtitlesButton.isVisible = subtitleCount > 0
         val stateSet = intArrayOf(android.R.attr.state_checked * if (subtitlesEnabled) 1 else -1)
         subtitlesButton.setImageState(stateSet, true)
+        subtitleTrackText.isVisible = subtitleCount > 0
+        subtitleTrackText.text = subtitleTitle?.takeIf { subtitlesEnabled }
+            ?.let { context.getString(R.string.player_subtitles_current, it) }
+            ?: context.getString(R.string.player_subtitles_disabled)
     }
 
     private fun buildQualityMenu(menu: Menu, maxStreamingBitrate: Int?, videoWidth: Int, videoHeight: Int) {
@@ -431,6 +450,7 @@ class PlayerMenus(
         private const val SPEED_MENU_GROUP = 2
         private const val QUALITY_MENU_GROUP = 3
         private const val DECODER_MENU_GROUP = 4
+        private const val SETTINGS_MENU_GROUP = 5
 
         private const val MAX_VIDEO_STREAMS_DISPLAY = 3
         private const val MAX_AUDIO_STREAMS_DISPLAY = 5

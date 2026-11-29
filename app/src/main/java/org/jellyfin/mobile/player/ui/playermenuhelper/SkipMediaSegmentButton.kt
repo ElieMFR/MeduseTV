@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.media3.ui.PlayerView
 import org.jellyfin.mobile.R
 import org.jellyfin.sdk.model.api.MediaSegmentDto
+import org.jellyfin.sdk.model.api.MediaSegmentType
 
 private val ARROW_KEYS = setOf(
     KeyEvent.KEYCODE_DPAD_UP,
@@ -14,6 +15,14 @@ private val ARROW_KEYS = setOf(
     KeyEvent.KEYCODE_DPAD_LEFT,
     KeyEvent.KEYCODE_DPAD_RIGHT,
 )
+
+/** TV build: the button says what it skips. */
+private fun skipSegmentLabel(type: MediaSegmentType): Int = when (type) {
+    MediaSegmentType.INTRO -> R.string.skip_media_segment_intro
+    MediaSegmentType.OUTRO -> R.string.skip_media_segment_outro
+    MediaSegmentType.RECAP -> R.string.skip_media_segment_recap
+    else -> R.string.skip_media_segment
+}
 
 class SkipMediaSegmentButton(
     private val skipMediaSegmentButton: Button,
@@ -40,6 +49,7 @@ class SkipMediaSegmentButton(
 
     fun showSkipSegmentButton(mediaSegmentDto: MediaSegmentDto) {
         mediaSegment = mediaSegmentDto
+        skipMediaSegmentButton.setText(skipSegmentLabel(mediaSegmentDto.type))
         // TV build: the button takes the focus when it appears (one OK to skip), not on every position update
         if (!skipMediaSegmentButton.isVisible) {
             skipMediaSegmentButton.isVisible = true

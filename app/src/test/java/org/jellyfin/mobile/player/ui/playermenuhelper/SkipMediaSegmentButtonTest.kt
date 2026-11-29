@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.jellyfin.mobile.R
 import org.jellyfin.sdk.model.api.MediaSegmentDto
+import org.jellyfin.sdk.model.api.MediaSegmentType
 import org.junit.jupiter.api.Test
 
 class SkipMediaSegmentButtonTest {
@@ -17,7 +18,9 @@ class SkipMediaSegmentButtonTest {
         every { button.visibility = any() } answers { visibility = firstArg() }
     }
     private val playerView = mockk<PlayerView>(relaxed = true)
-    private val segment = mockk<MediaSegmentDto>()
+    private val segment = mockk<MediaSegmentDto> {
+        every { type } returns MediaSegmentType.INTRO
+    }
 
     @Test
     fun `le bouton prend la sélection à son apparition seulement`() {
@@ -27,6 +30,13 @@ class SkipMediaSegmentButtonTest {
         skipButton.showSkipSegmentButton(segment)
 
         verify(exactly = 1) { button.requestFocus() }
+    }
+
+    @Test
+    fun `le bouton dit ce qu'il passe`() {
+        SkipMediaSegmentButton(button, playerView) {}.showSkipSegmentButton(segment)
+
+        verify { button.setText(R.string.skip_media_segment_intro) }
     }
 
     @Test

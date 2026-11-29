@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.format.DateFormat
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
@@ -25,6 +26,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
+import androidx.media3.ui.PlayerControlView
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import kotlinx.coroutines.Job
@@ -52,10 +54,11 @@ import org.jellyfin.mobile.utils.toast
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
+import java.util.Date
 import kotlin.math.max
 
 /** Share of the screen height left under the subtitles while the controls are shown. */
-private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.24f
+private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.31f
 
 @Suppress("TooManyFunctions")
 class PlayerFragment : Fragment(), BackPressInterceptor {
@@ -128,6 +131,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
             // Update title and player menus
             toolbar.title = mediaSource.getName(requireContext())
+            playerControlsBinding.mediaInfoText.text = mediaSource.item?.let { item ->
+                mediaInfoLine(item.productionYear, mediaSource.runTime, item.officialRating)
+            }.orEmpty()
             playerMenus?.onQueueItemChanged(mediaSource, viewModel.queueManager.hasNext())
         }
 
@@ -228,22 +234,44 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             toggleFullscreen()
         }
 
-        // TV build: visible remote focus on the buttons, and take the focus away from the WebView kept behind
-        val focusHighlight = { v: View ->
-            if (v is ImageButton || v is Button) {
-                v.isFocusable = true
-                // View.foreground n'existe qu'à partir d'Android 6 (minSdk 21)
-                if (AndroidVersion.isAtLeastM) {
-                    v.foreground = ContextCompat.getDrawable(v.context, R.drawable.tv_focus_highlight)
-                }
-            }
-        }
-        (playerControlsView as ViewGroup).descendants.forEach(focusHighlight)
-        (playerOverlay as ViewGroup).descendants.forEach(focusHighlight)
-        playerView.isFocusable = true
-        playerView.isFocusableInTouchMode = true
+        showEndTime()
+        setUpRemoteFocus()
+        // TV build: take the focus away from the WebView kept behind
         restoreWebViewFocus = requireActivity().blockWebViewFocus()
         playerView.post { playerView.requestFocus() }
+    }
+
+    private fun setUpRemoteFocus() {
+        // TV build: the current time is framed while the time bar holds the remote focus
+        playerControlsBinding.exoProgress.setOnFocusChangeListener { _, focused ->
+            _playerControlsBinding?.exoPosition?.isActivated = focused
+        }
+        // TV build: every button can take the remote focus
+        val views = (playerControlsView as ViewGroup).descendants + (playerOverlay as ViewGroup).descendants
+        views.filter { it is ImageButton || it is Button }.forEach { it.isFocusable = true }
+        // The other buttons turn white when focused, only the back arrow of the toolbar needs a frame
+        // View.foreground n'existe qu'à partir d'Android 6 (minSdk 21)
+        if (AndroidVersion.isAtLeastM) {
+            toolbar.descendants.filterIsInstance<ImageButton>().forEach { button ->
+                button.foreground = ContextCompat.getDrawable(button.context, R.drawable.tv_focus_highlight)
+            }
+        }
+        playerView.isFocusable = true
+        playerView.isFocusableInTouchMode = true
+    }
+
+    /** TV build: time at which the video ends, refreshed with the progress of the controls. */
+    private fun showEndTime() {
+        val controlView = playerControlsView.parent as? PlayerControlView ?: return
+        controlView.setProgressUpdateListener { position, _ ->
+            val controls = _playerControlsBinding ?: return@setProgressUpdateListener
+            val endTime = viewModel.playerOrNull?.let { player ->
+                playbackEndTime(System.currentTimeMillis(), position, player.duration, player.playbackParameters.speed)
+            }
+            controls.endsAtText.text = endTime?.let {
+                getString(R.string.player_ends_at, DateFormat.getTimeFormat(controls.root.context).format(Date(it)))
+            }.orEmpty()
+        }
     }
 
     override fun onStart() {
