@@ -423,6 +423,8 @@ class PlayerMenus(
         selection.isChecked = true
     }
 
+    fun showControls() = playerMenuHelper.skipMediaSegmentButton.showControls()
+
     fun dismissPlaybackInfo() {
         playbackInfo.isVisible = false
     }

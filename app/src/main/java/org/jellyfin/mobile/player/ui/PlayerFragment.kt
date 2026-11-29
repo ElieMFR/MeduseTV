@@ -434,7 +434,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 PlayerKeyAction.NEXT -> if (event.repeatCount == 0) viewModel.skipToNext()
                 PlayerKeyAction.PREVIOUS -> if (event.repeatCount == 0) viewModel.skipToPrevious()
             }
-            playerView.showController()
+            playerMenus?.showControls()
         }
         return true
     }

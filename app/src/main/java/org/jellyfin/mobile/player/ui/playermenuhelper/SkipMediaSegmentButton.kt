@@ -57,6 +57,13 @@ class SkipMediaSegmentButton(
         }
     }
 
+    // TV build: Media3 gives the selection to Pause when hidden controls appear, take it back for the button
+    fun showControls() {
+        val wereHidden = !playerView.isControllerFullyVisible
+        playerView.showController()
+        if (wereHidden && skipMediaSegmentButton.isVisible) skipMediaSegmentButton.requestFocus()
+    }
+
     fun hideSkipSegmentButton() {
         mediaSegment = null
         val hadFocus = skipMediaSegmentButton.isFocused
