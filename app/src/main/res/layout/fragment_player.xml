@@ -113,6 +113,27 @@
             android:layout_gravity="center"
             android:visibility="gone" />
 
+        <!-- TV build: attente d'un serveur en panne, au-dessus du rond de chargement -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/server_waiting_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/player_safe_margin"
+            android:layout_marginEnd="@dimen/player_safe_margin"
+            android:layout_marginBottom="128dp"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/playback_info_background"
+            android:gravity="center"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="16dp"
+            android:text="@string/player_waiting_for_server"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/playback_info"
             android:layout_width="wrap_content"

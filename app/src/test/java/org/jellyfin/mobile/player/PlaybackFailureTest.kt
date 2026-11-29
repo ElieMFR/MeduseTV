@@ -1,8 +1,11 @@
 package org.jellyfin.mobile.player
 
+import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.jellyfin.mobile.R
 import org.junit.jupiter.api.Test
@@ -49,5 +52,73 @@ class PlaybackFailureTest {
         fail(PlaybackException.ERROR_CODE_UNSPECIFIED, retried = false)
 
         actions.shouldContainExactly(R.string.player_error_unspecific_exception, "fiche")
+    }
+}
+
+/** Serveur en panne : un message pendant l'attente, puis l'abandon dans un délai total borné. */
+class PlaybackOutageTest {
+    private val outage = PlaybackOutage()
+
+    @Test
+    fun `un tampon normal, un saut ou un disque lent sans erreur ne montrent rien`() {
+        outage.onStalled(0).shouldBeNull()
+        outage.onStalled(60_000).shouldBeNull()
+    }
+
+    @Test
+    fun `une erreur pendant que le tampon se vide ne montre rien avant le blocage`() {
+        outage.onLoadError(1_000).shouldBeNull()
+
+        outage.onStalled(3_000) shouldBe 3_000 + SERVER_GIVE_UP_MS
+    }
+
+    @Test
+    fun `serveur muet, l'attente part de la première erreur du chargement bloqué`() {
+        outage.onStalled(0).shouldBeNull()
+
+        outage.onLoadError(8_000) shouldBe 28_000L
+    }
+
+    @Test
+    fun `les nouveaux essais ne repoussent pas l'abandon, même espacés de plus de 30 s`() {
+        outage.onStalled(0)
+        outage.onLoadError(0)
+
+        outage.onLoadError(9_000) shouldBe SERVER_GIVE_UP_MS
+        outage.onStalled(10_000) shouldBe SERVER_GIVE_UP_MS
+        outage.onLoadError(45_000) shouldBe SERVER_GIVE_UP_MS
+    }
+
+    @Test
+    fun `la reprise de la lecture efface l'attente et l'erreur passée`() {
+        outage.onStalled(0)
+        outage.onLoadError(8_000)
+
+        outage.onResumed()
+
+        outage.onStalled(9_000).shouldBeNull()
+        outage.onLoadError(12_000) shouldBe 12_000 + SERVER_GIVE_UP_MS
+    }
+
+    @Test
+    fun `une vieille erreur ne compte plus lors d'un blocage tardif`() {
+        outage.onLoadError(0)
+
+        outage.onStalled(60_000).shouldBeNull()
+    }
+
+    @Test
+    fun `seules les pannes de lecture à distance font attendre, pas le décodeur`() {
+        isServerError(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) shouldBe true
+        isServerError(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT) shouldBe true
+        isServerError(PlaybackException.ERROR_CODE_DECODING_FAILED) shouldBe false
+        isServerError(PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED) shouldBe false
+    }
+
+    @Test
+    fun `un sous-titre externe introuvable ne compte pas`() {
+        isVideoLoadError(C.TRACK_TYPE_UNKNOWN, "/Videos/1/stream.mkv") shouldBe true
+        isVideoLoadError(C.TRACK_TYPE_TEXT, "/Videos/1/stream.mkv") shouldBe false
+        isVideoLoadError(C.TRACK_TYPE_UNKNOWN, "/Videos/1/2/Subtitles/3/0/Stream.vtt") shouldBe false
     }
 }

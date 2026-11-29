@@ -6,6 +6,8 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.core.content.getSystemService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -20,10 +22,13 @@ import androidx.media3.common.util.Clock
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.analytics.DefaultAnalyticsCollector
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
@@ -92,6 +97,7 @@ import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -133,6 +139,25 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private val _error = MutableLiveData<String>()
     val error: LiveData<String> = _error
+
+    // TV build: wait for a server that fails, shown on screen and limited in time
+    private val outage = PlaybackOutage()
+    private var outageJob: Job? = null
+    private val _waitingForServer = MutableLiveData(false)
+    val waitingForServer: LiveData<Boolean> = _waitingForServer
+    private val loadErrorListener = object : AnalyticsListener {
+        override fun onLoadError(
+            eventTime: AnalyticsListener.EventTime,
+            loadEventInfo: LoadEventInfo,
+            mediaLoadData: MediaLoadData,
+            error: IOException,
+            wasCanceled: Boolean,
+        ) {
+            if (isVideoLoadError(mediaLoadData.trackType, loadEventInfo.uri.path)) {
+                waitForServer(outage.onLoadError(SystemClock.elapsedRealtime()))
+            }
+        }
+    }
 
     private val eventLogger = EventLogger()
     private var analyticsCollector = buildAnalyticsCollector()
@@ -229,6 +254,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private fun buildAnalyticsCollector() = DefaultAnalyticsCollector(Clock.DEFAULT).apply {
         addListener(eventLogger)
+        addListener(loadErrorListener)
     }
 
     /**
@@ -296,6 +322,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
      * Release the current ExoPlayer and stop/release the current MediaSession
      */
     private fun releasePlayer() {
+        endServerWait()
         notificationHelper.dismissNotification()
         mediaSession.isActive = false
         mediaSession.release()
@@ -759,6 +786,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
         // Notify fragment of current state
         _playerState.value = playbackState
+        followServerWait(playbackState)
 
         // Initialise various components
         if (playbackState == Player.STATE_READY) {
@@ -829,11 +857,18 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 release()
             }
             fallbackPreferExtensionRenderers = true
+            // TV build: the collector of a released player stops notifying its listeners
+            analyticsCollector = buildAnalyticsCollector()
             setupPlayer()
             queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
             queueManager.tryRestartPlayback()
         } else {
             Timber.w(error, "Playback error, attempting fallback")
+            if (isServerError(error.errorCode)) {
+                val now = SystemClock.elapsedRealtime()
+                outage.onStalled(now)
+                waitForServer(outage.onLoadError(now))
+            }
             val startPosition = (playerOrNull?.currentPosition ?: 0L).milliseconds
             fallbackRetryJob?.cancel()
             fallbackRetryJob = viewModelScope.launch {
@@ -841,14 +876,45 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 retryOrLeave(
                     errorCode = error.errorCode,
                     retry = { queueManager.restartPlaybackWithFallback(startPosition) },
-                    showMessage = { message -> _error.postValue(getApplication<Application>().getString(message)) },
+                    showMessage = ::showMessage,
                     leave = ::stop,
                 )
             }
         }
     }
 
+    private fun showMessage(@StringRes message: Int) {
+        _error.postValue(getApplication<Application>().getString(message))
+    }
+
+    private fun followServerWait(playbackState: Int) {
+        when (playbackState) {
+            Player.STATE_BUFFERING, Player.STATE_IDLE -> waitForServer(outage.onStalled(SystemClock.elapsedRealtime()))
+            else -> endServerWait()
+        }
+    }
+
+    private fun waitForServer(deadline: Long?) {
+        if (deadline == null || outageJob != null) return
+        _waitingForServer.value = true
+        outageJob = viewModelScope.launch {
+            delay(deadline - SystemClock.elapsedRealtime())
+            Timber.w("The server did not recover in time, leaving the player")
+            fallbackRetryJob?.cancel()
+            showMessage(R.string.player_error_playback_interrupted)
+            stop()
+        }
+    }
+
+    private fun endServerWait() {
+        outage.onResumed()
+        outageJob?.cancel()
+        outageJob = null
+        _waitingForServer.value = false
+    }
+
     fun cancelFallbackRetry() {
+        endServerWait()
         fallbackRetryJob?.cancel()
         fallbackRetryJob = null
     }

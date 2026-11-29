@@ -116,6 +116,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             requireActivity().window.keepScreenOn = isPlaying
             loadingIndicator.isVisible = playerState == Player.STATE_BUFFERING
         }
+        viewModel.waitingForServer.observe(this) { waiting ->
+            playerBinding.serverWaitingMessage.isVisible = waiting
+        }
         viewModel.decoderType.observe(this) { type ->
             playerMenus?.updatedSelectedDecoder(type)
         }
