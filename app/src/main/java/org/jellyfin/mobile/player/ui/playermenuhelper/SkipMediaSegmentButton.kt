@@ -27,6 +27,7 @@ private fun skipSegmentLabel(type: MediaSegmentType): Int = when (type) {
 class SkipMediaSegmentButton(
     private val skipMediaSegmentButton: Button,
     private val playerView: PlayerView,
+    private val onShownChanged: () -> Unit = {},
     callback: (mediaSegment: MediaSegmentDto?) -> Unit,
 ) {
     private var mediaSegment: MediaSegmentDto? = null
@@ -54,6 +55,7 @@ class SkipMediaSegmentButton(
         if (!skipMediaSegmentButton.isVisible) {
             skipMediaSegmentButton.isVisible = true
             skipMediaSegmentButton.requestFocus()
+            onShownChanged()
         }
     }
 
@@ -66,9 +68,11 @@ class SkipMediaSegmentButton(
 
     fun hideSkipSegmentButton() {
         mediaSegment = null
+        val wasShown = skipMediaSegmentButton.isVisible
         val hadFocus = skipMediaSegmentButton.isFocused
         skipMediaSegmentButton.isVisible = false
         if (hadFocus) giveFocusBack()
+        if (wasShown) onShownChanged()
     }
 
     // TV build: with the controls shown, Android would leave the selection on the back arrow, where OK closes the player

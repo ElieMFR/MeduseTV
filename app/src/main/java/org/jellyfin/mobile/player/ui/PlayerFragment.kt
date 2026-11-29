@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.Button
 import android.widget.ImageButton
@@ -28,7 +29,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerControlView
 import androidx.media3.ui.PlayerView
-import androidx.media3.ui.SubtitleView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
@@ -56,12 +56,6 @@ import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
 import java.util.Date
 import kotlin.math.max
-
-/** Share of the screen height left under the subtitles while the controls are shown. */
-private const val SUBTITLE_PADDING_WITH_CONTROLS = 0.31f
-
-/** Same, while only the next episode card is shown. */
-private const val SUBTITLE_PADDING_WITH_NEXT_UP = 0.40f
 
 @Suppress("TooManyFunctions")
 class PlayerFragment : Fragment(), BackPressInterceptor {
@@ -260,6 +254,14 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
         playerView.isFocusable = true
         playerView.isFocusableInTouchMode = true
+        playerView.viewTreeObserver.addOnGlobalFocusChangeListener(backArrowReturn)
+    }
+
+    // TV build: from the back arrow, down goes back to the button the selection came from
+    private val backArrowReturn = ViewTreeObserver.OnGlobalFocusChangeListener { from, to ->
+        if (to != null && to.parent === _playerControlsBinding?.toolbar) {
+            to.nextFocusDownId = focusBelowBackArrow(from?.id)
+        }
     }
 
     /** TV build: time at which the video ends, refreshed with the progress of the controls. */
@@ -422,12 +424,17 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     private fun placeOverlays(controlsShown: Boolean) {
         val binding = _playerBinding ?: return
+        val screenHeight = binding.playerView.height
+        val skipButtonShown = binding.skipSegmentButton.isVisible && screenHeight > 0
+        val skipButtonTop = resources.getDimension(R.dimen.player_skip_button_margin_bottom) +
+            resources.getDimension(R.dimen.player_skip_button_height) +
+            resources.getDimension(R.dimen.player_skip_button_subtitle_gap)
         binding.playerView.subtitleView?.setBottomPaddingFraction(
-            when {
-                controlsShown -> SUBTITLE_PADDING_WITH_CONTROLS
-                playerMenus?.isNextUpShown == true -> SUBTITLE_PADDING_WITH_NEXT_UP
-                else -> SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
-            },
+            subtitleBottomPadding(
+                controlsShown = controlsShown,
+                nextUpShown = playerMenus?.isNextUpShown == true,
+                skipButtonTop = if (skipButtonShown) skipButtonTop / screenHeight else 0f,
+            ),
         )
         val lift = if (controlsShown) resources.getDimension(R.dimen.player_next_up_lift) else 0f
         binding.nextUpCard.translationY = -lift
@@ -477,6 +484,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onDestroyView() {
         super.onDestroyView()
         restoreWebViewFocus()
+
+        playerView.viewTreeObserver.removeOnGlobalFocusChangeListener(backArrowReturn)
 
         // Detach player from PlayerView
         playerView.player = null

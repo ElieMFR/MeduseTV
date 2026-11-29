@@ -85,6 +85,7 @@ class PlayerMenus(
         skipMediaSegmentButton = SkipMediaSegmentButton(
             skipSegmentButton,
             playerBinding.playerView,
+            fragment::updateOverlayPlacement,
             fragment::onSkipMediaSegment,
         ),
         nextUpCard = NextUpCard(
