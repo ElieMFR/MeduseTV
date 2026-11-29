@@ -124,7 +124,7 @@
         // Écran de pause de Jellyfin Enhanced : son bouton de fermeture n'a qu'un style au survol
         '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
         // Liste des épisodes (InPlayerEpisodePreview) : rien n'y montre l'élément sélectionné
-        '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; border-radius: 6px; }',
+        '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup select:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; border-radius: 6px; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -369,13 +369,13 @@
     const episodeList = () => (pauseScreen() ? null : document.getElementById('previewPopup'));
     // Pas isVisible : les lignes sous le bord de l'écran doivent rester atteignables, la liste défile
     const episodeRows = (popup) => [...popup.querySelectorAll('.previewPopupTitle, .previewListItem')]
-        .map((line) => {
-            const items = line.classList.contains('previewListItem')
-                ? [...line.querySelectorAll('.previewItemTitle, .previewQuickActionContainer button')]
-                // Titre « Saison N » : il ramène à la liste des saisons quand sa flèche est affichée
-                : [line].filter((t) => t.querySelector('#popupTitleSwitchIcon:not(.hide)'));
-            return items.filter((el) => el.offsetParent !== null && !el.disabled);
-        })
+        .flatMap((line) => (line.classList.contains('previewListItem')
+            // Titre et boutons d'action, puis ceux de la fiche dépliée : choix de version, « Show more »
+            ? ['.previewItemTitle, .previewQuickActionContainer button', '.previewVersionSelect, .previewVersionPlayButton',
+                '.previewItemReadMoreButton'].map((selector) => [...line.querySelectorAll(selector)])
+            // Titre « Saison N » : il ramène à la liste des saisons quand sa flèche est affichée
+            : [[line].filter((t) => t.querySelector('#popupTitleSwitchIcon:not(.hide)'))]))
+        .map((row) => row.filter((el) => el.offsetParent !== null && !el.disabled))
         .filter((row) => row.length);
     // L'épisode en cours est le seul sans bouton de lecture sur sa vignette ; la saison en cours est cochée
     const preferredEpisode = (popup, rows) => {
@@ -390,20 +390,38 @@
         el.focus();
         el.scrollIntoView({ block: 'nearest' });
     };
-    const closeEpisodeList = (popup) => {
-        popup.remove();
+    // Liste fermée : sélection sur son bouton si les commandes sont affichées, sinon les réafficher
+    const backToPlayer = () => {
         if (visibleOsd()) document.getElementById('popupPreviewButton')?.focus();
         else showOsdIfLost();
     };
+    const closeEpisodeList = (popup) => {
+        popup.remove();
+        backToPlayer();
+    };
     const activateEpisode = (popup, el) => {
-        if (!el.classList.contains('previewItemTitle') || el.classList.contains('previewGroupListItemTitle')) {
-            el.click();
+        // La liste d'un <select> ne s'ouvre pas ici : OK passe à la version suivante
+        if (el.tagName === 'SELECT') {
+            el.selectedIndex = (el.selectedIndex + 1) % el.options.length;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
             return;
         }
-        // Un clic sur le titre ne fait que déplier la fiche : lancer la lecture (ou revenir à l'épisode en cours)
-        const line = el.closest('.previewListItem');
-        if (line.querySelector('.cardOverlayContainer.hide')) closeEpisodeList(popup);
-        else line.querySelector('[id^="start-item-"]')?.click();
+        let target = el;
+        if (el.classList.contains('previewItemTitle') && !el.classList.contains('previewGroupListItemTitle')) {
+            // Un clic sur le titre ne fait que déplier la fiche : lancer la lecture (ou revenir à l'épisode en cours)
+            const line = el.closest('.previewListItem');
+            if (line.querySelector('.cardOverlayContainer.hide')) {
+                closeEpisodeList(popup);
+                return;
+            }
+            target = line.querySelector('[id^="start-item-"]');
+        } else if (el.id.startsWith('favoriteButton-')) {
+            // Le plugin laisse ce clic remonter à la ligne, qui se déplie et fait sauter la liste
+            el.addEventListener('click', (e) => e.stopPropagation(), { once: true });
+        }
+        target?.click();
+        // Lancer un épisode ferme la liste (réglage du plugin) : la sélection ne doit pas se perdre
+        if (!popup.isConnected) backToPlayer();
     };
     // La liste se remplit après son ouverture (et à chaque changement de saison) : y garder le focus
     let episodeFocusPending = false;
@@ -546,7 +564,10 @@
             }
             const episodes = episodeList();
             if (episodes) {
-                closeEpisodeList(episodes);
+                // Depuis la liste des saisons, revenir aux épisodes de la saison cochée
+                const season = episodes.querySelector('.previewGroupListItemTitle .check');
+                if (season) season.closest('.previewListItem').click();
+                else closeEpisodeList(episodes);
                 return true;
             }
             // Dialogues affichés par des plugins dans le conteneur de dialogues de jellyfin

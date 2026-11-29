@@ -52,7 +52,7 @@ function monde() {
     const observateurs = [];
     const images = [];
     const minuteurs = [];
-    const journal = { clics: [], touches: [] };
+    const journal = { clics: [], touches: [], changements: [] };
     let document;
 
     class Element {
@@ -68,8 +68,9 @@ function monde() {
             this.style = {};
             this.title = '';
             this.innerText = '';
-            this.tabIndex = tag === 'button' ? 0 : -1;
+            this.tabIndex = tag === 'button' || tag === 'select' ? 0 : -1;
             this.onclick = null;
+            this.ecoutes = [];
             enfants.forEach((e) => this.appendChild(e));
         }
         get classList() {
@@ -112,12 +113,29 @@ function monde() {
             ecouteurs.filter((l) => l.cible === document && l.type === 'focusin').forEach((l) => l.f({ target: this }));
         }
         blur() { document.activeElement = document.body; }
+        addEventListener(type, f, options) { this.ecoutes.push({ type, f, once: !!options?.once }); }
         click() {
             journal.clics.push(this.id || this.className);
-            for (let e = this; e; e = e.parent) e.onclick?.();
+            // Comme le navigateur : le chemin est fixé au départ, le clic remonte sauf stopPropagation
+            const cheminDuClic = [];
+            for (let e = this; e; e = e.parent) cheminDuClic.push(e);
+            let arrete = false;
+            const ev = { stopPropagation() { arrete = true; } };
+            for (const e of cheminDuClic) {
+                if (arrete) break;
+                e.onclick?.(ev);
+                for (const l of e.ecoutes.filter((x) => x.type === 'click')) {
+                    if (l.once) e.ecoutes.splice(e.ecoutes.indexOf(l), 1);
+                    l.f(ev);
+                }
+            }
         }
         scrollIntoView() {}
-        dispatchEvent(ev) { journal.touches.push(ev.key); return true; }
+        dispatchEvent(ev) {
+            if (ev.type === 'change') journal.changements.push(`${this.id}=${this.selectedIndex}`);
+            else journal.touches.push(ev.key);
+            return true;
+        }
     }
     const el = (tag, options, enfants) => new Element(tag, options, enfants);
 
@@ -179,9 +197,20 @@ function monde() {
 }
 
 // Ligne d'un épisode (ListElementTemplate.ts) ; l'épisode en cours a son bouton de lecture désactivé et sa vignette
-// sans bouton
-function episode(el, n, { enCours = false } = {}) {
+// sans bouton. `fiche` : plusieurs versions (VersionSelectTemplate.ts) et un synopsis trop long
+function episode(el, n, { enCours = false, fiche = false } = {}) {
     const titre = el('button', { id: `titre-${n}`, cls: 'listItem previewItemTitle' });
+    let details = [];
+    if (fiche) {
+        const choix = el('select', { id: `versionSelect-${n}`, cls: 'previewVersionSelect' });
+        choix.options = [{}, {}];
+        choix.selectedIndex = 0;
+        details = [
+            choix,
+            el('button', { id: `versionPlayButton-${n}`, cls: 'previewVersionPlayButton' }),
+            el('button', { id: `readMore-${n}`, cls: 'previewItemReadMoreButton' }),
+        ];
+    }
     return el('div', { id: `item-${n}`, cls: 'listItem previewListItem' }, [
         el('div', { cls: 'previewItemContainer' }, [
             titre,
@@ -196,6 +225,7 @@ function episode(el, n, { enCours = false } = {}) {
             el('div', { id: `cardOverlay-${n}`, cls: enCours ? 'cardOverlayContainer hide' : 'cardOverlayContainer' }, [
                 el('button', { id: `start-item-${n}`, cls: 'cardOverlayButton' }),
             ]),
+            ...details,
         ]),
     ]);
 }
@@ -324,6 +354,115 @@ test('liste des saisons : la saison en cours est sélectionnée, OK ouvre une sa
     contenu.replaceChildren(episode(el, 7), episode(el, 8));
     m.rafraichir();
     assert.equal(choisi(m), 'titre-7');
+});
+
+// Le plugin retire la liste quand il lance un épisode (réglage « fermeture automatique », actif par défaut)
+function lancerFermeLaListe(m, n) {
+    m.document.getElementById(`start-item-${n}`).onclick = () => m.popup.remove();
+    m.document.getElementById(`playButton-${n}`).onclick = () => m.popup.remove();
+}
+
+test('après OK sur un autre épisode, la sélection revient au lecteur', () => {
+    for (const droite of [0, 1]) {
+        const m = liste();
+        lancerFermeLaListe(m, 5);
+        m.touche('ArrowDown');
+        if (droite) m.touche('ArrowRight');
+        m.touche('Enter');
+        assert.equal(m.ouverte(), false);
+        assert.equal(choisi(m), 'popupPreviewButton', droite ? 'bouton lecture' : 'titre');
+    }
+});
+
+test('après OK sur un autre épisode, commandes masquées, elles sont réaffichées', () => {
+    const m = liste();
+    lancerFermeLaListe(m, 5);
+    m.document.querySelector('.videoOsdBottom').classes.add('videoOsdBottom-hidden');
+    m.touche('ArrowDown');
+    m.touche('Enter');
+    // La flèche envoyée au client web fait afficher les commandes (la sélection va alors sur Pause)
+    assert.deepEqual(m.journal.touches, ['ArrowDown']);
+});
+
+test('Retour dans la liste des saisons revient aux épisodes, un second Retour ferme la liste', () => {
+    const m = liste();
+    const { el, titre, contenu } = m;
+    const saison = el('div', { id: 'group-2', cls: 'previewListItem' }, [
+        el('button', { id: 'saison-2', cls: 'previewItemTitle previewGroupListItemTitle' }, [
+            el('span', { cls: 'material-icons check' }),
+        ]),
+    ]);
+    saison.onclick = (e) => {
+        e.stopPropagation();
+        titre.classes.delete('hide');
+        contenu.replaceChildren(episode(el, 4, { enCours: true }));
+    };
+    titre.classes.add('hide');
+    contenu.replaceChildren(saison);
+    m.rafraichir();
+    assert.equal(m.window.TvFocus.closeTopModal(), true);
+    m.rafraichir();
+    assert.equal(m.ouverte(), true);
+    assert.equal(choisi(m), 'titre-4');
+    assert.equal(m.window.TvFocus.closeTopModal(), true);
+    assert.equal(m.ouverte(), false);
+    assert.deepEqual(m.journal.touches, []);
+});
+
+test('fiche dépliée : Bas atteint le choix de version puis « Show more », avant l\'épisode suivant', () => {
+    const m = liste();
+    m.contenu.replaceChildren(episode(m.el, 4, { enCours: true, fiche: true }), episode(m.el, 5, { fiche: true }));
+    m.rafraichir();
+    assert.equal(choisi(m), 'titre-4');
+    const apres = (key) => { m.touche(key); return choisi(m); };
+    assert.equal(apres('ArrowDown'), 'versionSelect-4');
+    assert.equal(apres('ArrowRight'), 'versionPlayButton-4');
+    assert.equal(apres('ArrowDown'), 'readMore-4');
+    assert.equal(apres('ArrowDown'), 'titre-5', 'la fiche repliée de l\'épisode 5 est sautée');
+    assert.equal(apres('ArrowUp'), 'readMore-4');
+    m.touche('Enter');
+    assert.deepEqual(m.journal.clics, ['readMore-4']);
+});
+
+test('OK sur le choix de version passe à la version suivante et prévient le plugin', () => {
+    const m = liste();
+    m.contenu.replaceChildren(episode(m.el, 4, { enCours: true, fiche: true }));
+    m.rafraichir();
+    m.touche('ArrowDown');
+    m.touche('Enter');
+    m.touche('Enter');
+    assert.deepEqual(m.journal.changements, ['versionSelect-4=1', 'versionSelect-4=0']);
+    assert.equal(choisi(m), 'versionSelect-4');
+});
+
+test('OK sur Favori agit sur le favori sans déplier la ligne', () => {
+    const m = liste();
+    const journal = [];
+    m.document.getElementById('favoriteButton-5').onclick = () => journal.push('favori');
+    m.document.getElementById('item-5').onclick = () => journal.push('ligne dépliée');
+    m.touche('ArrowDown');
+    for (let i = 0; i < 3; i++) m.touche('ArrowRight');
+    assert.equal(choisi(m), 'favoriteButton-5');
+    m.touche('Enter');
+    m.touche('Enter');
+    assert.deepEqual(journal, ['favori', 'favori']);
+    // Un clic à la souris garde le comportement du plugin
+    m.document.getElementById('favoriteButton-5').click();
+    assert.deepEqual(journal.slice(2), ['favori', 'ligne dépliée']);
+});
+
+test('enchaînement automatique : la sélection du bouton Lecture désactivé reste sur la même ligne', () => {
+    const m = liste();
+    m.touche('ArrowDown');
+    m.touche('ArrowRight');
+    assert.equal(choisi(m), 'playButton-5');
+    // setItemOverlayActive du plugin : l'épisode 5 devient l'épisode en cours
+    for (const [n, enCours] of [[4, false], [5, true]]) {
+        m.document.getElementById(`playButton-${n}`).disabled = enCours;
+        m.document.getElementById(`cardOverlay-${n}`).classes[enCours ? 'add' : 'delete']('hide');
+    }
+    m.rafraichir();
+    assert.equal(choisi(m), 'titre-5');
 });
 
 test('sans liste ouverte, les touches ne sont pas interceptées', () => {
