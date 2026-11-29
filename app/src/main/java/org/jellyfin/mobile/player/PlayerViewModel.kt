@@ -797,10 +797,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             val startPosition = (playerOrNull?.currentPosition ?: 0L).milliseconds
             fallbackRetryJob?.cancel()
             fallbackRetryJob = viewModelScope.launch {
-                val retried = queueManager.restartPlaybackWithFallback(startPosition)
-                if (!retried) {
-                    _error.postValue(error.localizedMessage.orEmpty())
-                }
+                // TV build: stop() reports the position reached, so that the playback can be resumed
+                retryOrLeave(
+                    errorCode = error.errorCode,
+                    retry = { queueManager.restartPlaybackWithFallback(startPosition) },
+                    showMessage = { message -> _error.postValue(getApplication<Application>().getString(message)) },
+                    leave = ::stop,
+                )
             }
         }
     }

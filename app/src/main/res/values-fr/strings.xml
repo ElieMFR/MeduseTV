@@ -90,6 +90,7 @@
     <string name="pref_subtitle_style">Personnaliser le style des sous-titres</string>
     <string name="menu_item_hardware_decoding">Décodage matériel</string>
     <string name="player_error_unspecific_exception">Un problème est survenu avec le lecteur</string>
+    <string name="player_error_playback_interrupted">Lecture interrompue : la vidéo est introuvable ou le serveur ne répond pas</string>
     <string name="menu_item_software_decoding">Décodage logiciel</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Démarrer les vidéos en mode paysage en orientation paysage</string>
     <string name="pref_subtitle_style_summary">Vous pouvez changer les sous-titres dans les paramètres d\'Android</string>
