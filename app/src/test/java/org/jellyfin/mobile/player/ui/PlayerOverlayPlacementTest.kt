@@ -24,7 +24,23 @@ class PlayerOverlayPlacementTest {
     @Test
     fun `sans bouton Passer les sous-titres gardent leur place`() {
         subtitleBottomPadding(true, false, 0f) shouldBe 0.31f
-        subtitleBottomPadding(false, true, 0f) shouldBe 0.40f
+        subtitleBottomPadding(false, true, 0f) shouldBe 0.44f
+    }
+
+    @Test
+    fun `commandes affichees les sous-titres passent au-dessus de la carte reduite`() {
+        // Carte réduite : bas à 148 dp (au-dessus des commandes, 141 dp), 94 dp de haut
+        val cardTop = (148f + 94f) / 540f
+        subtitleBottomPadding(true, true, 0f) shouldBeGreaterThanOrEqual cardTop
+        subtitleBottomPadding(true, true, skipButtonTop) shouldBeGreaterThanOrEqual cardTop
+    }
+
+    @Test
+    fun `commandes masquees les sous-titres passent au-dessus de la carte au titre sur deux lignes`() {
+        // Carte entière : bas à 22 dp, 210 dp de haut avec un titre sur deux lignes
+        val cardTop = (22f + 210f) / 540f
+        subtitleBottomPadding(false, true, 0f) shouldBeGreaterThanOrEqual cardTop
+        subtitleBottomPadding(false, true, skipButtonTop) shouldBeGreaterThanOrEqual cardTop
     }
 
     @Test

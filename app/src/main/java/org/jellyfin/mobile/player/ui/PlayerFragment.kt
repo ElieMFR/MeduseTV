@@ -436,8 +436,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 skipButtonTop = if (skipButtonShown) skipButtonTop / screenHeight else 0f,
             ),
         )
-        val lift = if (controlsShown) resources.getDimension(R.dimen.player_next_up_lift) else 0f
-        binding.nextUpCard.translationY = -lift
+        binding.placeNextUpCard(controlsShown)
     }
 
     /** TV build: back first closes the next episode card or hides the controls, then leaves the player. */

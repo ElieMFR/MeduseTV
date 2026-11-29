@@ -199,7 +199,7 @@
             android:layout_marginBottom="@dimen/player_bottom_margin"
             android:background="@drawable/player_next_up_background"
             android:orientation="vertical"
-            android:padding="20dp"
+            android:padding="@dimen/player_next_up_padding"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -233,9 +233,10 @@
                 tools:text="2024     23 min" />
 
             <LinearLayout
+                android:id="@+id/next_up_buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="@dimen/player_next_up_buttons_margin"
                 android:gravity="end"
                 android:orientation="horizontal"
                 tools:ignore="ButtonStyle">

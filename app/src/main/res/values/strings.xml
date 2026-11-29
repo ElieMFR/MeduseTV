@@ -47,7 +47,7 @@
     <string name="player_error_unsupported_content">Media cannot be played by this device</string>
     <string name="player_error_unspecific_exception">Something went wrong with the player</string>
     <string name="player_error_playback_interrupted">Playback stopped: the video is missing or the server is not responding</string>
-    <string name="player_waiting_for_server">The server is not responding, trying again…</string>
+    <string name="player_waiting_for_server">The video is not responding, trying again…</string>
     <string name="playback_info_play_method">Play method: %s</string>
     <string name="playback_info_transcoding">Transcoding: %b</string>
     <string name="playback_info_video_streams">Video streams</string>

@@ -31,7 +31,11 @@
     <dimen name="player_skip_button_height">52dp</dimen>
     <dimen name="player_skip_button_subtitle_gap">8dp</dimen>
     <dimen name="player_next_up_width">450dp</dimen>
-    <dimen name="player_next_up_lift">150dp</dimen>
+    <dimen name="player_next_up_lift">126dp</dimen>
+    <dimen name="player_next_up_padding">20dp</dimen>
+    <dimen name="player_next_up_compact_padding">8dp</dimen>
+    <dimen name="player_next_up_buttons_margin">14dp</dimen>
+    <dimen name="player_next_up_compact_buttons_margin">4dp</dimen>
     <dimen name="exo_gesture_overlay_width">160dp</dimen>
     <dimen name="exo_gesture_overlay_image_size">72dp</dimen>
     <dimen name="exo_chapter_marking_width">3dp</dimen>
