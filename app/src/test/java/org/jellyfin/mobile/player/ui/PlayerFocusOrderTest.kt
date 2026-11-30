@@ -1,6 +1,8 @@
 package org.jellyfin.mobile.player.ui
 
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import org.jellyfin.mobile.R
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -56,5 +58,29 @@ class PlayerFocusOrderTest {
     @Test
     fun `bas depuis le bouton Passer revient sur Pause`() {
         view("skip_segment_button", overlay) shouldContain next("Down", "exo_play_pause")
+    }
+
+    @Test
+    fun `bas depuis la carte revient sur Pause`() {
+        view("next_up_play_button", overlay) shouldContain next("Down", "exo_play_pause")
+        view("next_up_hide_button", overlay) shouldContain next("Down", "exo_play_pause")
+    }
+
+    @Test
+    fun `carte sans bouton Passer, haut depuis la rangee de gauche mene a la carte`() {
+        focusAboveLeftButtons(skipShown = false, nextUpShown = true) shouldBe R.id.next_up_play_button
+    }
+
+    @Test
+    fun `carte sans bouton Passer, haut depuis la carte mene a la fleche retour sans redescendre`() {
+        focusAboveNextUp(skipShown = false, nextUpShown = true) shouldBe R.id.player_back_button
+    }
+
+    @Test
+    fun `avec le bouton Passer ou sans carte, haut garde la chaine du bouton Passer`() {
+        listOf(true to true, true to false, false to false).forEach { (skipShown, nextUpShown) ->
+            focusAboveLeftButtons(skipShown, nextUpShown) shouldBe R.id.skip_segment_button
+            focusAboveNextUp(skipShown, nextUpShown) shouldBe R.id.skip_segment_button
+        }
     }
 }

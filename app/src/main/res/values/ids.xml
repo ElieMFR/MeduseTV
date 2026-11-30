@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV build: flèche retour du lecteur intégré, créée sans identifiant par la barre du haut -->
+    <item name="player_back_button" type="id" />
+</resources>

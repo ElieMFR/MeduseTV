@@ -59,6 +59,41 @@ internal fun FragmentPlayerBinding.placeNextUpCard(controlsShown: Boolean) {
     nextUpCard.translationY = if (controlsShown) -resources.getDimension(R.dimen.player_next_up_lift) else 0f
 }
 
+/** Buttons of the row that are left of the subtitles button, under the place of the skip button. */
+private val LEFT_ROW_BUTTONS = intArrayOf(
+    R.id.previous_button,
+    R.id.previous_chapter_button,
+    R.id.exo_play_pause,
+    R.id.next_chapter_button,
+    R.id.next_button,
+)
+
+/**
+ * Where up leads from the left buttons: to the next episode card when it is shown without the skip button.
+ * Otherwise to the skip button which, while hidden, hands the selection over to what follows it in the layout.
+ */
+internal fun focusAboveLeftButtons(skipShown: Boolean, nextUpShown: Boolean): Int =
+    if (nextUpShown && !skipShown) R.id.next_up_play_button else R.id.skip_segment_button
+
+/**
+ * Where up leads from the next episode card. Without the skip button, to the back arrow: the default search ignores
+ * that the card is lifted and would go down to the buttons under it.
+ */
+internal fun focusAboveNextUp(skipShown: Boolean, nextUpShown: Boolean): Int =
+    if (nextUpShown && !skipShown) R.id.player_back_button else R.id.skip_segment_button
+
+/** TV build: makes the up key follow what is shown above the buttons. */
+internal fun FragmentPlayerBinding.placeRemoteFocus() {
+    val skipShown = skipSegmentButton.isVisible
+    val nextUpShown = nextUpCard.isVisible
+    LEFT_ROW_BUTTONS.forEach { id ->
+        root.findViewById<View>(id)?.nextFocusUpId = focusAboveLeftButtons(skipShown, nextUpShown)
+    }
+    listOf(nextUpPlayButton, nextUpHideButton).forEach { button ->
+        button.nextFocusUpId = focusAboveNextUp(skipShown, nextUpShown)
+    }
+}
+
 /** Button reached with down from the back arrow: the one the selection came from, Pause if unknown. */
 internal fun focusBelowBackArrow(originId: Int?): Int =
     originId?.takeIf { it != View.NO_ID } ?: R.id.exo_play_pause
