@@ -128,6 +128,8 @@
         // Le plugin recale lui-même le défilement quand les épisodes précédents arrivent : sans ceci la WebView le
         // recale aussi, et l'épisode en cours sort de l'écran
         '.layout-tv #previewPopup #popupContentContainer { overflow-anchor: none !important; }',
+        // L'écran de pause de Jellyfin Enhanced s'ouvre sous cette liste alors qu'il prend les touches : la masquer
+        '.layout-tv.pause-screen-active #previewPopup, .layout-tv.pause-screen-active #previewPopup * { visibility: hidden !important; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -368,7 +370,7 @@
     // Liste des épisodes d'InPlayerEpisodePreview (lecteur web) : le plugin ne gère pas la télécommande (rien de
     // sélectionné, les flèches pilotaient le lecteur derrière). Le focus entre sur l'épisode en cours, Haut/Bas
     // changent de ligne, Gauche/Droite parcourent les boutons de la ligne, OK sur un titre lance l'épisode.
-    // L'écran de pause de Jellyfin Enhanced, s'il la recouvre, garde la main
+    // L'écran de pause de Jellyfin Enhanced, tant qu'il est affiché (liste masquée), garde la main
     const episodeList = () => (pauseScreen() ? null : document.getElementById('previewPopup'));
     // Pas isVisible : les lignes sous le bord de l'écran doivent rester atteignables, la liste défile
     const episodeRows = (popup) => [...popup.querySelectorAll('.previewPopupTitle, .previewListItem')]
@@ -376,8 +378,10 @@
             // Titre et boutons d'action, puis ceux de la fiche dépliée : choix de version, « Show more »
             ? ['.previewItemTitle, .previewQuickActionContainer button', '.previewVersionSelect, .previewVersionPlayButton',
                 '.previewItemReadMoreButton'].map((selector) => [...line.querySelectorAll(selector)])
-            // Titre « Saison N » : il ramène à la liste des saisons quand sa flèche est affichée
-            : [[line].filter((t) => t.querySelector('#popupTitleSwitchIcon:not(.hide)'))]))
+            // Titre « Saison N » : il ramène à la liste des saisons quand sa flèche est affichée. Vidéo sans saison :
+            // la flèche est là mais la barre est vide et n'ouvre qu'un panneau vide
+            : [[line].filter((t) => t.querySelector('#popupTitleSwitchIcon:not(.hide)')
+                && t.querySelector('h1')?.textContent.trim())]))
         .map((row) => row.filter((el) => el.offsetParent !== null && !el.disabled))
         .filter((row) => row.length);
     // L'épisode en cours est le seul sans bouton de lecture sur sa vignette ; la saison en cours est cochée
@@ -555,6 +559,19 @@
     }, 300);
 
     window.TvFocus = {
+        // Appelé par l'appli à la fermeture d'un écran natif (lecteur, réglages), qui peut faire perdre la sélection.
+        // jellyfin-web ne la remet qu'à la réponse du serveur : rien ne revient s'il ne répond plus. Rend le dernier
+        // élément sélectionné, à défaut le bouton de lecture de la fiche
+        restoreSelection() {
+            setTimeout(() => {
+                const a = document.activeElement;
+                if (a && a !== document.body) return;
+                const page = document.querySelector('.page:not(.hide), .mainAnimatedPage:not(.hide)');
+                const target = [focusBeforeModal, ...(page?.querySelectorAll('.btnPlay') || [])].find(isVisible)
+                    || pageTarget();
+                target?.focus();
+            }, 500);
+        },
         closeTopModal() {
             if (picker) {
                 closePicker();
@@ -675,7 +692,35 @@
             seekOpenedAt = Date.now();
         }
     }, true);
+    // Carte « Épisode suivant » du lecteur web : elle recouvrait les sous-titres. Tant qu'elle est affichée, ils sont
+    // remontés de la hauteur qu'elle occupe depuis le bas de l'écran. Rendus de jellyfin-web couverts : pistes du
+    // navigateur (réglage par défaut), éléments de jellyfin (style « personnalisé »), ASS (libass) et images
+    // PGS / VobSub (libbitsub, toile sans classe posée à côté de la vidéo). Les sous-titres incrustés par le serveur
+    // font partie de l'image
+    const lift = document.createElement('style');
+    document.head.appendChild(lift);
+    const liftSubtitles = () => {
+        const card = location.hash.startsWith('#/video')
+            && document.querySelector('.upNextContainer:not(.hide):not(.upNextDialog-hidden)');
+        const rect = card ? card.getBoundingClientRect() : null;
+        const height = rect?.height ? Math.ceil(window.innerHeight - rect.top) : 0;
+        const css = [];
+        if (height > 0) {
+            const up = `{ transform: translateY(-${height}px) !important; }`;
+            // Pistes réglées en haut de l'écran : la carte ne les gêne pas, les remonter les ferait sortir
+            const tracks = Array.from(document.querySelector('video.htmlvideoplayer')?.textTracks || []);
+            if (!tracks.some((t) => t.mode === 'showing' && t.cues?.[0]?.line >= 0)) {
+                css.push(`.htmlvideoplayer::-webkit-media-text-track-container ${up}`);
+            }
+            // `bottom` plutôt qu'un décalage : réglés en haut, ces sous-titres restent à leur place
+            css.push(`.videoSubtitles { bottom: ${height}px !important; }`);
+            css.push(`.videoPlayerContainer .libassjs-canvas-parent, .videoPlayerContainer > canvas ${up}`);
+        }
+        const text = css.join('\n');
+        if (lift.textContent !== text) lift.textContent = text;
+    };
     setInterval(() => {
+        liftSubtitles();
         const osd = visibleOsd();
         if (osd && !osdWasVisible) {
             const a = document.activeElement;

@@ -2,6 +2,7 @@ package org.jellyfin.mobile.utils
 
 import android.app.Activity
 import android.view.ViewGroup
+import android.webkit.WebView
 import org.jellyfin.mobile.R
 
 /**
@@ -11,7 +12,7 @@ import org.jellyfin.mobile.R
  * screen is shown; the returned function gives it back.
  */
 fun Activity.blockWebViewFocus(): () -> Unit {
-    val webView = findViewById<ViewGroup>(R.id.web_view) ?: return {}
+    val webView = findViewById<WebView>(R.id.web_view) ?: return {}
     webView.isFocusable = false
     webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
     return {
@@ -20,6 +21,8 @@ fun Activity.blockWebViewFocus(): () -> Unit {
             webView.isFocusable = true
             webView.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             webView.requestFocus()
+            // La page a pu perdre sa sélection derrière l'écran natif : tvfocus.js la remet
+            webView.evaluateJavascript("window.TvFocus?.restoreSelection()", null)
         }
     }
 }

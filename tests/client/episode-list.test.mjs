@@ -68,6 +68,7 @@ function monde() {
             this.style = {};
             this.title = '';
             this.innerText = '';
+            this.textContent = '';
             this.tabIndex = tag === 'button' || tag === 'select' ? 0 : -1;
             this.onclick = null;
             this.ecoutes = [];
@@ -239,8 +240,11 @@ function liste() {
     document.body.appendChild(el('div', { cls: 'videoOsdBottom' }, [pause, bouton]));
     bouton.focus();
 
+    const texteDuTitre = el('h1', { cls: 'actionSheetTitle' });
+    texteDuTitre.textContent = 'Saison 1';
     const titre = el('div', { id: 'popupTitleContainer', cls: 'listItem previewPopupTitle' }, [
         el('span', { id: 'popupTitleSwitchIcon', cls: 'material-icons keyboard_backspace' }),
+        texteDuTitre,
     ]);
     const contenu = el('div', { id: 'popupContentContainer', cls: 'actionSheetScroller' });
     const popup = el('div', { id: 'previewPopup' }, [
@@ -250,7 +254,7 @@ function liste() {
     m.rafraichir();
     contenu.replaceChildren(episode(el, 1), episode(el, 4, { enCours: true }), episode(el, 5));
     m.rafraichir();
-    return { ...m, popup, titre, contenu, ouverte: () => !!document.getElementById('previewPopup') };
+    return { ...m, popup, titre, texteDuTitre, contenu, ouverte: () => !!document.getElementById('previewPopup') };
 }
 const choisi = (m) => m.document.activeElement.id;
 
@@ -488,6 +492,21 @@ test('après « Show more » ou « Show less », le bouton sélectionné est ram
     bouton.scrollIntoView = () => ordre.push('ramené à l\'écran');
     m.touche('Enter');
     assert.deepEqual(ordre, ['texte replié', 'ramené à l\'écran']);
+});
+
+test('vidéo sans saison : la barre de titre vide ne se sélectionne pas', () => {
+    const m = liste();
+    // Le plugin affiche la flèche mais laisse le titre vide
+    m.texteDuTitre.textContent = '';
+    m.contenu.replaceChildren(episode(m.el, 4, { enCours: true }));
+    m.rafraichir();
+    assert.ok(m.touche('ArrowUp'));
+    assert.equal(choisi(m), 'titre-4');
+});
+
+test("écran de pause affiché : la liste placée au-dessus de lui est masquée", () => {
+    assert.match(stylesInjectes(monde()),
+        /\.layout-tv\.pause-screen-active #previewPopup, [^{]*#previewPopup \* \{ visibility: hidden !important; \}/);
 });
 
 test('sans liste ouverte, les touches ne sont pas interceptées', () => {
