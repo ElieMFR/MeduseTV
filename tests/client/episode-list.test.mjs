@@ -465,6 +465,31 @@ test('enchaînement automatique : la sélection du bouton Lecture désactivé re
     assert.equal(choisi(m), 'titre-5');
 });
 
+const stylesInjectes = (m) => m.document.head.children.map((s) => s.textContent).join('\n');
+
+test("la liste ne recale pas son défilement par-dessus celui du plugin (épisode en cours hors de l'écran)", () => {
+    assert.match(stylesInjectes(monde()), /#previewPopup #popupContentContainer \{ overflow-anchor: none !important; \}/);
+});
+
+test('un élément sélectionné de la liste est écrit en blanc', () => {
+    assert.match(stylesInjectes(monde()), /#previewPopup \.previewPopupTitle:focus \{[^}]*; color: #fff !important;/);
+});
+
+test('après « Show more » ou « Show less », le bouton sélectionné est ramené à l\'écran', () => {
+    const m = liste();
+    m.contenu.replaceChildren(episode(m.el, 4, { enCours: true, fiche: true }));
+    m.rafraichir();
+    m.touche('ArrowDown');
+    m.touche('ArrowDown');
+    assert.equal(choisi(m), 'readMore-4');
+    const bouton = m.document.getElementById('readMore-4');
+    const ordre = [];
+    bouton.onclick = () => ordre.push('texte replié');
+    bouton.scrollIntoView = () => ordre.push('ramené à l\'écran');
+    m.touche('Enter');
+    assert.deepEqual(ordre, ['texte replié', 'ramené à l\'écran']);
+});
+
 test('sans liste ouverte, les touches ne sont pas interceptées', () => {
     const m = monde();
     for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']) assert.equal(m.touche(key), false, key);

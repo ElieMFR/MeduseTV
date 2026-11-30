@@ -124,7 +124,10 @@
         // Écran de pause de Jellyfin Enhanced : son bouton de fermeture n'a qu'un style au survol
         '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
         // Liste des épisodes (InPlayerEpisodePreview) : rien n'y montre l'élément sélectionné
-        '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup select:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; border-radius: 6px; }',
+        '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup select:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; color: #fff !important; border-radius: 6px; }',
+        // Le plugin recale lui-même le défilement quand les épisodes précédents arrivent : sans ceci la WebView le
+        // recale aussi, et l'épisode en cours sort de l'écran
+        '.layout-tv #previewPopup #popupContentContainer { overflow-anchor: none !important; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -420,6 +423,10 @@
             el.addEventListener('click', (e) => e.stopPropagation(), { once: true });
         }
         target?.click();
+        // « Show more » / « Show less » changent la hauteur de la fiche : garder le bouton sélectionné à l'écran
+        if (el.classList.contains('previewItemReadMoreButton')) {
+            requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+        }
         // Lancer un épisode ferme la liste (réglage du plugin) : la sélection ne doit pas se perdre
         if (!popup.isConnected) backToPlayer();
     };
