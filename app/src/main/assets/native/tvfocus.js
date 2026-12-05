@@ -306,7 +306,11 @@
     // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
-        if (e.target instanceof HTMLElement && !openModal()?.contains(e.target)) focusBeforeModal = e.target;
+        // Le corps de la page n'est pas une sélection : la WebView le signale quand elle reprend la main, au retour
+        // des réglages de l'appli
+        if (e.target instanceof HTMLElement && e.target !== document.body && !openModal()?.contains(e.target)) {
+            focusBeforeModal = e.target;
+        }
     });
 
     // <select> dans une modale de plugin : la liste propre à jellyfin se ferme par history.back(), ce qui

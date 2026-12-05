@@ -103,6 +103,16 @@ test('au retour d\'un écran natif, la dernière sélection perdue est rendue', 
     assert.equal(m.retrouver(), m.autre);
 });
 
+test('au retour des réglages, la sélection signalée sur le corps de la page ne remplace pas la dernière', () => {
+    const m = fiche();
+    m.autre.focus();
+    // Ce que fait la WebView quand elle reprend la main : un focusin sur le corps de la page
+    const corps = Object.setPrototypeOf(m.document.body, m.Element.prototype);
+    Object.assign(corps, { top: 0, height: 1080, affiche: true });
+    corps.focus();
+    assert.equal(m.retrouver(), m.autre);
+});
+
 test('au retour sans dernière sélection encore affichée, le bouton de lecture de la fiche est sélectionné', () => {
     const m = fiche();
     assert.equal(m.retrouver(), m.reprendre);
