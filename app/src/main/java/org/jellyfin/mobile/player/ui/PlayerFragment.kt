@@ -15,11 +15,12 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.Button
 import android.widget.ImageButton
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.descendants
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.descendants
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
@@ -39,6 +40,8 @@ import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
+import org.jellyfin.mobile.player.queue.episodeLabel
+import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
@@ -403,6 +406,40 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.updateDecoderType(type)
     }
 
+    private var episodesDialog: AlertDialog? = null
+    private var episodesJob: Job? = null
+
+    /** TV build: episodes of the season, the one being played is selected when the list opens. */
+    fun onShowEpisodes() {
+        if (episodesJob?.isActive == true || episodesDialog?.isShowing == true) return
+        suppressControllerAutoHide(true)
+        episodesJob = lifecycleScope.launch {
+            val episodes = viewModel.queueManager.getSeasonEpisodes()
+            val context = context ?: return@launch
+            if (episodes.isEmpty()) {
+                context.toast(R.string.player_episodes_unavailable)
+                suppressControllerAutoHide(false)
+                return@launch
+            }
+            val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
+            val current = episodes.indexOfFirst { it.id == currentId }
+            val labels = episodes.map { episodeLabel(it.indexNumber, it.name, it.userData?.played == true) }
+            episodesDialog = AlertDialog.Builder(context)
+                .setTitle(episodes.first().seasonName ?: getString(R.string.player_episodes))
+                .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, index ->
+                    dialog.dismiss()
+                    if (index != current) viewModel.playEpisode(episodes[index], episodes)
+                }
+                .setOnDismissListener {
+                    if (_playerBinding != null) {
+                        suppressControllerAutoHide(false)
+                        onPopupDismissed()
+                    }
+                }
+                .show()
+        }
+    }
+
     fun onSkipToPrevious() {
         viewModel.skipToPrevious()
     }
@@ -486,6 +523,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onDestroyView() {
         super.onDestroyView()
         restoreWebViewFocus()
+        episodesJob?.cancel()
+        episodesDialog?.dismiss()
+        episodesDialog = null
 
         playerView.viewTreeObserver.removeOnGlobalFocusChangeListener(backArrowReturn)
 

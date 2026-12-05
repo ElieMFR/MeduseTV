@@ -16,6 +16,7 @@ class PlayerFocusOrderTest {
         "exo_play_pause",
         "next_chapter_button",
         "next_button",
+        "episodes_button",
         "subtitles_button",
         "audio_streams_button",
         "settings_button",

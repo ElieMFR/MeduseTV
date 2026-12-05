@@ -177,4 +177,6 @@
     <string name="menu_item_quality">Qualité</string>
     <string name="menu_item_decoder">Décodeur</string>
     <string name="menu_item_playback_info">Informations de lecture</string>
+    <string name="player_episodes">Épisodes</string>
+    <string name="player_episodes_unavailable">Impossible de charger les épisodes</string>
 </resources>

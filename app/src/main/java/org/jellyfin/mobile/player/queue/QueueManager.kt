@@ -22,6 +22,7 @@ import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.systemApi
+import org.jellyfin.sdk.api.client.extensions.tvShowsApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.api.client.extensions.videosApi
 import org.jellyfin.sdk.api.operations.VideosApi
@@ -31,6 +32,7 @@ import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
 import org.jellyfin.sdk.model.api.MediaStreamType
 import org.jellyfin.sdk.model.api.PlayMethod
+import org.jellyfin.sdk.model.extensions.ticks
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -240,6 +242,44 @@ class QueueManager(
         }
     }
 
+    /** TV build: episodes of the season being played, empty for anything else or if the server does not answer. */
+    suspend fun getSeasonEpisodes(): List<BaseItemDto> {
+        val item = getCurrentMediaSourceOrNull()?.item ?: return emptyList()
+        val seriesId = item.seriesId ?: return emptyList()
+        val seasonId = item.seasonId ?: return emptyList()
+        return try {
+            withContext(Dispatchers.IO) {
+                apiClient.tvShowsApi.getEpisodes(seriesId = seriesId, seasonId = seasonId, isMissing = false)
+                    .content.items
+            }
+        } catch (e: ApiClientException) {
+            Timber.w(e, "Failed to load the episodes")
+            emptyList()
+        }
+    }
+
+    /**
+     * TV build: play [episode], chosen in the list of its season, from where it was left.
+     *
+     * @return true if the episode is playing.
+     */
+    suspend fun playEpisode(episode: BaseItemDto, season: List<BaseItemDto>): Boolean {
+        val bitrate = (getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.maxStreamingBitrate
+        val previousQueue = currentQueue
+        val previousIndex = currentQueueIndex
+        val queue = queueForEpisode(currentQueue, season.map { it.id }, episode.id)
+        currentQueue = queue.ids
+        resetPlaybackFallback()
+
+        val resumeTicks = episode.userData?.playbackPositionTicks?.takeIf { it > 0 }
+        val playing = playQueueItem(queue.index, bitrate, resumeTicks?.ticks)
+        if (!playing) {
+            currentQueue = previousQueue
+            currentQueueIndex = previousIndex
+        }
+        return playing
+    }
+
     suspend fun previous(): Boolean {
         if (!hasPrevious()) return false
 
@@ -266,7 +306,7 @@ class QueueManager(
      *
      * @return true if the element is playing.
      */
-    private suspend fun playQueueItem(index: Int, maxStreamingBitrate: Int?): Boolean {
+    private suspend fun playQueueItem(index: Int, maxStreamingBitrate: Int?, startTime: Duration? = null): Boolean {
         val previousIndex = currentQueueIndex
         // Updated first: observers of the new media source read hasNext()
         currentQueueIndex = index
@@ -274,6 +314,7 @@ class QueueManager(
             itemId = currentQueue[index],
             mediaSourceId = null,
             maxStreamingBitrate = maxStreamingBitrate,
+            startTime = startTime,
         )
         if (error != null) {
             currentQueueIndex = previousIndex

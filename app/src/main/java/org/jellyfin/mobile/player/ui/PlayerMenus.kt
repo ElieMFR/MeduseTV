@@ -50,6 +50,7 @@ class PlayerMenus(
     private val nextChapterButton: View by playerControlsBinding::nextChapterButton
     private val lockScreenButton: View by playerControlsBinding::lockScreenButton
     private val audioStreamsButton: View by playerControlsBinding::audioStreamsButton
+    private val episodesButton: View by playerControlsBinding::episodesButton
     private val subtitlesButton: ImageButton by playerControlsBinding::subtitlesButton
     private val settingsButton: View by playerControlsBinding::settingsButton
     private val subtitleTrackText: TextView by playerControlsBinding::subtitleTrackText
@@ -122,6 +123,9 @@ class PlayerMenus(
         lockScreenButton.setOnClickListener {
             fragment.playerLockScreenHelper.lockScreen()
         }
+        episodesButton.setOnClickListener {
+            fragment.onShowEpisodes()
+        }
         audioStreamsButton.setOnClickListener {
             fragment.suppressControllerAutoHide(true)
             audioStreamsMenu.show()
@@ -159,6 +163,8 @@ class PlayerMenus(
         nextButton.isEnabled = hasNext
 
         trickplayHelper.onMediaSourceChanged(mediaSource)
+
+        episodesButton.isVisible = mediaSource.item?.run { seriesId != null && seasonId != null } == true
 
         val chapters = mediaSource.item?.chapters
         updateChapterButtons(!chapters.isNullOrEmpty())

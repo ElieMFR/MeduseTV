@@ -114,7 +114,7 @@
         android:background="@drawable/player_button_background"
         android:nextFocusDown="@id/exo_progress"
         android:nextFocusLeft="@id/next_chapter_button"
-        android:nextFocusRight="@id/subtitles_button"
+        android:nextFocusRight="@id/episodes_button"
         android:nextFocusUp="@id/skip_segment_button"
         android:padding="@dimen/player_button_padding"
         android:src="@drawable/ic_skip_next_black_32dp"
@@ -134,10 +134,30 @@
         android:textColor="@color/player_text_secondary"
         android:textSize="@dimen/player_ends_at_text_size"
         app:layout_constraintBottom_toBottomOf="@id/play_pause_container"
-        app:layout_constraintEnd_toStartOf="@id/subtitles_button"
+        app:layout_constraintEnd_toStartOf="@id/episodes_button"
         app:layout_constraintStart_toEndOf="@id/next_button"
         app:layout_constraintTop_toTopOf="@id/play_pause_container"
         tools:text="Se termine à 21:47" />
+
+    <!-- TV build: episodes of the season, shown for series only -->
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/episodes_button"
+        android:layout_width="@dimen/player_button_size"
+        android:layout_height="@dimen/player_button_size"
+        android:layout_marginEnd="@dimen/player_button_spacing"
+        android:background="@drawable/player_button_background"
+        android:contentDescription="@string/player_episodes"
+        android:nextFocusDown="@id/exo_progress"
+        android:nextFocusLeft="@id/next_button"
+        android:nextFocusRight="@id/subtitles_button"
+        android:nextFocusUp="@id/next_up_play_button"
+        android:padding="@dimen/player_button_padding"
+        android:src="@drawable/ic_episodes_white_24dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/play_pause_container"
+        app:layout_constraintEnd_toStartOf="@id/subtitles_button"
+        app:layout_constraintTop_toTopOf="@id/play_pause_container"
+        app:tint="@color/player_button_content" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/subtitles_button"
@@ -146,7 +166,7 @@
         android:layout_marginEnd="@dimen/player_button_spacing"
         android:background="@drawable/player_button_background"
         android:nextFocusDown="@id/exo_progress"
-        android:nextFocusLeft="@id/next_button"
+        android:nextFocusLeft="@id/episodes_button"
         android:nextFocusRight="@id/audio_streams_button"
         android:nextFocusUp="@id/next_up_play_button"
         android:padding="@dimen/player_button_padding"

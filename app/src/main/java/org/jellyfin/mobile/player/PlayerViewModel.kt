@@ -80,8 +80,8 @@ import org.jellyfin.sdk.api.operations.DisplayPreferencesApi
 import org.jellyfin.sdk.api.operations.HlsSegmentApi
 import org.jellyfin.sdk.api.operations.PlayStateApi
 import org.jellyfin.sdk.api.operations.UserApi
-import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.PlayMethod
@@ -706,6 +706,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             }
             // Rewind to start of track if not at the start already
             else -> player.seekTo(0)
+        }
+    }
+
+    /** TV build: play an episode chosen in the list, the position of the one being left is saved first. */
+    fun playEpisode(episode: BaseItemDto, season: List<BaseItemDto>) {
+        viewModelScope.launch {
+            val state = getStateAndPause() ?: return@launch
+            reportPlaybackStop()
+            if (!queueManager.playEpisode(episode, season) && state.playWhenReady) play()
         }
     }
 
