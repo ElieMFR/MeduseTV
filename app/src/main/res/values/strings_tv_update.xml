@@ -11,6 +11,11 @@
     <string name="tv_update_install">Installer</string>
     <string name="tv_update_later">Plus tard</string>
     <string name="tv_update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="tv_update_downloading_percent">Téléchargement : %1$d %%</string>
+    <string name="tv_update_download_failed">Le téléchargement a échoué. Vérifiez la connexion puis réessayez.</string>
+    <string name="tv_update_wait">Patientez…</string>
+    <string name="tv_update_retry">Réessayer</string>
+    <string name="tv_update_cancel">Annuler</string>
     <string name="tv_update_allow_install">Autorisez Méduse TV à installer des applications, puis relancez la mise à jour</string>
     <string name="tv_update_up_to_date">Méduse TV est à jour</string>
     <string name="tv_update_check_failed">Impossible de vérifier ou télécharger la mise à jour</string>

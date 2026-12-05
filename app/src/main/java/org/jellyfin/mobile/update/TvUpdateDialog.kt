@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
@@ -59,6 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
@@ -66,27 +70,57 @@ import org.jellyfin.mobile.ui.screens.connect.AccentViolet
 import org.jellyfin.mobile.ui.screens.connect.ConnectBackground
 import org.jellyfin.mobile.ui.utils.AppTheme
 import org.jellyfin.mobile.ui.utils.tvFocusRing
+import timber.log.Timber
 import java.util.Locale
 
 /** Fenêtre « nouvelle version », aux couleurs de l'écran d'adresse du serveur. Retour équivaut à « Plus tard ». */
-fun showTvUpdateDialog(activity: AppCompatActivity, release: TvUpdateChecker.Release, onInstall: () -> Unit) {
+fun showTvUpdateDialog(
+    activity: AppCompatActivity,
+    release: TvUpdateChecker.Release,
+    updater: TvUpdateChecker,
+    startNow: Boolean,
+) {
     // ComponentDialog fournit à Compose le cycle de vie qu'un AlertDialog n'a pas
     val dialog = ComponentDialog(activity, android.R.style.Theme_Translucent_NoTitleBar)
     val observer = object : DefaultLifecycleObserver {
         override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
     }
     activity.lifecycle.addObserver(observer)
-    dialog.setOnDismissListener { activity.lifecycle.removeObserver(observer) }
+    val state = mutableStateOf<DownloadState>(DownloadState.Idle)
+    var download: Job? = null
+    // Fermer la fenêtre (Annuler ou Retour) annule le téléchargement en cours
+    dialog.setOnDismissListener {
+        download?.cancel()
+        activity.lifecycle.removeObserver(observer)
+    }
+    val install = install@{
+        if (download?.isActive == true) return@install
+        if (updater.askInstallPermission(release)) {
+            dialog.dismiss()
+            return@install
+        }
+        state.value = DownloadState.Running(null)
+        download = activity.lifecycleScope.launch {
+            try {
+                val file = updater.fetchApk(release) { state.value = DownloadState.Running(it) }
+                updater.install(file)
+                dialog.dismiss()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Update download failed")
+                state.value = DownloadState.Failed
+            }
+        }
+    }
     dialog.setContentView(
         ComposeView(activity).apply {
             setContent {
                 AppTheme {
                     UpdateContent(
                         release = release,
-                        onInstall = {
-                            dialog.dismiss()
-                            onInstall()
-                        },
+                        download = state.value,
+                        onInstall = install,
                         onLater = dialog::dismiss,
                     )
                 }
@@ -94,10 +128,23 @@ fun showTvUpdateDialog(activity: AppCompatActivity, release: TvUpdateChecker.Rel
         },
     )
     dialog.show()
+    if (startNow) install()
+}
+
+/** Ce que la fenêtre affiche sous la version : rien, l'avancement ou l'échec */
+private sealed interface DownloadState {
+    object Idle : DownloadState
+    data class Running(val percent: Int?) : DownloadState
+    object Failed : DownloadState
 }
 
 @Composable
-private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Unit, onLater: () -> Unit) {
+private fun UpdateContent(
+    release: TvUpdateChecker.Release,
+    download: DownloadState,
+    onInstall: () -> Unit,
+    onLater: () -> Unit,
+) {
     val notes = remember(release) { parseReleaseNotes(release.notes) }
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -150,22 +197,8 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DialogButton(
-                        text = stringResource(R.string.tv_update_install),
-                        primary = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .focusRequester(installFocus),
-                        onClick = onInstall,
-                    )
-                    DialogButton(
-                        text = stringResource(R.string.tv_update_later),
-                        primary = false,
-                        modifier = Modifier.weight(1f),
-                        onClick = onLater,
-                    )
-                }
+                DownloadStatus(download)
+                UpdateButtons(download, installFocus, onInstall, onLater)
             }
             Box(
                 modifier = Modifier
@@ -208,6 +241,83 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                 }
             }
         }
+    }
+}
+
+/** Les deux boutons, dont le libellé suit l'état du téléchargement */
+@Composable
+private fun UpdateButtons(
+    download: DownloadState,
+    installFocus: FocusRequester,
+    onInstall: () -> Unit,
+    onLater: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Pendant le téléchargement ce bouton garde la sélection et ne fait rien :
+        // un second appui sur OK n'annule pas
+        DialogButton(
+            text = stringResource(
+                when (download) {
+                    DownloadState.Idle -> R.string.tv_update_install
+                    is DownloadState.Running -> R.string.tv_update_wait
+                    DownloadState.Failed -> R.string.tv_update_retry
+                },
+            ),
+            primary = true,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(installFocus),
+            onClick = onInstall,
+        )
+        DialogButton(
+            text = stringResource(
+                if (download is DownloadState.Running) {
+                    R.string.tv_update_cancel
+                } else {
+                    R.string.tv_update_later
+                },
+            ),
+            primary = false,
+            modifier = Modifier.weight(1f),
+            onClick = onLater,
+        )
+    }
+}
+
+/** Barre d'avancement pendant le téléchargement, message s'il a échoué */
+@Composable
+private fun DownloadStatus(download: DownloadState) {
+    val modifier = Modifier
+        .fillMaxWidth()
+        .padding(bottom = 16.dp)
+    when (download) {
+        DownloadState.Idle -> Unit
+        is DownloadState.Running -> Column(modifier = modifier) {
+            val percent = download.percent
+            Text(
+                text = if (percent == null) {
+                    stringResource(R.string.tv_update_downloading)
+                } else {
+                    stringResource(R.string.tv_update_downloading_percent, percent)
+                },
+                fontSize = 15.sp,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            val bar = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+            if (percent == null) {
+                LinearProgressIndicator(modifier = bar, color = HeadingText)
+            } else {
+                LinearProgressIndicator(progress = percent / 100f, modifier = bar, color = HeadingText)
+            }
+        }
+        DownloadState.Failed -> Text(
+            text = stringResource(R.string.tv_update_download_failed),
+            color = ErrorText,
+            fontSize = 15.sp,
+            modifier = modifier,
+        )
     }
 }
 
@@ -304,3 +414,4 @@ private val BorderColor = Color(0xFF475569)
 private val SecondaryButton = Color(0xFF1E293B)
 private val MutedText = Color(0xFF94A3B8)
 private val HeadingText = Color(0xFFA5B4FC)
+private val ErrorText = Color(0xFFFCA5A5)

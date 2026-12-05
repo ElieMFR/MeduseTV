@@ -9,7 +9,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -83,55 +86,48 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         )
     }
 
-    private fun showUpdateDialog(release: Release) {
+    private fun showUpdateDialog(release: Release, startNow: Boolean = false) {
         if (activity.isFinishing) return
-        showTvUpdateDialog(activity, release) { downloadAndInstall(release) }
+        showTvUpdateDialog(activity, release, this, startNow)
     }
 
-    private fun downloadAndInstall(release: Release) {
-        if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) {
-            // Android 8+ : l'utilisateur autorise une fois l'appli à installer des paquets,
-            // la mise à jour reprend à son retour (voir resumePending)
-            pendingRelease = release
-            toast(R.string.tv_update_allow_install)
-            try {
-                activity.startActivity(
-                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
-                )
-            } catch (e: ActivityNotFoundException) {
-                Timber.e(e)
-            }
-            return
+    /** @return vrai s'il faut d'abord autoriser l'installation : l'écran d'autorisation est alors ouvert */
+    internal fun askInstallPermission(release: Release): Boolean {
+        if (!AndroidVersion.isAtLeastO || activity.packageManager.canRequestPackageInstalls()) return false
+        // Android 8+ : l'utilisateur autorise une fois l'appli à installer des paquets,
+        // la mise à jour reprend à son retour (voir resumePending)
+        pendingRelease = release
+        toast(R.string.tv_update_allow_install)
+        try {
+            activity.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
+            )
+        } catch (e: ActivityNotFoundException) {
+            Timber.e(e)
         }
-        // Deux vérifications lancées coup sur coup : un seul téléchargement à la fois
-        if (downloading) return
-        downloading = true
-        toast(R.string.tv_update_downloading)
-        activity.lifecycleScope.launch {
-            val file = try {
-                withContext(Dispatchers.IO) { download(release.apkUrl, release.apkSize) }
-            } catch (e: Exception) {
-                Timber.e(e, "Update download failed")
-                toast(R.string.tv_update_check_failed)
-                return@launch
-            } finally {
-                downloading = false
-            }
-            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update-provider", file)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            try {
-                activity.startActivity(intent)
-            } catch (e: ActivityNotFoundException) {
-                Timber.e(e)
-                toast(R.string.tv_update_check_failed)
-            }
-        }
+        return true
     }
 
-    private fun download(url: String, expectedSize: Long): File {
+    /** Télécharge l'APK de [release]. [onPercent] est appelée hors du fil principal. */
+    internal suspend fun fetchApk(release: Release, onPercent: (Int) -> Unit): File =
+        // Deux fenêtres ouvertes coup sur coup : un seul téléchargement à la fois
+        downloadLock.withLock {
+            withContext(Dispatchers.IO) {
+                download(release.apkUrl, release.apkSize, { ensureActive() }, onPercent)
+            }
+        }
+
+    /** Ouvre l'installeur du système sur l'APK téléchargé */
+    internal fun install(file: File) {
+        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update-provider", file)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        activity.startActivity(intent)
+    }
+
+    private fun download(url: String, expectedSize: Long, checkActive: () -> Unit, onPercent: (Int) -> Unit): File {
         val dir = File(activity.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach(File::delete)
         val file = File(dir, "update.apk")
@@ -139,7 +135,10 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         try {
             // Une page d'erreur ou une redirection non suivie ne doit pas devenir update.apk
             check(connection.responseCode == HttpURLConnection.HTTP_OK) { "HTTP ${connection.responseCode}" }
-            connection.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+            val total = if (expectedSize > 0) expectedSize else connection.contentLength.toLong()
+            connection.inputStream.use { input ->
+                file.outputStream().use { copyWithProgress(input, it, total, checkActive, onPercent) }
+            }
         } finally {
             connection.disconnect()
         }
@@ -176,8 +175,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     companion object {
         private const val TIMEOUT_MS = 15_000
 
-        @Volatile
-        private var downloading = false
+        private val downloadLock = Mutex()
 
         /** Mise à jour en attente de l'autorisation « applis inconnues » */
         private var pendingRelease: Release? = null
@@ -187,7 +185,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             val release = pendingRelease ?: return
             if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) return
             pendingRelease = null
-            TvUpdateChecker(activity).downloadAndInstall(release)
+            TvUpdateChecker(activity).showUpdateDialog(release, startNow = true)
         }
 
         /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
