@@ -6,7 +6,8 @@
     <string name="tv_update_installed_version">Version installée</string>
     <string name="tv_update_size">Taille</string>
     <string name="tv_update_megabytes">%1$s Mo</string>
-    <string name="tv_update_scroll_hint">Haut et Bas pour faire défiler</string>
+    <string name="tv_update_scroll_more">▼ Bas : lire la suite</string>
+    <string name="tv_update_scroll_back">▲ Haut : revenir au début</string>
     <string name="tv_update_install">Installer</string>
     <string name="tv_update_later">Plus tard</string>
     <string name="tv_update_downloading">Téléchargement de la mise à jour…</string>

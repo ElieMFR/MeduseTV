@@ -4,6 +4,7 @@ import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +27,20 @@ import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -169,24 +179,56 @@ private fun UpdateContent(release: TvUpdateChecker.Release, onInstall: () -> Uni
                     .fillMaxHeight()
                     .padding(start = 32.dp),
             ) {
-                Column(
+                // Un fondu en bas et une barre à droite montrent qu'il reste du texte et où l'on en est
+                Box(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(scrollState),
+                        .scrollIndicators(scrollState),
                 ) {
-                    notes.forEach { NoteRow(it) }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scrollState)
+                            .padding(end = 20.dp),
+                    ) {
+                        notes.forEach { NoteRow(it) }
+                    }
                 }
                 if (scrollState.maxValue > 0 && scrollState.maxValue < Int.MAX_VALUE) {
+                    val more = scrollState.value < scrollState.maxValue
                     Text(
-                        text = stringResource(R.string.tv_update_scroll_hint),
-                        color = MutedText,
-                        fontSize = 12.sp,
+                        text = stringResource(
+                            if (more) R.string.tv_update_scroll_more else R.string.tv_update_scroll_back,
+                        ),
+                        color = HeadingText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
         }
     }
+}
+
+/** Dessine la barre de défilement et, tant qu'il reste du texte, le fondu du bas */
+private fun Modifier.scrollIndicators(scrollState: ScrollState): Modifier = drawWithContent {
+    drawContent()
+    val thumb = scrollThumb(scrollState.value, scrollState.maxValue, size.height) ?: return@drawWithContent
+    val barWidth = 6.dp.toPx()
+    val barLeft = size.width - barWidth
+    val corner = CornerRadius(barWidth / 2)
+    if (scrollState.value < scrollState.maxValue) {
+        val fadeTop = size.height - 56.dp.toPx()
+        drawRect(
+            brush = Brush.verticalGradient(listOf(Color.Transparent, ConnectBackground), fadeTop, size.height),
+            topLeft = Offset(0f, fadeTop),
+            size = Size(barLeft, size.height - fadeTop),
+        )
+    }
+    val thumbTop = Offset(barLeft, thumb.start * size.height)
+    drawRoundRect(SecondaryButton, Offset(barLeft, 0f), Size(barWidth, size.height), corner)
+    drawRoundRect(HeadingText, thumbTop, Size(barWidth, thumb.size * size.height), corner)
 }
 
 /** Ligne « libellé : valeur » de la colonne de gauche, valeurs alignées à droite */
@@ -232,15 +274,23 @@ private fun NoteRow(line: NoteLine) {
 
 @Composable
 private fun DialogButton(text: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    // Le bouton sélectionné se voit de loin : fond blanc et texte noir
+    var focused by remember { mutableStateOf(false) }
+    val background = when {
+        focused -> Color.White
+        primary -> AccentViolet
+        else -> SecondaryButton
+    }
     TextButton(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = 48.dp)
+            .onFocusChanged { focused = it.hasFocus }
             .tvFocusRing(),
-        border = if (primary) null else BorderStroke(1.dp, BorderColor),
+        border = if (primary || focused) null else BorderStroke(1.dp, BorderColor),
         colors = ButtonDefaults.textButtonColors(
-            backgroundColor = if (primary) AccentViolet else SecondaryButton,
-            contentColor = Color.White,
+            backgroundColor = background,
+            contentColor = if (focused) Color.Black else Color.White,
         ),
     ) {
         Text(text = text)
