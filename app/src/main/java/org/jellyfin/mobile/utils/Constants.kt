@@ -8,7 +8,8 @@ import org.jellyfin.mobile.BuildConfig
 @Suppress("MagicNumber")
 object Constants {
     // App Info
-    const val APP_INFO_NAME = "Jellyfin for Android"
+    // TV build: name shown in the server dashboard. Plain ASCII only, it travels in HTTP headers
+    const val APP_INFO_NAME = "Meduse TV"
     const val APP_INFO_VERSION: String = BuildConfig.VERSION_NAME
 
     // Webapp constants
