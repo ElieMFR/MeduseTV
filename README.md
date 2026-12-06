@@ -1,9 +1,9 @@
-# Jellyfin Web TV
+# Méduse TV
 
-Jellyfin sur Android TV, à la télécommande, avec les plugins et le thème du serveur.
+Méduse TV est Jellyfin sur Android TV, à la télécommande, avec les plugins et le thème du serveur.
 
 L'appli affiche l'interface web de votre serveur, comme un navigateur. Les plugins et thèmes qui la modifient (carrousel,
-notifications, thème…) y fonctionnent, contrairement à l'appli Jellyfin Android TV officielle. Elle reprend
+notifications, thème…) y fonctionnent, contrairement à l'appli Jellyfin Android TV officielle. C'est un fork de
 [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android).
 
 ## Ce qu'elle apporte
