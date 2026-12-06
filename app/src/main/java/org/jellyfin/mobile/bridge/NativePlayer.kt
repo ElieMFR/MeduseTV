@@ -23,6 +23,11 @@ class NativePlayer(
     @JavascriptInterface
     fun isEnabled() = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
 
+    /** TV build: with the web player selected, 4K videos are handed to the integrated player unless turned off. */
+    @JavascriptInterface
+    fun handlesUltraHd() =
+        appPreferences.videoPlayerType == VideoPlayerType.WEB_PLAYER && appPreferences.integratedPlayerForUltraHd
+
     @JavascriptInterface
     fun loadPlayer(playOptionsRaw: String, preferencesRaw: String) {
         val playOptions = PlayOptions.fromJson(playOptionsRaw) ?: return

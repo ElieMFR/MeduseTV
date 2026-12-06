@@ -67,6 +67,10 @@ class AppPreferences(context: Context) {
     val videoPlayerType: String
         get() = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, VideoPlayerType.WEB_PLAYER)!!
 
+    /** TV build */
+    val integratedPlayerForUltraHd: Boolean
+        get() = sharedPreferences.getBoolean(Constants.PREF_TV_INTEGRATED_FOR_ULTRA_HD, true)
+
     val exoPlayerStartLandscapeVideoInLandscape: Boolean
         get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE, false)
 

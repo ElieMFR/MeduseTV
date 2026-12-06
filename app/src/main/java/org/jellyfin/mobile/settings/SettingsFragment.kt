@@ -45,6 +45,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
 
     private val settingsAdapter: PreferencesAdapter by lazy { PreferencesAdapter(buildSettingsScreen()) }
+    private lateinit var ultraHdPreference: Preference
     private lateinit var startLandscapeVideoInLandscapePreference: CheckBoxPreference
     private lateinit var swipeGesturesPreference: CheckBoxPreference
     private lateinit var pressSpeedUpPreference: CheckBoxPreference
@@ -165,6 +166,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             titleRes = R.string.pref_video_player_type_title
             initialSelection = VideoPlayerType.WEB_PLAYER
             defaultOnSelectionChange { selection ->
+                ultraHdPreference.enabled = selection == VideoPlayerType.WEB_PLAYER
                 startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 rememberBrightnessPreference.enabled = selection == VideoPlayerType.EXO_PLAYER && swipeGesturesPreference.checked
@@ -174,6 +176,14 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
             }
+        }
+        // TV build: the web player drops many frames on 4K videos on TV boxes
+        ultraHdPreference = checkBox(Constants.PREF_TV_INTEGRATED_FOR_ULTRA_HD) {
+            titleRes = R.string.pref_tv_integrated_for_ultra_hd
+            summaryRes = R.string.pref_tv_integrated_for_ultra_hd_summary_off
+            summaryOnRes = R.string.pref_tv_integrated_for_ultra_hd_summary_on
+            enabled = appPreferences.videoPlayerType == VideoPlayerType.WEB_PLAYER
+            defaultValue = true
         }
         startLandscapeVideoInLandscapePreference = checkBox(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE) {
             visible = false // TV build: phone only (notification, touch gestures, downloads)

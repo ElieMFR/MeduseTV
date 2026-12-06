@@ -88,6 +88,9 @@
     <string name="pref_music_notification_always_dismissible_summary_on">The notification can always be dismissed, even when playing media</string>
     <string name="pref_category_video_player">Video player</string>
     <string name="pref_video_player_type_title">Video player type</string>
+    <string name="pref_tv_integrated_for_ultra_hd">4K videos in the integrated player</string>
+    <string name="pref_tv_integrated_for_ultra_hd_summary_on">4K videos open in the integrated player, which is smoother</string>
+    <string name="pref_tv_integrated_for_ultra_hd_summary_off">4K videos stay in the web player</string>
     <string name="video_player_web">Web player</string>
     <string name="video_player_integrated">Integrated player</string>
     <string name="video_player_external">External player</string>

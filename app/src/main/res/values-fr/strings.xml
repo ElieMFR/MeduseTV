@@ -34,6 +34,9 @@
     <string name="video_player_native_description">Basé sur ExoPlayer, supporte plus de formats et codecs vidéos et est mieux intégré au système d\'exploitation</string>
     <string name="video_player_web_description">Le lecteur vidéo HTML par défaut de l\'interface Web</string>
     <string name="video_player_external">Lecteur externe</string>
+    <string name="pref_tv_integrated_for_ultra_hd">Vidéos 4K dans le lecteur intégré</string>
+    <string name="pref_tv_integrated_for_ultra_hd_summary_on">Les vidéos 4K s\'ouvrent dans le lecteur intégré, plus fluide</string>
+    <string name="pref_tv_integrated_for_ultra_hd_summary_off">Les vidéos 4K restent dans le lecteur web</string>
     <string name="video_player_web">Lecteur web</string>
     <string name="pref_video_player_type_title">Type de lecteur vidéo</string>
     <string name="external_player_not_supported_yet">Suivi de lecture non supporté actuellement dans le lecteur externe. Contactez les développeurs afin de demander de l\'aide pour ajouter le support.</string>

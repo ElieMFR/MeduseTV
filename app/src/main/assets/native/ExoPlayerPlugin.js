@@ -54,9 +54,31 @@ export class ExoPlayerPlugin {
     }
 
     canPlayItem(item, playOptions) {
-        return this._nativePlayer.isEnabled() &&
+        return (this._nativePlayer.isEnabled() || this._takesOverUltraHd(item, playOptions)) &&
             playOptions.fullscreen &&
             !this.playbackManager.syncPlayEnabled;
+    }
+
+    /**
+     * TV build: with the web player selected, a 4K video is still handed to this player.
+     * Only when a playback is started: for the next item of a queue already running, the web client
+     * does not give the list again (playOptions.items) and this player could not start.
+     */
+    _takesOverUltraHd(item, playOptions) {
+        if (!Array.isArray(playOptions.items) || ['TvChannel', 'LiveTvChannel', 'Program'].includes(item.Type)) {
+            return false;
+        }
+        if (!this._nativePlayer.handlesUltraHd()) {
+            return false;
+        }
+
+        const sources = item.MediaSources || [];
+        const source = sources.find(s => s.Id === playOptions.mediaSourceId) || sources[0];
+        const streams = (source && source.MediaStreams) || item.MediaStreams || [];
+        const video = streams.find(s => s.Type === 'Video') || item;
+
+        // Width covers cinema formats (3840x1600), height covers 4:3 (2880x2160)
+        return video.Width >= 3800 || video.Height >= 2100;
     }
 
     async stop(destroyPlayer) {
