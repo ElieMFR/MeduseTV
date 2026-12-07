@@ -1,4 +1,4 @@
-# Méduse TV
+<img src="art/entete.jpg" alt="Méduse TV" width="480">
 
 Méduse TV est Jellyfin sur Android TV, à la télécommande, avec les plugins et le thème du serveur.
 
