@@ -154,4 +154,8 @@
     </plurals>
     <string name="player_episodes">Episodes</string>
     <string name="player_episodes_unavailable">Unable to load the episodes</string>
+    <string name="player_menu_audio">Audio</string>
+    <string name="player_menu_subtitles">Subtitles</string>
+    <string name="player_menu_settings">Settings</string>
+    <string name="player_episode_current">Playing</string>
 </resources>

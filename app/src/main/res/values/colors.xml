@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand and base colors -->
-    <color name="jellyfin_primary">#202020</color>
-    <color name="jellyfin_primary_dark">#101010</color>
+    <color name="jellyfin_primary">#1E2836</color>
+    <color name="jellyfin_primary_dark">#111827</color>
     <!-- Secondary -->
-    <color name="jellyfin_accent">#00a4dc</color>
+    <color name="jellyfin_accent">#775BF4</color>
 
     <!-- Launcher icon background -->
     <color name="ic_launcher_background">#0F172A</color>
@@ -13,7 +13,10 @@
     <color name="splash_fill">#fafafa</color>
 
     <!-- App colors -->
-    <color name="theme_background">#101010</color>
+    <color name="theme_background">#111827</color>
+    <!-- TV build: fenêtres et menus, aux couleurs du thème ElegantFin -->
+    <color name="theme_surface">#1E2836</color>
+    <color name="theme_surface_translucent">#F51E2836</color>
     <color name="playback_controls_background">#60000000</color>
     <!-- TV build: couleurs du lecteur, reprises du thème ElegantFin -->
     <color name="player_top_bar">#D9000000</color>

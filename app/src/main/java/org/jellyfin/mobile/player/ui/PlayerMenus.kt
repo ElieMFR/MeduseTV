@@ -39,8 +39,7 @@ class PlayerMenus(
     private val fragment: PlayerFragment,
     private val playerBinding: FragmentPlayerBinding,
     private val playerControlsBinding: ExoPlayerControlViewBinding,
-) : PopupMenu.OnDismissListener,
-    KoinComponent {
+) : KoinComponent {
 
     private val context = playerBinding.root.context
     private val qualityOptionsProvider: QualityOptionsProvider by inject()
@@ -61,6 +60,8 @@ class PlayerMenus(
     private val qualityMenu: PopupMenu = createQualityMenu()
     private val decoderMenu: PopupMenu = createDecoderMenu()
     private val settingsMenu: PopupMenu = createSettingsMenu()
+    private val bubble = PlayerBubbleMenu()
+    val isMenuShowing: Boolean get() = bubble.isShowing
     private val chapterMarkingContainer: ConstraintLayout by playerControlsBinding::chapterMarkingContainer
     private val exoProgress: DefaultTimeBar by playerControlsBinding::exoProgress
     private val seekBarContainer: View by playerControlsBinding::seekBarContainer
@@ -127,8 +128,7 @@ class PlayerMenus(
             fragment.onShowEpisodes()
         }
         audioStreamsButton.setOnClickListener {
-            fragment.suppressControllerAutoHide(true)
-            audioStreamsMenu.show()
+            open(audioStreamsMenu, audioStreamsButton, R.string.player_menu_audio)
         }
         subtitlesButton.setOnClickListener {
             when (subtitleCount) {
@@ -141,15 +141,11 @@ class PlayerMenus(
                         updateSubtitlesButton()
                     }
                 }
-                else -> {
-                    fragment.suppressControllerAutoHide(true)
-                    subtitlesMenu.show()
-                }
+                else -> open(subtitlesMenu, subtitlesButton, R.string.player_menu_subtitles)
             }
         }
         settingsButton.setOnClickListener {
-            fragment.suppressControllerAutoHide(true)
-            settingsMenu.show()
+            open(settingsMenu, settingsButton, R.string.player_menu_settings, ::currentSetting)
         }
         playbackInfo.setOnClickListener {
             dismissPlaybackInfo()
@@ -285,7 +281,6 @@ class PlayerMenus(
             }
             true
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     private fun createAudioStreamsMenu() = PopupMenu(context, audioStreamsButton).apply {
@@ -298,7 +293,6 @@ class PlayerMenus(
             fragment.onAudioTrackSelected(clickedItem.itemId) {}
             true
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     private fun createSpeedMenu() = PopupMenu(context, settingsButton).apply {
@@ -312,7 +306,6 @@ class PlayerMenus(
                 if (success) clickedItem.isChecked = true
             }
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     private fun createQualityMenu() = PopupMenu(context, settingsButton).apply {
@@ -323,7 +316,6 @@ class PlayerMenus(
             }
             true
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     private fun createDecoderMenu() = PopupMenu(context, settingsButton).apply {
@@ -347,7 +339,6 @@ class PlayerMenus(
             clickedItem.isChecked = true
             true
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     /** TV build: speed, quality, decoder and playback info are gathered behind the settings button. */
@@ -363,23 +354,51 @@ class PlayerMenus(
             settingsButton.post { openSetting(clickedItem.itemId) }
             true
         }
-        setOnDismissListener(this@PlayerMenus)
     }
 
     private fun openSetting(setting: Int) {
-        val submenu = when (setting) {
-            R.string.menu_item_speed -> speedMenu
-            R.string.menu_item_quality -> qualityMenu
-            R.string.menu_item_decoder -> decoderMenu
-            else -> null
-        }
+        val submenu = submenuOf(setting)
         if (submenu == null) {
             playbackInfo.isVisible = !playbackInfo.isVisible
         } else {
-            fragment.suppressControllerAutoHide(true)
-            submenu.show()
+            open(submenu, settingsButton, setting)
         }
     }
+
+    private fun submenuOf(setting: Int): PopupMenu? = when (setting) {
+        R.string.menu_item_speed -> speedMenu
+        R.string.menu_item_quality -> qualityMenu
+        R.string.menu_item_decoder -> decoderMenu
+        else -> null
+    }
+
+    private fun currentSetting(item: MenuItem): CharSequence =
+        submenuOf(item.itemId)?.menu?.checkedTitle() ?: ""
+
+    /** The Android menu only keeps the lines and their choice, the bubble shows them. */
+    private fun open(
+        popup: PopupMenu,
+        anchor: View,
+        @StringRes title: Int,
+        value: (MenuItem) -> CharSequence = { "" },
+    ) {
+        fragment.suppressControllerAutoHide(true)
+        val rows = popup.menu.bubbleRows(value)
+        bubble.show(anchor, context.getString(title), rows, onDismiss = ::onMenuDismissed) { id ->
+            popup.menu.performIdentifierAction(id, 0)
+        }
+    }
+
+    fun showEpisodes(title: CharSequence, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+        val rows = labels.mapIndexed { index, label ->
+            val playing = index == current
+            val value = if (playing) context.getString(R.string.player_episode_current) else ""
+            BubbleRow(index, label, value, playing)
+        }
+        bubble.show(episodesButton, title, rows, wide = true, onDismiss = ::onMenuDismissed, onPick = onPick)
+    }
+
+    fun dismissMenu() = bubble.dismiss()
 
     fun updatedSelectedDecoder(type: DecoderType) {
         decoderMenu.menu.findItem(type.ordinal).isChecked = true
@@ -447,7 +466,7 @@ class PlayerMenus(
     /** Hides the playback information, false when it was not shown. */
     fun dismissPlaybackInfo(): Boolean = playbackInfo.isVisible.also { playbackInfo.isVisible = false }
 
-    override fun onDismiss(menu: PopupMenu) {
+    private fun onMenuDismissed() {
         fragment.suppressControllerAutoHide(false)
         fragment.onPopupDismissed()
     }

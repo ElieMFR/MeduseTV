@@ -41,4 +41,10 @@
     <dimen name="exo_chapter_marking_width">3dp</dimen>
     <dimen name="exo_chapter_marking_height">6dp</dimen>
     <dimen name="trickplay_thumbnail_height">160dp</dimen>
+
+    <!-- TV build: menus du lecteur intégré -->
+    <dimen name="player_bubble_width">300dp</dimen>
+    <dimen name="player_bubble_width_wide">420dp</dimen>
+    <dimen name="player_bubble_gap">8dp</dimen>
+    <dimen name="player_bubble_top_margin">24dp</dimen>
 </resources>

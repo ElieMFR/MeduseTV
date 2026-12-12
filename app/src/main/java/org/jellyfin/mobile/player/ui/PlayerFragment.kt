@@ -15,7 +15,6 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.Button
 import android.widget.ImageButton
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -406,12 +405,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.updateDecoderType(type)
     }
 
-    private var episodesDialog: AlertDialog? = null
     private var episodesJob: Job? = null
 
     /** TV build: episodes of the season, the one being played is selected when the list opens. */
     fun onShowEpisodes() {
-        if (episodesJob?.isActive == true || episodesDialog?.isShowing == true) return
+        if (episodesJob?.isActive == true || playerMenus?.isMenuShowing == true) return
         suppressControllerAutoHide(true)
         episodesJob = lifecycleScope.launch {
             val episodes = viewModel.queueManager.getSeasonEpisodes()
@@ -424,19 +422,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
             val current = episodes.indexOfFirst { it.id == currentId }
             val labels = episodes.map { episodeLabel(it.indexNumber, it.name, it.userData?.played == true) }
-            episodesDialog = AlertDialog.Builder(context)
-                .setTitle(episodes.first().seasonName ?: getString(R.string.player_episodes))
-                .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, index ->
-                    dialog.dismiss()
-                    if (index != current) viewModel.playEpisode(episodes[index], episodes)
-                }
-                .setOnDismissListener {
-                    if (_playerBinding != null) {
-                        suppressControllerAutoHide(false)
-                        onPopupDismissed()
-                    }
-                }
-                .show()
+            playerMenus?.showEpisodes(
+                title = episodes.first().seasonName ?: getString(R.string.player_episodes),
+                labels = labels,
+                current = current,
+            ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }
         }
     }
 
@@ -530,8 +520,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         super.onDestroyView()
         restoreWebViewFocus()
         episodesJob?.cancel()
-        episodesDialog?.dismiss()
-        episodesDialog = null
+        playerMenus?.dismissMenu()
 
         playerView.viewTreeObserver.removeOnGlobalFocusChangeListener(backArrowReturn)
 
