@@ -86,9 +86,7 @@ val applicationModule = module {
         val context: Context = get()
         val apiClient: ApiClient = get()
 
-        val baseDataSourceFactory = DefaultHttpDataSource.Factory().apply {
-            setUserAgent(Util.getUserAgent(context, Constants.APP_INFO_NAME))
-        }
+        val baseDataSourceFactory = playerHttpDataSourceFactory(Util.getUserAgent(context, Constants.APP_INFO_NAME))
 
         val dataSourceFactory = DefaultDataSource.Factory(context, baseDataSourceFactory)
 
@@ -128,3 +126,12 @@ val applicationModule = module {
         DefaultMediaSourceFactory(get<DataSource.Factory>(), extractorsFactory)
     }
 }
+
+/**
+ * Source des flux lus par le lecteur intégré. « no-store » les tient hors du cache disque des images, installé pour
+ * toute l'appli : sans lui la vidéo entière y était recopiée pendant la lecture.
+ */
+internal fun playerHttpDataSourceFactory(userAgent: String): DefaultHttpDataSource.Factory =
+    DefaultHttpDataSource.Factory()
+        .setUserAgent(userAgent)
+        .setDefaultRequestProperties(mapOf("Cache-Control" to "no-store"))
