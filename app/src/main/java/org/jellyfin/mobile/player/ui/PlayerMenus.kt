@@ -128,7 +128,7 @@ class PlayerMenus(
             fragment.onShowEpisodes()
         }
         audioStreamsButton.setOnClickListener {
-            open(audioStreamsMenu, audioStreamsButton, R.string.player_menu_audio)
+            open(audioStreamsMenu, audioStreamsButton, R.string.player_menu_audio, wide = true)
         }
         subtitlesButton.setOnClickListener {
             when (subtitleCount) {
@@ -141,7 +141,7 @@ class PlayerMenus(
                         updateSubtitlesButton()
                     }
                 }
-                else -> open(subtitlesMenu, subtitlesButton, R.string.player_menu_subtitles)
+                else -> open(subtitlesMenu, subtitlesButton, R.string.player_menu_subtitles, wide = true)
             }
         }
         settingsButton.setOnClickListener {
@@ -381,10 +381,11 @@ class PlayerMenus(
         anchor: View,
         @StringRes title: Int,
         value: (MenuItem) -> CharSequence = { "" },
+        wide: Boolean = false,
     ) {
         fragment.suppressControllerAutoHide(true)
         val rows = popup.menu.bubbleRows(value)
-        bubble.show(anchor, context.getString(title), rows, onDismiss = ::onMenuDismissed) { id ->
+        bubble.show(anchor, context.getString(title), rows, wide, onDismiss = ::onMenuDismissed) { id ->
             popup.menu.performIdentifierAction(id, 0)
         }
     }
