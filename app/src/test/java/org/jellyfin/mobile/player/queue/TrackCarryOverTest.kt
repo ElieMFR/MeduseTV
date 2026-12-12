@@ -8,7 +8,7 @@ import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.sdk.model.api.MediaStream
 import org.junit.jupiter.api.Test
 
-// Relevé sur la Freebox le 2026-12-13 : sous-titres français choisis, l'épisode suivant revenait en anglais
+// Relevé sur la Freebox le 2026-12-12 : sous-titres français choisis, l'épisode suivant revenait en anglais
 class TrackCarryOverTest {
     private fun stream(position: Int, lang: String, forced: Boolean = false) = mockk<MediaStream> {
         every { index } returns position
