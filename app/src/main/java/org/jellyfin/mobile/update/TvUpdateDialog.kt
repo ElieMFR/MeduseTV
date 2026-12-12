@@ -71,6 +71,7 @@ import org.jellyfin.mobile.ui.screens.connect.ConnectBackground
 import org.jellyfin.mobile.ui.utils.AppTheme
 import org.jellyfin.mobile.ui.utils.tvFocusRing
 import timber.log.Timber
+import java.io.File
 import java.util.Locale
 
 /** Fenêtre « nouvelle version », aux couleurs de l'écran d'adresse du serveur. Retour équivaut à « Plus tard ». */
@@ -95,6 +96,12 @@ fun showTvUpdateDialog(
     }
     val install = install@{
         if (download?.isActive == true) return@install
+        // Confirmation d'Android annulée : l'APK est déjà là, on la rouvre sans retélécharger
+        val ready = (state.value as? DownloadState.Ready)?.file?.takeIf { it.exists() }
+        if (ready != null) {
+            updater.install(ready)
+            return@install
+        }
         if (updater.askInstallPermission(release)) {
             dialog.dismiss()
             return@install
@@ -104,7 +111,9 @@ fun showTvUpdateDialog(
             try {
                 val file = updater.fetchApk(release) { state.value = DownloadState.Running(it) }
                 updater.install(file)
-                dialog.dismiss()
+                // La fenêtre reste derrière celle d'Android : un refus ne perd pas la mise à jour.
+                // Si l'installation réussit, Android arrête l'appli et la fenêtre disparaît avec elle.
+                state.value = DownloadState.Ready(file)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -136,6 +145,7 @@ private sealed interface DownloadState {
     object Idle : DownloadState
     data class Running(val percent: Int?) : DownloadState
     object Failed : DownloadState
+    data class Ready(val file: File) : DownloadState
 }
 
 @Composable
@@ -261,6 +271,7 @@ private fun UpdateButtons(
                     DownloadState.Idle -> R.string.tv_update_install
                     is DownloadState.Running -> R.string.tv_update_wait
                     DownloadState.Failed -> R.string.tv_update_retry
+                    is DownloadState.Ready -> R.string.tv_update_reopen
                 },
             ),
             primary = true,
@@ -291,7 +302,12 @@ private fun DownloadStatus(download: DownloadState) {
         .fillMaxWidth()
         .padding(bottom = 16.dp)
     when (download) {
-        DownloadState.Idle -> Unit
+        DownloadState.Idle, is DownloadState.Ready -> Text(
+            text = stringResource(R.string.tv_update_confirm_hint),
+            color = MutedText,
+            fontSize = 14.sp,
+            modifier = modifier,
+        )
         is DownloadState.Running -> Column(modifier = modifier) {
             val percent = download.percent
             Text(
