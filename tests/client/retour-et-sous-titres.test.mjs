@@ -171,3 +171,32 @@ test('pistes du navigateur réglées en haut de l\'écran : elles ne sont pas po
     assert.doesNotMatch(m.styles(), /text-track-container/);
     assert.match(m.styles(), /\.videoSubtitles/);
 });
+
+// Relevé sur la Freebox avec le serveur réel le 2026-12-12 : Retour sur la carte quittait la vidéo
+function lecteurAvecCarte() {
+    const m = monde();
+    let fermetures = 0;
+    m.location.hash = '#/video';
+    m.scene.carte = new m.Element({ top: 650 });
+    m.scene.carte.querySelector = (s) => (s === '.btnHide' ? {
+        click() {
+            fermetures += 1;
+            m.scene.carte.classes.add('upNextDialog-hidden');
+        },
+    } : null);
+    return { ...m, fermetures: () => fermetures };
+}
+
+test('Retour sur la carte « Épisode suivant » la ferme sans quitter la vidéo, puis Retour reprend son rôle', () => {
+    const m = lecteurAvecCarte();
+    assert.equal(m.window.TvFocus.closeTopModal(), true);
+    assert.equal(m.fermetures(), 1);
+    assert.equal(m.window.TvFocus.closeTopModal(), false);
+});
+
+test('hors du lecteur, une carte restée dans la page ne retient pas Retour', () => {
+    const m = lecteurAvecCarte();
+    m.location.hash = '#/details';
+    assert.equal(m.window.TvFocus.closeTopModal(), false);
+    assert.equal(m.fermetures(), 0);
+});

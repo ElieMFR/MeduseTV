@@ -618,6 +618,14 @@
                 target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
                 return true;
             }
+            // Carte « Épisode suivant » du lecteur web : Retour quittait la vidéo. On la cache comme son bouton,
+            // ainsi que le fait le lecteur intégré
+            const next = location.hash.startsWith('#/video')
+                && document.querySelector('.upNextContainer:not(.hide):not(.upNextDialog-hidden)');
+            if (next) {
+                next.querySelector('.btnHide')?.click();
+                return true;
+            }
             const modal = openModal();
             if (!modal) return false;
             const close = [...modal.querySelectorAll('button')].find((b) => isVisible(b)
