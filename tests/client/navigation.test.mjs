@@ -12,7 +12,8 @@ const chemin = fileURLToPath(new URL('../../app/src/main/assets/native/Navigatio
 const source = readFileSync(chemin, 'utf8').replace(/^export class /m, 'class ');
 
 // `commandes` : les commandes du lecteur web sont affichées ; `fenetre` : tvfocus.js a une fenêtre à fermer
-function monter({ page = '#/video', commandes = false, fenetre = false } = {}) {
+// `onglet` : onglet actif de l'accueil ; `historique` : il reste une page précédente
+function monter({ page = '#/video', commandes = false, fenetre = false, onglet = null, historique = true } = {}) {
     const journal = [];
     const lecteur = { commandes };
     const actif = new EventTarget();
@@ -30,10 +31,23 @@ function monter({ page = '#/video', commandes = false, fenetre = false } = {}) {
                 return fenetre;
             },
         },
-        Emby: { Page: { canGoBack: () => true, back: () => journal.push('page précédente') } },
+        Emby: { Page: { canGoBack: () => historique, back: () => journal.push('page précédente') } },
         NativeInterface: { exitApp: () => journal.push('sortie') },
     };
-    const document = { activeElement: actif, body: actif };
+    const bouton = (index) => ({
+        getAttribute: () => String(index),
+        click: () => journal.push(`onglet ${index}`),
+    });
+    const document = {
+        activeElement: actif,
+        body: actif,
+        querySelector(selecteur) {
+            if (onglet === null) return null;
+            if (selecteur === '.headerTabs .emby-tab-button-active') return bouton(onglet);
+            if (selecteur === '.headerTabs .emby-tab-button[data-index="0"]') return bouton(0);
+            return null;
+        },
+    };
     const NavigationPlugin = new Function('window', 'document', 'location', `${source}\nreturn NavigationPlugin;`)(
         window,
         document,
@@ -71,4 +85,22 @@ test('une fenêtre ouverte se ferme avant tout le reste', () => {
     const { journal, plugin } = monter({ commandes: true, fenetre: true });
     plugin.goBack();
     assert.deepEqual(journal, ['fenêtre fermée']);
+});
+
+test('accueil, onglet Favoris : Retour revient à l’onglet Accueil sans fermer l’appli', () => {
+    const { journal, plugin } = monter({ page: '#/home?tab=1', onglet: 1, historique: false });
+    plugin.goBack();
+    assert.deepEqual(journal, ['onglet 0']);
+});
+
+test('accueil, premier onglet : Retour ferme l’appli', () => {
+    const { journal, plugin } = monter({ page: '#/home', onglet: 0, historique: false });
+    plugin.goBack();
+    assert.deepEqual(journal, ['sortie']);
+});
+
+test('écran de connexion, sans onglet : Retour ferme l’appli', () => {
+    const { journal, plugin } = monter({ page: '#/login', historique: false });
+    plugin.goBack();
+    assert.deepEqual(journal, ['sortie']);
 });

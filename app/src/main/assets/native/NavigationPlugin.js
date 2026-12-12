@@ -21,8 +21,18 @@ export class NavigationPlugin {
         var appRouter = window['Emby']['Page'];
         if (appRouter.canGoBack()) {
             appRouter.back();
-        } else {
+        } else if (!this.backToFirstHomeTab()) {
             window['NativeInterface'].exitApp();
         }
+    }
+
+    // TV build: home tabs (favourites, plugin tabs) are not pages, so Back returns to the first one before leaving
+    backToFirstHomeTab() {
+        if (!location.hash.startsWith('#/home')) return false;
+        const active = document.querySelector('.headerTabs .emby-tab-button-active');
+        if (!active || active.getAttribute('data-index') === '0') return false;
+        const first = document.querySelector('.headerTabs .emby-tab-button[data-index="0"]');
+        first?.click();
+        return !!first;
     }
 }
