@@ -94,6 +94,22 @@ internal fun FragmentPlayerBinding.placeRemoteFocus() {
     }
 }
 
+/**
+ * A greyed skip button must not take the selection either: Android only moves on to the next button of the row when
+ * the targeted one cannot be focused, otherwise right stays stuck before it.
+ */
+internal fun View.showSkipAvailability(available: Boolean) {
+    isEnabled = available
+    isFocusable = available
+}
+
+/** TV build: what back closes in the player before leaving it. False when there is nothing left to close. */
+internal fun closePlayerOverlay(
+    dismissNextUp: () -> Boolean,
+    dismissPlaybackInfo: () -> Boolean,
+    hideControls: () -> Boolean,
+): Boolean = dismissNextUp() || dismissPlaybackInfo() || hideControls()
+
 /** Button reached with down from the back arrow: the one the selection came from, Pause if unknown. */
 internal fun focusBelowBackArrow(originId: Int?): Int =
     originId?.takeIf { it != View.NO_ID } ?: R.id.exo_play_pause

@@ -479,13 +479,19 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         binding.placeRemoteFocus()
     }
 
-    /** TV build: back first closes the next episode card or hides the controls, then leaves the player. */
+    /**
+     * TV build: back first closes the next episode card, the playback information or the controls,
+     * then leaves the player.
+     */
     override fun onInterceptBackPressed(): Boolean {
         if (_playerBinding == null) return false
-        if (playerMenus?.dismissNextUp() == true) return true
-        if (!playerView.isControllerFullyVisible) return false
-        playerView.hideController()
-        return true
+        return closePlayerOverlay(
+            dismissNextUp = { playerMenus?.dismissNextUp() == true },
+            dismissPlaybackInfo = { playerMenus?.dismissPlaybackInfo() == true },
+            hideControls = {
+                playerView.isControllerFullyVisible.also { shown -> if (shown) playerView.hideController() }
+            },
+        )
     }
 
     /** TV build: skip with the same steps as the web player, and make next / previous change the episode. */

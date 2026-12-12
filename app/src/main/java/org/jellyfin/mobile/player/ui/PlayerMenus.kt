@@ -160,7 +160,7 @@ class PlayerMenus(
 
     fun onQueueItemChanged(mediaSource: JellyfinMediaSource, hasNext: Boolean) {
         // previousButton is always enabled and will rewind if at the start of the queue
-        nextButton.isEnabled = hasNext
+        nextButton.showSkipAvailability(hasNext)
 
         trickplayHelper.onMediaSourceChanged(mediaSource)
 
@@ -444,9 +444,8 @@ class PlayerMenus(
 
     fun dismissNextUp(): Boolean = playerMenuHelper.nextUpCard.dismiss()
 
-    fun dismissPlaybackInfo() {
-        playbackInfo.isVisible = false
-    }
+    /** Hides the playback information, false when it was not shown. */
+    fun dismissPlaybackInfo(): Boolean = playbackInfo.isVisible.also { playbackInfo.isVisible = false }
 
     override fun onDismiss(menu: PopupMenu) {
         fragment.suppressControllerAutoHide(false)
