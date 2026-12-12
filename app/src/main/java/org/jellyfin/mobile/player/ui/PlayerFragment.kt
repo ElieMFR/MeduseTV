@@ -134,7 +134,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             // Update title and player menus
             toolbar.title = mediaSource.getName(requireContext())
             playerControlsBinding.mediaInfoText.text = mediaSource.item?.let { item ->
-                mediaInfoLine(item.productionYear, mediaSource.runTime, item.officialRating)
+                mediaInfoLine(item.productionYear, rating = item.officialRating)
             }.orEmpty()
             playerMenus?.onQueueItemChanged(mediaSource, viewModel.queueManager.hasNext())
         }

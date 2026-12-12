@@ -14,8 +14,11 @@ fun playbackEndTime(now: Long, position: Long, duration: Long, speed: Float): Lo
     return now + ((duration - position).coerceAtLeast(0) / speed.toDouble()).roundToLong()
 }
 
-/** Ligne sous la barre de temps, comme sur le lecteur web : année, durée, classification. */
-fun mediaInfoLine(year: Int?, runTime: Duration, rating: String?): String = listOfNotNull(
+/**
+ * Année, durée et classification. Sous la barre de temps, la durée est omise car déjà écrite au bout
+ * de la barre. La carte « Épisode suivant » la garde.
+ */
+fun mediaInfoLine(year: Int?, runTime: Duration = Duration.ZERO, rating: String?): String = listOfNotNull(
     year?.toString(),
     runTime.inWholeMinutes.takeIf { it > 0 }?.let { "$it min" },
     rating?.takeUnless { it.isBlank() },
