@@ -9,10 +9,6 @@
     <string name="choose_server_button_text">Vel ambætara</string>
     <string name="available_servers_title">Tøkir ambætarar</string>
     <string name="button_use_different_server">Vel ein annan ambætara</string>
-    <string name="bluetooth_permission_title">Játta Bluetooth rættindi?</string>
-    <string name="bluetooth_permission_message">Appin tørvar Bluetooth rættindi, til tess at varnast nær høvuðlurt ella hátalarir verða sambundnir slitnir frá. Á Android eru hesi rættindi lýst sum atgongd til eindir í nánd, og ávara verður at Bluetooth eindir kunnu brúkast til at sipa til núverandi staðseting. Jellyfin appin fer tó ongantíð at brúka hesi rættindi at varnast tína staðseting.</string>
-    <string name="bluetooth_permission_continue">Hald áfram</string>
-    <string name="bluetooth_permission_granted">Bluetooth rættindi vóru játtaði</string>
     <string name="wifi_only">Einans WiFi</string>
     <string name="downloading">Niðurtekur</string>
     <string name="download_no_storage_permission">Uttan goymslurættindi er ikki møguligt at niðurtaka fílar</string>

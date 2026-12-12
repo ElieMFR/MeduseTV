@@ -92,10 +92,6 @@
     <string name="menu_item_hardware_decoding">Dekodowanie sprzętowe</string>
     <string name="menu_item_software_decoding">Dekodowanie programowe</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Rozpocznij film poziomy w orientacji poziomej</string>
-    <string name="bluetooth_permission_continue">Kontynuuj</string>
-    <string name="bluetooth_permission_granted">Zgoda na korzystanie z Bluetooth została przyznana</string>
-    <string name="bluetooth_permission_title">Zezwolić na dostęp do Bluetooth?</string>
-    <string name="bluetooth_permission_message">Aby wykryć czy bezprzewodowe słuchawki i głośniki zostały rozłączone, aplikacja wymaga dostępu do Bluetooth. W systemie Android to uprawnienie jest opisywane jako dostęp do pobliskich urządzeń i ostrzega, że urządzenia Bluetooth mogą służyć do określania bieżącej lokalizacji. Jednak aplikacja Jellyfin nigdy nie użyje tej zgody do określenia Twojej lokalizacji.</string>
     <string name="wifi_only_summary">Multimedia będą pobierane wyłącznie przez Wi-Fi.</string>
     <string name="mobile_data_summary">Multimedia będą pobierane przez Wi-Fi i sieci komórkowe.</string>
     <string name="mobile_data_and_roaming_summary">Multimedia będą pobierane przez Wi-Fi, sieci komórkowe i roamingowe.</string>

@@ -101,6 +101,10 @@ class RemotePlayerService : Service(), CoroutineScope {
                     if (state == 0) webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
                 }
 
+                // Casque ou enceinte sans fil déconnecté : ce signal ne demande aucune autorisation
+                AudioManager.ACTION_AUDIO_BECOMING_NOISY ->
+                    webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
+
                 BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> {
                     val extras = intent.extras ?: return
                     val state = extras.getInt(BluetoothA2dp.EXTRA_STATE)
@@ -134,8 +138,9 @@ class RemotePlayerService : Service(), CoroutineScope {
         // Add intent filter to watch for headphone state
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_HEADSET_PLUG)
+            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
 
-            // Bluetooth related filters - needs BLUETOOTH permission
+            // Bluetooth related filters - Android 11 and older only
             addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
             addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
         }

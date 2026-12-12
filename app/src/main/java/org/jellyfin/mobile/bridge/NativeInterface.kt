@@ -117,9 +117,6 @@ class NativeInterface(private val context: Context) : KoinComponent {
         }
 
         ContextCompat.startForegroundService(context, intent)
-
-        // We may need to request bluetooth permission to react to bluetooth disconnect events
-        activityEventHandler.emit(ActivityEvent.RequestBluetoothPermission)
         return true
     }
 

@@ -11,8 +11,6 @@
     <string name="connect_button_text">ކަނެކްޓް ކޮއްލާ</string>
     <string name="choose_server_button_text">ސާވަރ ޚިޔާރު ކުރޭ</string>
     <string name="available_servers_title">ލިބެންހުރި ސާވަރތައް</string>
-    <string name="bluetooth_permission_continue">ކުރިއަށްދޭ</string>
-    <string name="bluetooth_permission_granted">ބުލޫޓޫތު ހިދުމަތުގެ ހުއްދަ ދެވިއްޖެ</string>
     <string name="network_title">ހުއްދަ ދެވިފައިވާ ނެޓްވޯކްގެ ވައްތަރުތައް</string>
     <string name="wifi_only">ހަމައެކަނި ވައިފައި</string>
     <string name="music_notification_channel">ޖެލީފިން މިއުޒިކް ޕްލޭޔަރ</string>
@@ -29,14 +27,12 @@
         <item quantity="other">%d ތަކާއި ކަނެކްޓް ވޭތޯ ބެލިއްޖެ، އެކަމަކު ކަނެކްޓެއް ނުވި.</item>
     </plurals>
     <string name="connection_error_unsupported_version_or_product">ސަޕޯޓް ނުކުރާ ވާޝަނެއް ނުވަތަ ޕްރޮޑަކްޓެއް</string>
-    <string name="bluetooth_permission_title">ބުލޫޓޫތު ބޭނުން ކުރުމުގެ ހުއްދަ ދޭނަން؟</string>
     <string name="download_no_storage_permission">ސްޓޯރޭޖްގެ ހުއްދަ ނެތި ޑައުންލޯޑެއް ނުކުރެވޭނެ</string>
     <string name="button_use_different_server">އެހެން ސާވަރ އެއް ބޭނުން ކުރޭ</string>
     <string name="downloading">ޑައުންލޯޑް ކުރަނީ</string>
     <string name="network_message">ޑާޓާ ނުވަތަ ރޯމިން ބޭނުންކޮށްގެން ޑައުންލޯޑް ކުރަން ބޭނުންތަ؟ ސާވިސްދޭ ފަރާތުން ޗާޖުކުރުން އެކަށީގެންވޭ.</string>
     <string name="dialog_web_view_not_supported_message">މި ޑިވައިސް އަކުން ވެބް ވިއު ސަޕޯޓެއް ނުކުރޭ.
 \nވެބް ވިއު ސަޕޯޓް ކުރާ އިންޕްލިމެންޓޭޝަނެއް އިންސްޓޯލް ކޮއްލާ ނޫނީ ވެބް ވިއު ސަޕޯޓް ކުރާ ޑިވައިސް އަކަށް ބަދަލުކޮއްލާ.</string>
-    <string name="bluetooth_permission_message">ވަޔަލެސް ހެޑްފޯން ނުވަތަ ސްޕީކަރ ޑިސްކަނެކްޓް ވީކަން ދެނެގަތުމަށް، މި އެޕަށް ބުލޫޓޫތު ހިދުމަތުގެ ހުއްދަ ބޭނުންވޭ. އެންޑްރޮއިޑްގައި މި ހުއްދައަށް ކިޔަނީ އެކްސަސް ޓު ނިއަރބައި ޑިވައިސަސް، އަދި ބުލޫޓޫތު ޑިވައިސްތަކުން މިހާރުގެ ލޮކޭޝަން ދެނެގަނެވޭނެ ކަމުގެ އިންޒާރު ދޭނެ. އެކަމަކު، އެއްވެސް ހާލެއްގައި ޖެލީފިން އެޕް ލޮކޭޝަން ހޯދުމަށް މި ހުއްދައިގެ ބޭނުމެއް ނުކުރާނެ.</string>
     <string name="mobile_data">މޯބައިލް ޑާޓާ</string>
     <string name="music_notification_channel_description">މިއުޒިކް ޕްލޭބެކް ކޮންޓްރޯލް ކުރުމަށް</string>
     <string name="notification_action_previous">ފަހަތަށް</string>

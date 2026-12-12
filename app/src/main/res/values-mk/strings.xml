@@ -5,8 +5,6 @@
     <string name="dialog_button_ignore">Игнорирај</string>
     <string name="host_input_hint">Домаќин</string>
     <string name="connect_button_text">Поврзете се</string>
-    <string name="bluetooth_permission_title">Дозволи пристап до Bluetooth\?</string>
-    <string name="bluetooth_permission_continue">Продолжи</string>
     <string name="network_title">Дозволени типови на мрежи</string>
     <string name="wifi_only">Само WiFi</string>
     <string name="downloading">Преземање</string>
@@ -61,8 +59,6 @@
     <string name="choose_server_button_text">Изберете сервер</string>
     <string name="available_servers_title">Достапни сервери</string>
     <string name="button_use_different_server">Користи друг сервер</string>
-    <string name="bluetooth_permission_message">За да открие кога се исклучени безжични слушалки или звучници, апликацијата бара пристап до Bluetooth. На Android, оваа дозвола е опишана како пристап до уредите во близина и предупредува дека уредите со Bluetooth може да се користат за да се открие моменталната локација. Сепак, апликацијата Jellyfin никогаш нема да ја користи оваа дозвола за да ја открие вашата локација.</string>
-    <string name="bluetooth_permission_granted">Беше дадена дозвола за Bluetooth</string>
     <string name="network_message">Дали сакате да дозволите преземањето да работи преку мобилни податоци или мрежи во роаминг? Вашиот мобилен оператор може да ви наплати за ова.</string>
     <string name="mobile_data">Мобилни податоци</string>
     <string name="mobile_data_and_roaming">Мобилни податоци и роаминг</string>

@@ -82,8 +82,6 @@
     <string name="dialog_web_view_not_supported_message">このデバイスではWebViewはサポートされていません。
 \n互換性のあるWebViewの実装をインストールするか、サポートされているデバイスに切り替えてください。</string>
     <string name="button_use_different_server">他のサーバーを使う</string>
-    <string name="bluetooth_permission_title">Bluetooth アクセスを許可しますか？</string>
-    <string name="bluetooth_permission_granted">Bluetoothの権限が付与されています</string>
     <string name="wifi_only_summary">メディアはWiFi経由でのみダウンロードされます。</string>
     <string name="mobile_data_and_roaming_summary">メディアはWiFi、モバイル、およびローミングネットワーク経由でダウンロードされます。</string>
     <string name="player_error_unspecific_exception">プレーヤーに問題が発生しました</string>
@@ -93,11 +91,9 @@
     <string name="menu_item_hardware_decoding">ハードウェアデコード</string>
     <string name="pref_subtitle_style">字幕スタイルのカスタマイズ</string>
     <string name="pref_subtitle_style_summary">Androidの設定で字幕のスタイルを変更できます</string>
-    <string name="bluetooth_permission_message">ワイヤレスヘッドフォンやスピーカーの接続が切れたことを検出するために、アプリはBluetoothへのアクセス権限を必要とします。Androidでは、この権限は近くのデバイスへのアクセスとして説明されており、Bluetoothデバイスを使用して現在の位置情報を推測できることが警告されます。ただし、Jellyfin アプリはこの権限を使用してあなたの位置情報を検出することは決してありません。</string>
     <string name="pref_exoplayer_direct_play_ass_summary">トランスコーディングを防止し、基本的なスタイルの字幕のみを表示します。有効にすると、高度な字幕スタイルは使用できません。</string>
     <string name="pref_exoplayer_direct_play_ass">直接再生時にSSA/ASS字幕を許可する</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">ランドスケープモードの動画を横向きで再生する</string>
-    <string name="bluetooth_permission_continue">続く</string>
     <string name="skip_media_segment">スキップ</string>
     <string name="view_downloads">ダウンロードをみる</string>
     <string name="thumbnail_desc">サムネール</string>

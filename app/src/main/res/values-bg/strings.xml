@@ -81,10 +81,7 @@
     <string name="dialog_web_view_not_supported_message">WebView не се поддържа от това устройство.
 \nИнсталирайте съвместима реализация на WebView или превключете към поддържано устройство.</string>
     <string name="dialog_web_view_not_supported">WebView не се поддържа</string>
-    <string name="bluetooth_permission_title">Да се разреши ли Bluetooth достъп?</string>
     <string name="external_player_mpvkt">mpvKt Плейър</string>
-    <string name="bluetooth_permission_continue">Продължи</string>
-    <string name="bluetooth_permission_granted">Разрешението за Bluetooth е предоставено</string>
     <string name="pref_subtitle_style">Персонализиране на стила на субтитрите</string>
     <string name="store_videos_in_internal_storage">Съхранявайте видеоклипове във вътрешната памет</string>
     <string name="button_use_different_server">Използвай друг сървър</string>
@@ -94,7 +91,6 @@
     <string name="downloads">Изтегляния</string>
     <string name="yes">Да</string>
     <string name="no">Не</string>
-    <string name="bluetooth_permission_message">За да открие кога безжичните слушалки или високоговорители са изключени, приложението изисква достъп до Bluetooth. На Андроид това разрешение е описано като достъп до устройства наблизо и предупреждава, че Bluetooth устройства могат да бъдат използвани за определяне на текущото местоположение. Приложението Джелифин обаче никога няма да използва това разрешение, за да открие вашето местоположение.</string>
     <string name="wifi_only_summary">Медийните файлове ще бъдат изтеглени само през WiFi.</string>
     <string name="mobile_data_and_roaming_summary">Медийните файлове ще бъдат изтеглени през WiFi, мобилни мрежи, дори и в роуминг.</string>
     <string name="menu_item_auto">Автоматично</string>

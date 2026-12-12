@@ -92,10 +92,6 @@
     <string name="pref_exoplayer_direct_play_ass_summary">Kod dönüştürmeyi önleyin ve altyazıları yalnızca temel stille gösterin. Etkinleştirilirse, gelişmiş altyazı stili kullanılamaz.</string>
     <string name="pref_subtitle_style">Altyazı biçimini özelleştir</string>
     <string name="pref_subtitle_style_summary">Altyazı stilini Android ayarlarından değiştirebilirsiniz</string>
-    <string name="bluetooth_permission_title">Bluetooth erişimine izin verilsin mi\?</string>
-    <string name="bluetooth_permission_message">Kablosuz kulaklıkların veya hoparlörlerin bağlantısının kesildiğini tespit etmek için uygulama Bluetooth erişimine ihtiyaç duyuyor. Android\'de bu izin, yakındaki cihazlara erişim olarak tanımlanır ve Bluetooth cihazlarının mevcut konumunu tespit etmek için kullanılabileceği konusunda uyarır. Ancak Jellyfin uygulaması konumunuzu tespit etmek için bu izni asla kullanmayacaktır.</string>
-    <string name="bluetooth_permission_continue">Devam et</string>
-    <string name="bluetooth_permission_granted">Bluetooth izni verildi</string>
     <string name="wifi_only_summary">Medya yalnızca kablosuz bağlantı üzerinden indirilecektir.</string>
     <string name="mobile_data_summary">Medya, kablosuz bağlantı ve mobil ağlar üzerinden indirilecektir.</string>
     <string name="mobile_data_and_roaming_summary">Medya kablosuz bağlantı, mobil ağları üzerinden ve dolaşımdayken indirilecektir.</string>

@@ -39,14 +39,6 @@ class AppPreferences(context: Context) {
             }
         }
 
-    var ignoreBluetoothPermission: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_IGNORE_BLUETOOTH_PERMISSION, false)
-        set(value) {
-            sharedPreferences.edit {
-                putBoolean(Constants.PREF_IGNORE_BLUETOOTH_PERMISSION, value)
-            }
-        }
-
     /**
      * The actions to take for each media segment type. Managed by the MediaSegmentRepository.
      */

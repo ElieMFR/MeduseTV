@@ -58,8 +58,6 @@
 \nĮdiekite suderinamą WebView realizaciją arba pereikite prie palaikomo įrenginio.</string>
     <string name="dialog_web_view_not_supported">WebView nepalaikomas</string>
     <string name="connection_error_unsupported_version_or_product">Nepalaikoma versija ar produktas</string>
-    <string name="bluetooth_permission_continue">Tęsti</string>
-    <string name="bluetooth_permission_granted">Bluetooth prieiga suteikta</string>
     <string name="player_error_unspecific_exception">Kažkas atsitiko grotuvui</string>
     <string name="button_use_different_server">Naudoti kitą serverį</string>
     <string name="connection_error_cannot_connect">Nepavyko prisijungti.
@@ -74,8 +72,6 @@
         <item quantity="other">Bandyta %d netinkamų kandidatų įvesčiai.</item>
     </plurals>
     <string name="menu_item_hardware_decoding">Aparatūrinis dekodavimas</string>
-    <string name="bluetooth_permission_title">Leisti Bluetooth prieigą?</string>
-    <string name="bluetooth_permission_message">Programa reikalauja Bluetooth prieigos, kad atpažinti kada atjungiamos bevielės ausinės ar garsiakalbiai. Android operacinėje sistemoje, tai vadinama prieiga prie artimų įrenginių, bei joje įspėjama, kad Bluetooth įrenginiai gali būti naudojami gauti dabartinę lokaciją. Jellyfin programa niekada nenaudos šios prieigos aptikti lokaciją.</string>
     <string name="menu_item_auto">Automatiškai</string>
     <string name="video_player_native_description">Remiantis ExoPlayer, palaikoma daugiau vaizdo įrašų formatų ir kodekų, jis labiau integruotas į operacinę sistemą</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Paleisti horizontaliojo režimo vaizdo įrašus horizontalia orientacija</string>

@@ -91,10 +91,6 @@
     <string name="pref_subtitle_style">Personalitza l\'estil dels subtítols</string>
     <string name="pref_subtitle_style_summary">Podeu canviar l\'estil dels subtítols a la configuració d\'Android</string>
     <string name="pref_download_location">Ubicació de les descàrregues</string>
-    <string name="bluetooth_permission_continue">Continua</string>
-    <string name="bluetooth_permission_title">Autoritzeu la connexió via Bluetooth?</string>
-    <string name="bluetooth_permission_granted">S\'ha concedit el permís Bluetooth</string>
-    <string name="bluetooth_permission_message">L\'aplicació necessita accés a Bluetooth per a detectar quan els auriculars o altaveus sense fils estan desconnectats. A Android, aquest permís es descriu com a accés a dispositius propers, i adverteix que els dispositius Bluetooth podrien ser utilitzats per a inferir la localització actual. Tot i això, l\'aplicació Jellyfin mai farà servir aquest permís per a detectar la seva ubicació.</string>
     <string name="wifi_only_summary">Els continguts multimèdia només es baixaran mitjançant wifi.</string>
     <string name="mobile_data_summary">Els continguts multimèdia es descarregaran mitjançant wifi i xarxes mòbils.</string>
     <string name="mobile_data_and_roaming_summary">Els continguts multimèdia es descarregaran mitjançant wifi, xarxes mòbils i d\'itinerància.</string>

@@ -26,10 +26,6 @@
     <string name="choose_server_button_text">Сервер сонгох</string>
     <string name="available_servers_title">Боломжит серверүүд</string>
     <string name="button_use_different_server">Өөр сервер ашиглах</string>
-    <string name="bluetooth_permission_title">Bluetooth-г зөвшөөрөх үү?</string>
-    <string name="bluetooth_permission_message">Утасгүй чихэвч эсвэл чанга яригч салсаныг илрүүлэхийн тулд програмд Bluetooth-д нэвтрэх эрх шаардлагатай. Android-д энэ эрхийг ойролцоох төхөөрөмжүүдэд нэвтрэх эрх гэж тодорхойлдог бөгөөд Bluetooth төхөөрөмжүүдийг ашиглан одоогийн байршлыг тодорхойлж болзошгүй гэж анхааруулдаг. Гэсэн ч Jellyfin аппликейшн энэ эрхийг таны байршлыг илрүүлэхэд ашиглахгүй.</string>
-    <string name="bluetooth_permission_continue">Үргэлжлүүлэх</string>
-    <string name="bluetooth_permission_granted">Bluetooth-д нэвтрэх эрх олгогдсон</string>
     <string name="network_title">Зөвшөөрөгдсөн сүлжээний төрлүүд</string>
     <string name="network_message">Та таталтыг хөдөлгөөнт дата эсвэл роуминг сүлжээгээр ажиллуулахыг зөвшөөрөх үү? Танай үйлчилгээ үзүүлэгчийн төлбөр хэрэглэгдэх боломжтой. Энэ сонголтыг дараа нь тохиргооноос өөрчилж болно.</string>
     <string name="wifi_only">Зөвхөн WiFi</string>

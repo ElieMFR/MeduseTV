@@ -22,10 +22,6 @@
     <string name="choose_server_button_text">აირჩიეთ სერვერი</string>
     <string name="available_servers_title">ხელმისაწვდომი სერვერები</string>
     <string name="button_use_different_server">გამოიყენეთ სხვა სერვერი</string>
-    <string name="bluetooth_permission_title">გსურთ ბლუთუსზე წვდომის დაშვება?</string>
-    <string name="bluetooth_permission_message">უსადენო ყურსასმენების ან დინამიკების დასაკვშირებლად და გამოსაყენებლად, აპლიკაციას სჭირდება Bluetooth-ის გამოყენების უფლება. Android-ზე ეს უფლება აღწერილია როგორც „ახლო მდებარეობაზე მოწყობილობების წვდომა“ და გაძლევთ გაფრთხილებას, რომ Bluetoot მოწყობილობები შეიძლება გამოყენებულ იქნას თქვენი ადგილმდებარეობის განსასაზღვრად. თუმცა, Jellyfin აპლიკაცია არასოდეს გამოიყენებს ამ უფლებას თქვენი ადგილმდებარეობის დასადგენად.</string>
-    <string name="bluetooth_permission_continue">გაგრძელება</string>
-    <string name="bluetooth_permission_granted">Bluetooth კავშირი დამყარებულია</string>
     <string name="network_title">ნებადართული ქსელის ტიპები</string>
     <string name="network_message">გსურთ ჩამოტვირთვა მობილური ინტერნეტის ან როუმინგის ქსელის საშუალებით? თქვენმა მობილურმა ოპერატორმა შესაძლოა დაგაკისროთ დამატებითი საფასური. ამ მონაცემის ცვლილება შემდგომში შეგიძლიათ პარამეტრების განყოფილებიდან.</string>
     <string name="wifi_only">მხოლოდ უსადენო ქსელი (WiFi)</string>

@@ -34,11 +34,7 @@
     <string name="connect_button_text">Повежите се</string>
     <string name="connection_error_unsupported_version_or_product">Верзија или производ нису подржани</string>
     <string name="pref_exoplayer_remember_brightness">Упамти осветљење екрана</string>
-    <string name="bluetooth_permission_title">Дозволи коришћење блутута?</string>
-    <string name="bluetooth_permission_continue">Настави</string>
-    <string name="bluetooth_permission_granted">Приступ блутуту је дозвољен</string>
     <string name="menu_item_software_decoding">Софтверско декодирање</string>
-    <string name="bluetooth_permission_message">Апликацији је потребан приступ блутуту да би могао да примети прекид везе са бежичним слушалицама или звучницима. На Андроиду, дозвола је описана као приступ оближњим уређајима и објашњава да приступ блутут уређајима може да открије и тренутну локацију уређаја. Међутим, Jellyfin никад неће користити блутут да би сазнао вашу локацију.</string>
     <string name="playback_info_stream_unknown_title">Непознат назив</string>
     <string name="menu_item_auto">Аутоматски</string>
     <string name="pref_video_player_type_title">Врста видео плејера</string>

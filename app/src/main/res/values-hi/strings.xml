@@ -15,7 +15,6 @@
     <string name="connection_error_cannot_connect">कनेक्शन स्थापित नहीं किया जा सका।
 \nकृपया होस्टनाम और अपना नेटवर्क कनेक्शन जांचें।</string>
     <string name="mobile_data_and_roaming_summary">मीडिया को WiFi, मोबाइल और रोमिंग नेटवर्क पर डाउनलोड किया जाएगा।</string>
-    <string name="bluetooth_permission_message">वायरलेस हेडफ़ोन या स्पीकर के डिस्कनेक्ट होने का पता लगाने के लिए, ऐप को ब्लूटूथ एक्सेस की आवश्यकता पड़ती है। एंड्रॉयड पर, इस अनुमति को एक्सेस टू Nearby Devices के रूप में वर्णित किया जाता है, और चेतावनी दी जाती है कि ब्लूटूथ डिवाइस का उपयोग वर्तमान स्थान का अनुमान लगाने के लिए किया जा सकता है। हालाँकि, जेलिफ़िन ऐप आपके स्थान का पता लगाने के लिए इस अनुमति का उपयोग कभी नहीं करेगा।</string>
     <string name="network_message">क्या आप मोबाइल डेटा या रोमिंग नेटवर्क पर डाउनलोड करने की अनुमति देना चाहते हैं? आपके प्रोवाइडर द्वारा शुल्क लागू हो सकते हैं। आप बाद में सेटिंग से इस विकल्प को बदल सकते हैं।</string>
     <string name="pref_music_notification_always_dismissible_title">खारिज करने योग्य प्लेयर नोटिफिकेशन</string>
     <string name="external_player_not_supported_yet">चयनित बाहरी प्लेयर में प्लेबैक ट्रैकिंग अभी तक समर्थित नहीं है। इसका समर्थन जोड़ने का प्रयास करने के लिए डेवलपर्स से संपर्क करें।</string>
@@ -34,9 +33,6 @@
     <string name="choose_server_button_text">सर्वर चुनें</string>
     <string name="available_servers_title">उपलब्ध सर्वर</string>
     <string name="button_use_different_server">किसी अन्य सर्वर का उपयोग करें</string>
-    <string name="bluetooth_permission_title">ब्लूटूथ एक्सेस की अनुमति दें?</string>
-    <string name="bluetooth_permission_continue">जारी रखें</string>
-    <string name="bluetooth_permission_granted">ब्लूटूथ की अनुमति दे दी गई</string>
     <string name="network_title">स्वीकृत नेटवर्क प्रकार</string>
     <string name="wifi_only">केवल WiFi</string>
     <string name="mobile_data">मोबाइल डाटा</string>

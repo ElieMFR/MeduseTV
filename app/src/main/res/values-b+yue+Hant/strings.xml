@@ -21,10 +21,6 @@
     <string name="choose_server_button_text">揀伺服器</string>
     <string name="available_servers_title">可用伺服器</string>
     <string name="button_use_different_server">使用其他伺服器</string>
-    <string name="bluetooth_permission_title">允許存取藍牙？</string>
-    <string name="bluetooth_permission_message">為咗偵測無線耳機或喇叭幾時斷開連線，本程式需要存取藍牙。喺 Android 系統，呢項權限被描述為「存取鄰近裝置」，並會警告話藍牙裝置可以用嚟推算目前位置。不過，Jellyfin 絕對唔會利用呢項權限嚟偵測你嘅位置。</string>
-    <string name="bluetooth_permission_continue">繼續</string>
-    <string name="bluetooth_permission_granted">已取得藍牙權限</string>
     <string name="network_title">允許使用嘅網路類型</string>
     <string name="network_message">你係唔係要允許透過流動數據或漫遊網路進行下載？電信業者可能會向你收取費用。你稍後可以喺設定度更改呢個選項。</string>
     <string name="wifi_only">只限 WiFi</string>

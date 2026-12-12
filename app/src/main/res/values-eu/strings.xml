@@ -86,9 +86,7 @@
     <string name="pref_exoplayer_direct_play_ass">Onartu SSA/ASS azpitituluak zuzeneko erreprodukzioan</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Transkodetzea saihesten du eta oinarrizko estiloko azpitituluak bakarrik erakusten ditu. Azpititulu aurreratuaren estiloa ez da erabilgarri egongo gaituta badago.</string>
     <string name="button_use_different_server">Erabili beste zerbitzari bat</string>
-    <string name="bluetooth_permission_title">Bluetooth sarbidea baimendu?</string>
     <string name="player_error_unspecific_exception">Zerbait gaizki joan da erreproduzitzailearekin</string>
-    <string name="bluetooth_permission_continue">Jarraitu</string>
     <string name="external_player_mpvkt">mpvKt erreproduzitzailea</string>
     <string name="yes">Bai</string>
     <string name="store_videos_in_internal_storage">Gorde bideoak barneko biltegian</string>
@@ -96,8 +94,6 @@
     <string name="failed_network_method_check">Mesedez, egiaztatu baimendutako deskargatzeko metodoak</string>
     <string name="no">Ez</string>
     <string name="downloading_desc">%1$d titulu deskargatzen</string>
-    <string name="bluetooth_permission_message">Haririk gabeko entzungailuak edo bozgorailuak deskonektatuta daudenean detektatzeko, aplikazioak Bluetooth sarbidea behar du. Android-en, baimen hau inguruko gailuetarako sarbidea bezala deskribatzen da, eta Bluetooth gailuak uneko kokapena ondorioztatzeko erabil daitezkeela ohartarazten du. Hala ere, Jellyfin aplikazioak ez du inoiz baimen hau erabiliko zure kokapena detektatzeko.</string>
-    <string name="bluetooth_permission_granted">Bluetooth baimena eman da</string>
     <string name="external_player_mpvkt_description">mpv-android-en oinarritutako multimedia erreproduzitzailea, jatorrizkoa baino erabiltzaile-interfaze hobea eskaintzeko helburuarekin.</string>
     <string name="mobile_data_and_roaming_summary">Multimedia WiFi, mugikorreko eta roaming sareen bidez deskargatuko da.</string>
     <string name="pref_exoplayer_start_landscape_video_in_landscape">Hasi paisaia moduko bideoak paisaia-orientazioan</string>

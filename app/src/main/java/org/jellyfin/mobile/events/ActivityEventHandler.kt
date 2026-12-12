@@ -71,11 +71,6 @@ class ActivityEventHandler {
                     Timber.e("openIntent: %s", e.message)
                 }
             }
-            ActivityEvent.RequestBluetoothPermission -> {
-                lifecycleScope.launch {
-                    bluetoothPermissionHelper.requestBluetoothPermissionIfNecessary()
-                }
-            }
             ActivityEvent.OpenSettings -> {
                 supportFragmentManager.addFragment<SettingsFragment>()
             }

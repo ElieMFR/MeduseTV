@@ -27,7 +27,6 @@ object Constants {
     const val PREF_SERVER_ID = "pref_server_id"
     const val PREF_USER_ID = "pref_user_id"
     const val PREF_IGNORE_WEBVIEW_CHECKS = "pref_ignore_webview_checks"
-    const val PREF_IGNORE_BLUETOOTH_PERMISSION = "pref_ignore_bluetooth_permission"
     const val PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE = "pref_music_notification_always_dismissible"
     const val PREF_VIDEO_PLAYER_TYPE = "pref_video_player_type"
     const val PREF_TV_INTEGRATED_FOR_ULTRA_HD = "pref_tv_integrated_for_ultra_hd"
