@@ -50,6 +50,7 @@ import org.jellyfin.mobile.player.interaction.PlayerNotificationHelper
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentAction
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentRepository
 import org.jellyfin.mobile.player.queue.QueueManager
+import org.jellyfin.mobile.player.queue.RememberTracks
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.DecoderType
@@ -197,6 +198,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private var displayPreferences = DisplayPreferences()
     private var autoPlayNextEpisodeEnabled: Boolean = false
 
+    /** TV build: the account settings "remember the audio / subtitle selections", on by default in Jellyfin. */
+    internal var rememberTracks = RememberTracks(audio = true, subtitles = true)
+        private set
+
     init {
         ProcessLifecycleOwner.get().lifecycle.addObserver(lifecycleObserver)
 
@@ -230,6 +235,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                     userApi.getCurrentUser().content.configuration
                 }
                 autoPlayNextEpisodeEnabled = userConfig?.enableNextEpisodeAutoPlay ?: false
+                userConfig?.let {
+                    rememberTracks = RememberTracks(it.rememberAudioSelections, it.rememberSubtitleSelections)
+                }
             } catch (e: ApiClientException) {
                 Timber.e(e, "Failed to load auto play preference")
             }

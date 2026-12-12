@@ -114,18 +114,27 @@ class QueueManager(
         playWhenReady: Boolean = true,
         enableDirectPlay: Boolean? = null,
         enableDirectStream: Boolean? = null,
+        keepTracksOf: RemoteJellyfinMediaSource? = null,
     ): PlayerException? {
-        mediaSourceResolver.resolveMediaSource(
-            itemId = itemId,
-            mediaSourceId = mediaSourceId,
-            deviceProfile = deviceProfile,
-            maxStreamingBitrate = maxStreamingBitrate,
-            startTime = startTime,
-            audioStreamIndex = audioStreamIndex,
-            subtitleStreamIndex = subtitleStreamIndex,
-            enableDirectPlay = enableDirectPlay,
-            enableDirectStream = enableDirectStream,
-        ).onSuccess { jellyfinMediaSource ->
+        val resolve: suspend (String?, Int?, Int?) -> Result<RemoteJellyfinMediaSource> = { sourceId, audio, subtitle ->
+            mediaSourceResolver.resolveMediaSource(
+                itemId = itemId,
+                mediaSourceId = sourceId,
+                deviceProfile = deviceProfile,
+                maxStreamingBitrate = maxStreamingBitrate,
+                startTime = startTime,
+                audioStreamIndex = audio,
+                subtitleStreamIndex = subtitle,
+                enableDirectPlay = enableDirectPlay,
+                enableDirectStream = enableDirectStream,
+            )
+        }
+        val result = if (keepTracksOf == null) {
+            resolve(mediaSourceId, audioStreamIndex, subtitleStreamIndex)
+        } else {
+            resolveKeepingTracks(keepTracksOf, viewModel.rememberTracks, resolve)
+        }
+        result.onSuccess { jellyfinMediaSource ->
             // Ensure transcoding of the current element is stopped
             getCurrentMediaSourceOrNull()?.let { oldMediaSource ->
                 viewModel.stopTranscoding(oldMediaSource as RemoteJellyfinMediaSource)
@@ -315,6 +324,7 @@ class QueueManager(
             mediaSourceId = null,
             maxStreamingBitrate = maxStreamingBitrate,
             startTime = startTime,
+            keepTracksOf = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource,
         )
         if (error != null) {
             currentQueueIndex = previousIndex
