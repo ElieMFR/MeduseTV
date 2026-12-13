@@ -17,6 +17,16 @@ window.localStorage.setItem('layout', 'tv');
     }).observe(viewport, { attributes: true, attributeFilter: ['content'] });
 })();
 
+// Version TV : jellyfin-web ouvre sa liaison en direct avec `api_key`, refusé par Jellyfin 12 quand l'ancienne
+// authentification est désactivée. Sans elle : pas de visionnage en groupe ni de messages du serveur.
+if (window.WebSocket) {
+    window.WebSocket = class extends window.WebSocket {
+        constructor(url, ...args) {
+            super(String(url).replace(/(\/socket\?(?:[^#]*&)?)api_key=/i, '$1ApiKey='), ...args);
+        }
+    };
+}
+
 const features = [
     "castmenuhashchange",
     "clientsettings",
