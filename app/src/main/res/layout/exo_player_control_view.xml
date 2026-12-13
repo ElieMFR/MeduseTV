@@ -29,6 +29,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="?attr/homeAsUpIndicator"
+        app:titleMarginStart="16dp"
         app:titleTextAppearance="@style/TextAppearance.App.PlayerTitle"
         tools:title="Star Wars: A New Hope" />
 
