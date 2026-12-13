@@ -28,7 +28,7 @@
     <color name="player_timebar_played">#FFFFFF</color>
     <color name="player_timebar_buffered">#99D1D5DB</color>
     <color name="player_chapter_mark_played">#111827</color>
-    <color name="player_chapter_mark">#111827</color>
+    <color name="player_chapter_mark">#FFFFFF</color>
     <color name="playback_info_background">#E6111827</color>
     <color name="playback_timebar_unplayed">#8C808080</color>
 

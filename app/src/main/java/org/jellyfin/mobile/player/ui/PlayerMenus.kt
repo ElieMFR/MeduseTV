@@ -401,6 +401,18 @@ class PlayerMenus(
 
     fun dismissMenu() = bubble.dismiss()
 
+    private val hideSeekPreview = Runnable { trickplayHelper.onScrubStop() }
+
+    /** TV build: a skip with the remote does not scrub the time bar, show the thumbnail of the new position. */
+    fun previewSeek(positionMs: Long) {
+        exoProgress.removeCallbacks(hideSeekPreview)
+        // The time bar has no size until the controls have been laid out once
+        exoProgress.post {
+            trickplayHelper.onScrubMove(positionMs.coerceAtLeast(0))
+            exoProgress.postDelayed(hideSeekPreview, SEEK_PREVIEW_DURATION_MS)
+        }
+    }
+
     fun updatedSelectedDecoder(type: DecoderType) {
         decoderMenu.menu.findItem(type.ordinal).isChecked = true
     }
@@ -485,6 +497,7 @@ class PlayerMenus(
     }
 
     companion object {
+        private const val SEEK_PREVIEW_DURATION_MS = 1500L
         private const val SUBTITLES_MENU_GROUP = 0
         private const val AUDIO_MENU_GROUP = 1
         private const val SPEED_MENU_GROUP = 2

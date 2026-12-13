@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
@@ -247,13 +248,19 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // TV build: every button can take the remote focus
         val views = (playerControlsView as ViewGroup).descendants + (playerOverlay as ViewGroup).descendants
         views.filter { it is ImageButton || it is Button }.forEach { it.isFocusable = true }
-        // The back arrow is created by the toolbar without an id, the next episode card sends the selection to it
-        toolbar.descendants.filterIsInstance<ImageButton>().firstOrNull()?.id = R.id.player_back_button
-        // The other buttons turn white when focused, only the back arrow of the toolbar needs a frame
-        // View.foreground n'existe qu'à partir d'Android 6 (minSdk 21)
-        if (AndroidVersion.isAtLeastM) {
-            toolbar.descendants.filterIsInstance<ImageButton>().forEach { button ->
-                button.foreground = ContextCompat.getDrawable(button.context, R.drawable.tv_focus_highlight)
+        // TV build: the back arrow looks like the other buttons and the header icons of the theme,
+        // a white disc with a black icon when focused
+        toolbar.descendants.filterIsInstance<ImageButton>().firstOrNull()?.apply {
+            // Created by the toolbar without an id, the next episode card sends the selection to it
+            id = R.id.player_back_button
+            setBackgroundResource(R.drawable.player_button_background)
+            imageTintList = ContextCompat.getColorStateList(context, R.color.player_button_content)
+            val size = resources.getDimensionPixelSize(R.dimen.player_button_size)
+            minimumWidth = size
+            layoutParams = (layoutParams as Toolbar.LayoutParams).also { params ->
+                params.width = size
+                params.height = size
+                params.gravity = Gravity.START or Gravity.CENTER_VERTICAL
             }
         }
         playerView.isFocusable = true
@@ -497,6 +504,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 PlayerKeyAction.PREVIOUS -> if (event.repeatCount == 0) viewModel.skipToPrevious()
             }
             playerMenus?.showControls()
+            if (action == PlayerKeyAction.REWIND || action == PlayerKeyAction.FAST_FORWARD) {
+                viewModel.playerOrNull?.let { player -> playerMenus?.previewSeek(player.currentPosition) }
+            }
         }
         return true
     }
