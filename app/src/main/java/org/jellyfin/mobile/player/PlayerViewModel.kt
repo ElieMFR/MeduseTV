@@ -395,6 +395,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private fun startSkipMediaSegmentUpdates() {
+        skipMediaSegmentUpdateJob?.cancel()
         skipMediaSegmentUpdateJob = viewModelScope.launch {
             while (true) {
                 delay(Constants.SKIP_MEDIA_SEGMENT_UPDATE_DELAY)
@@ -541,6 +542,27 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }
     }
 
+    /** TV build: tell the server where an element left with the previous or next button was stopped. */
+    private suspend fun reportElementLeft(left: JellyfinMediaSource?, positionMs: Long) {
+        val mediaSource = left as? RemoteJellyfinMediaSource ?: return
+        if (mediaSource === mediaSourceOrNull) return
+        try {
+            withContext(Dispatchers.IO) {
+                playStateApi.reportPlaybackStopped(
+                    PlaybackStopInfo(
+                        itemId = mediaSource.itemId,
+                        positionTicks = positionMs.milliseconds.inWholeTicks,
+                        playSessionId = mediaSource.playSessionId,
+                        liveStreamId = mediaSource.liveStreamId,
+                        failed = false,
+                    ),
+                )
+            }
+        } catch (e: ApiClientException) {
+            Timber.e(e, "Failed to report playback stop")
+        }
+    }
+
     private fun reportPlaybackStop() {
         val mediaSource = mediaSourceOrNull as? RemoteJellyfinMediaSource ?: return
         val player = playerOrNull ?: return
@@ -614,6 +636,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 }
 
                 askToSkipMediaSegments = newAskToSkipMediaSegments
+                // TV build: the answer may arrive once the playback has already started
+                if (newAskToSkipMediaSegments.isNotEmpty() && playerOrNull?.isPlaying == true) {
+                    startSkipMediaSegmentUpdates()
+                }
             }
         }
     }
@@ -706,7 +732,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             // Skip to previous element
             player.currentPosition <= Constants.MAX_SKIP_TO_PREV_MS -> viewModelScope.launch {
                 pause()
-                if (!queueManager.previous()) {
+                val left = mediaSourceOrNull
+                val position = player.currentPosition
+                if (queueManager.previous()) {
+                    reportElementLeft(left, position)
+                } else {
                     // Skip to previous failed, go to start of video anyway
                     playerOrNull?.seekTo(0)
                     play()
@@ -728,7 +758,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     fun skipToNext() {
         viewModelScope.launch {
-            queueManager.next()
+            val left = mediaSourceOrNull
+            val position = playerOrNull?.currentPosition ?: return@launch
+            if (queueManager.next()) reportElementLeft(left, position)
         }
     }
 

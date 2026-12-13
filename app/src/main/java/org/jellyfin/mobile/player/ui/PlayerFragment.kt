@@ -16,6 +16,7 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -121,7 +122,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
         viewModel.error.observe(this) { message ->
             val safeMessage = message.ifEmpty { requireContext().getString(R.string.player_error_unspecific_exception) }
-            requireContext().toast(safeMessage)
+            requireContext().toast(safeMessage, Toast.LENGTH_LONG)
         }
         viewModel.queueManager.currentMediaSource.observe(this) { mediaSource ->
             if (mediaSource.selectedVideoStream?.isLandscape == false) {

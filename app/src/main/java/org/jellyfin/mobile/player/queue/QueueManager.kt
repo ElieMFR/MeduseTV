@@ -9,6 +9,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
@@ -19,6 +20,7 @@ import org.jellyfin.mobile.player.source.ExternalSubtitleStream
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.MediaSourceResolver
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
+import org.jellyfin.mobile.player.ui.PlayState
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.systemApi
@@ -54,6 +56,12 @@ class QueueManager(
     private var currentQueueIndex: Int = 0
 
     private var playbackRetries = 0
+
+    // TV build: true while another element of the queue is being loaded
+    private var switchingItem = false
+
+    /** TV build: pause between two tries when the server cannot be reached. */
+    internal var serverRetryDelayMs = SERVER_RETRY_DELAY_MS
     private var lastPlaybackError = 0L
 
     private val _currentMediaSource: MutableLiveData<JellyfinMediaSource> = MutableLiveData()
@@ -201,7 +209,7 @@ class QueueManager(
         // retry 1 anyway, so no special-casing needed in the startRemotePlayback call.
         if (currentMediaSource.playMethod == PlayMethod.TRANSCODE && playbackRetries > 1) return false
 
-        return startRemotePlayback(
+        suspend fun restart(): PlayerException? = startRemotePlayback(
             itemId = currentMediaSource.itemId,
             mediaSourceId = currentMediaSource.id,
             maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
@@ -211,7 +219,17 @@ class QueueManager(
             playWhenReady = true,
             enableDirectPlay = if (playbackRetries > 1) false else null,
             enableDirectStream = if (playbackRetries > 2) false else null,
-        ) == null
+        )
+
+        // TV build: an unreachable server is given a few seconds to come back, without degrading the quality
+        var error = restart()
+        var waits = 0
+        while (error is PlayerException.NetworkFailure && waits < MAX_SERVER_WAITS) {
+            delay(serverRetryDelayMs)
+            waits++
+            error = restart()
+        }
+        return error == null
     }
 
     /**
@@ -225,7 +243,7 @@ class QueueManager(
 
         val currentPlayState = viewModel.getStateAndPause() ?: return false
 
-        return startRemotePlayback(
+        val error = startRemotePlayback(
             itemId = currentMediaSource.itemId,
             mediaSourceId = currentMediaSource.id,
             maxStreamingBitrate = bitrate,
@@ -233,7 +251,20 @@ class QueueManager(
             audioStreamIndex = currentMediaSource.selectedAudioStreamIndex,
             subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
             playWhenReady = currentPlayState.playWhenReady,
-        ) == null
+        )
+        return keepPlayingOnFailure(error, currentPlayState)
+    }
+
+    /**
+     * TV build: a change of track or quality that fails says so and goes on with the playback as it was.
+     *
+     * @return true if the change was made.
+     */
+    private fun keepPlayingOnFailure(error: PlayerException?, playState: PlayState): Boolean {
+        if (error == null) return true
+        viewModel.showError(error)
+        if (playState.playWhenReady) viewModel.play()
+        return false
     }
 
     fun hasPrevious(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex > 0
@@ -290,6 +321,8 @@ class QueueManager(
     }
 
     suspend fun previous(): Boolean {
+        // TV build: a second request made while the first one loads must not skip an element
+        if (switchingItem) return true
         if (!hasPrevious()) return false
 
         val currentMediaSource = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource ?: return false
@@ -300,6 +333,7 @@ class QueueManager(
     }
 
     suspend fun next(): Boolean {
+        if (switchingItem) return true
         if (!hasNext()) return false
 
         resetPlaybackFallback()
@@ -319,13 +353,18 @@ class QueueManager(
         val previousIndex = currentQueueIndex
         // Updated first: observers of the new media source read hasNext()
         currentQueueIndex = index
-        val error = startRemotePlayback(
-            itemId = currentQueue[index],
-            mediaSourceId = null,
-            maxStreamingBitrate = maxStreamingBitrate,
-            startTime = startTime,
-            keepTracksOf = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource,
-        )
+        switchingItem = true
+        val error = try {
+            startRemotePlayback(
+                itemId = currentQueue[index],
+                mediaSourceId = null,
+                maxStreamingBitrate = maxStreamingBitrate,
+                startTime = startTime,
+                keepTracksOf = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource,
+            )
+        } finally {
+            switchingItem = false
+        }
         if (error != null) {
             currentQueueIndex = previousIndex
             viewModel.showError(error)
@@ -446,7 +485,7 @@ class QueueManager(
         val currentPlayState = viewModel.getStateAndPause() ?: return false
         resetPlaybackFallback()
 
-        when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
+        val error = when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
             is RemoteJellyfinMediaSource -> startRemotePlayback(
                 itemId = currentMediaSource.itemId,
                 mediaSourceId = currentMediaSource.id,
@@ -458,7 +497,7 @@ class QueueManager(
             )
             null -> return false
         }
-        return true
+        return keepPlayingOnFailure(error, currentPlayState)
     }
 
     /**
@@ -473,7 +512,7 @@ class QueueManager(
         val currentPlayState = viewModel.getStateAndPause() ?: return false
         resetPlaybackFallback()
 
-        when (val mediaSource = getCurrentMediaSourceOrNull()) {
+        val error = when (val mediaSource = getCurrentMediaSourceOrNull()) {
             is RemoteJellyfinMediaSource -> startRemotePlayback(
                 itemId = mediaSource.itemId,
                 mediaSourceId = mediaSource.id,
@@ -485,11 +524,13 @@ class QueueManager(
             )
             null -> return false
         }
-        return true
+        return keepPlayingOnFailure(error, currentPlayState)
     }
 
     companion object {
         private const val MAX_PLAYBACK_RETRIES = 3
         private const val PLAYBACK_RETRY_RESET_MS = 30_000L
+        private const val SERVER_RETRY_DELAY_MS = 4_000L
+        private const val MAX_SERVER_WAITS = 4
     }
 }
