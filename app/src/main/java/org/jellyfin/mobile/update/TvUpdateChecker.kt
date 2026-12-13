@@ -77,14 +77,22 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         // Une release qui renvoie ailleurs que sur le dépôt de l'appli est refusée
         check(isTrustedApkUrl(url, BuildConfig.UPDATE_REPO_API)) { "Adresse d'APK refusée : $url" }
         val versionName = tag.removePrefix("v")
+        val versionCode = versionCodeOf(versionName)
+        val latestNotes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
         return Release(
             versionName = versionName,
-            versionCode = versionCodeOf(versionName),
+            versionCode = versionCode,
             apkUrl = url,
             apkSize = apk["size"]?.jsonPrimitive?.longOrNull ?: -1,
-            notes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+            notes = if (versionCode > BuildConfig.VERSION_CODE) fetchMissedNotes() ?: latestNotes else latestNotes,
         )
     }
+
+    /** @return les notes des versions manquées, null si la liste ne peut pas être lue : la mise à jour reste proposée */
+    private fun fetchMissedNotes(): String? = runCatching {
+        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases?limit=$NOTES_LIMIT&draft=false&pre-release=false")
+        missedNotes(json, BuildConfig.VERSION_CODE).ifEmpty { null }
+    }.onFailure { Timber.w(it, "Release list unavailable") }.getOrNull()
 
     private fun showUpdateDialog(release: Release, startNow: Boolean = false) {
         if (activity.isFinishing) return
@@ -174,6 +182,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     companion object {
         private const val TIMEOUT_MS = 15_000
+        private const val NOTES_LIMIT = 20
 
         private val downloadLock = Mutex()
 
@@ -186,6 +195,23 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) return
             pendingRelease = null
             TvUpdateChecker(activity).showUpdateDialog(release, startNow = true)
+        }
+
+        /** Notes des releases publiées plus récentes que [installedCode], la plus récente en premier */
+        fun missedNotes(releasesJson: String, installedCode: Int): String {
+            val missed = Json.parseToJsonElement(releasesJson).jsonArray
+                .map { it.jsonObject }
+                .filter { release ->
+                    listOf("draft", "prerelease").none { release[it]?.jsonPrimitive?.contentOrNull == "true" }
+                }
+                .mapNotNull { release ->
+                    val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                    tag.removePrefix("v") to release["body"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
+                }
+                .filter { (version, _) -> versionCodeOf(version) > installedCode }
+                .sortedByDescending { (version, _) -> versionCodeOf(version) }
+            return missed.singleOrNull()?.second
+                ?: missed.joinToString("\n\n") { (version, notes) -> "# Version $version\n\n$notes" }
         }
 
         /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
