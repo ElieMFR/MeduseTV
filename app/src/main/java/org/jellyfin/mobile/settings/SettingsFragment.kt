@@ -1,13 +1,16 @@
 package org.jellyfin.mobile.settings
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.webkit.WebView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -59,6 +62,17 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
 
     init {
         Preference.Config.titleMaxLines = 2
+        // TV build: the choice windows are not cancelable, Back did nothing: it now acts like « Annuler »
+        Preference.Config.dialogBuilderFactory = { context ->
+            AlertDialog.Builder(context).setOnKeyListener { dialog, keyCode, event ->
+                val back = keyCode == KeyEvent.KEYCODE_BACK
+                if (back && event.action == KeyEvent.ACTION_UP) {
+                    val cancel = (dialog as? AlertDialog)?.getButton(DialogInterface.BUTTON_NEGATIVE)
+                    if (cancel?.hasOnClickListeners() == true) cancel.performClick() else dialog.dismiss()
+                }
+                back
+            }
+        }
     }
 
 
