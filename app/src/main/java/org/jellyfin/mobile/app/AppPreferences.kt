@@ -15,6 +15,13 @@ class AppPreferences(context: Context) {
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
 
+    init {
+        // TV build: the web player can no longer be chosen, a stored choice falls back to the default
+        if (sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, null) == VideoPlayerType.WEB_PLAYER) {
+            sharedPreferences.edit { remove(Constants.PREF_VIDEO_PLAYER_TYPE) }
+        }
+    }
+
     var currentServerId: Long?
         get() = sharedPreferences.getLong(Constants.PREF_SERVER_ID, -1).takeIf { it >= 0 }
         set(value) {
@@ -57,11 +64,8 @@ class AppPreferences(context: Context) {
 
     @VideoPlayerType
     val videoPlayerType: String
-        get() = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, VideoPlayerType.WEB_PLAYER)!!
-
-    /** TV build */
-    val integratedPlayerForUltraHd: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_TV_INTEGRATED_FOR_ULTRA_HD, true)
+        // TV build: the integrated player by default, the web player drops frames on TV boxes
+        get() = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, VideoPlayerType.EXO_PLAYER)!!
 
     val exoPlayerStartLandscapeVideoInLandscape: Boolean
         get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE, false)

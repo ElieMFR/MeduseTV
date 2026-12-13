@@ -40,17 +40,11 @@ import org.jellyfin.mobile.utils.withThemedContext
 import org.jellyfin.mobile.webapp.TvPlugins
 import org.koin.android.ext.android.inject
 
-/** Vrai si une vidéo peut s'ouvrir dans le lecteur intégré : ses réglages sont alors modifiables. */
-internal fun usesIntegratedPlayer(playerType: String, integratedForUltraHd: Boolean): Boolean =
-    playerType == VideoPlayerType.EXO_PLAYER ||
-        (playerType == VideoPlayerType.WEB_PLAYER && integratedForUltraHd)
-
 class SettingsFragment : Fragment(), BackPressInterceptor {
 
     private val appPreferences: AppPreferences by inject()
 
     private val settingsAdapter: PreferencesAdapter by lazy { PreferencesAdapter(buildSettingsScreen()) }
-    private lateinit var ultraHdPreference: Preference
     private lateinit var startLandscapeVideoInLandscapePreference: CheckBoxPreference
     private lateinit var swipeGesturesPreference: CheckBoxPreference
     private lateinit var pressSpeedUpPreference: CheckBoxPreference
@@ -67,14 +61,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         Preference.Config.titleMaxLines = 2
     }
 
-    /** Réglages du lecteur intégré qui valent aussi pour les vidéos 4K ouvertes depuis le lecteur web. */
-    private fun enableUltraHdSharedSettings(playerType: String, integratedForUltraHd: Boolean) {
-        val enabled = usesIntegratedPlayer(playerType, integratedForUltraHd)
-        directPlayAssPreference.enabled = enabled
-        directPlayAssPreference.requestRebind()
-        networkBufferPreference.enabled = enabled
-        networkBufferPreference.requestRebind()
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val localInflater = inflater.withThemedContext(requireContext(), R.style.AppTheme_Settings)
@@ -164,7 +150,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             titleRes = R.string.pref_category_video_player
         }
         val videoPlayerOptions = listOf(
-            SelectionItem(VideoPlayerType.WEB_PLAYER, R.string.video_player_web, R.string.video_player_web_description),
             SelectionItem(
                 VideoPlayerType.EXO_PLAYER,
                 R.string.video_player_integrated,
@@ -178,27 +163,18 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         )
         singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
             titleRes = R.string.pref_video_player_type_title
-            initialSelection = VideoPlayerType.WEB_PLAYER
+            initialSelection = VideoPlayerType.EXO_PLAYER
             defaultOnSelectionChange { selection ->
-                ultraHdPreference.enabled = selection == VideoPlayerType.WEB_PLAYER
                 startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 rememberBrightnessPreference.enabled = selection == VideoPlayerType.EXO_PLAYER && swipeGesturesPreference.checked
                 pressSpeedUpPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 horizontalGesturePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                enableUltraHdSharedSettings(selection, appPreferences.integratedPlayerForUltraHd)
+                directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                directPlayAssPreference.requestRebind()
+                networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
+                networkBufferPreference.requestRebind()
                 externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
-            }
-        }
-        // TV build: the web player drops many frames on 4K videos on TV boxes
-        ultraHdPreference = checkBox(Constants.PREF_TV_INTEGRATED_FOR_ULTRA_HD) {
-            titleRes = R.string.pref_tv_integrated_for_ultra_hd
-            summaryRes = R.string.pref_tv_integrated_for_ultra_hd_summary_off
-            summaryOnRes = R.string.pref_tv_integrated_for_ultra_hd_summary_on
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.WEB_PLAYER
-            defaultValue = true
-            defaultOnCheckedChange { checked ->
-                enableUltraHdSharedSettings(appPreferences.videoPlayerType, checked)
             }
         }
         startLandscapeVideoInLandscapePreference = checkBox(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE) {
@@ -240,7 +216,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
             titleRes = R.string.pref_exoplayer_direct_play_ass
             summaryRes = R.string.pref_exoplayer_direct_play_ass_summary
-            enabled = usesIntegratedPlayer(appPreferences.videoPlayerType, appPreferences.integratedPlayerForUltraHd)
+            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
         }
         val networkBufferOptions = listOf(
             SelectionItem(
@@ -262,7 +238,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         networkBufferPreference = singleChoice(Constants.PREF_EXOPLAYER_NETWORK_BUFFER, networkBufferOptions) {
             titleRes = R.string.pref_exoplayer_network_buffer
             initialSelection = Constants.NETWORK_BUFFER_AUTO
-            enabled = usesIntegratedPlayer(appPreferences.videoPlayerType, appPreferences.integratedPlayerForUltraHd)
+            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
         }
 
         // Generate available external player options
