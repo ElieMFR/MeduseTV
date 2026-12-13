@@ -130,7 +130,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.update-provider", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            // Pas de FLAG_ACTIVITY_NEW_TASK : Android ramènerait l'écran resté de la mise à jour précédente
+            // (même adresse de fichier), qui se ferme aussitôt, au lieu d'ouvrir l'installeur
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         activity.startActivity(intent)
     }
