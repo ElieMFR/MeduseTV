@@ -106,6 +106,24 @@
                 tools:progress="30" />
         </LinearLayout>
 
+        <!-- TV build: avance ou recul sans les commandes, à droite ou à gauche -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/seek_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginStart="@dimen/player_safe_margin"
+            android:layout_marginEnd="@dimen/player_safe_margin"
+            android:background="@drawable/player_seek_pill_background"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="+ 30 s ››"
+            tools:visibility="visible" />
+
         <ProgressBar
             android:id="@+id/loading_indicator"
             android:layout_width="64dp"

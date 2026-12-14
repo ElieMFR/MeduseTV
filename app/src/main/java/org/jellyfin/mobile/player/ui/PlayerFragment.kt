@@ -80,6 +80,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
+    private var seekPill: SeekPill? = null
     private var liveBadge: View? = null
     private val liveProgram = LiveProgram()
     private var liveProgramJob: Job? = null
@@ -223,6 +224,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Create playback menus
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
+        seekPill = SeekPill(playerBinding.seekPill)
         liveBadge = playerControlsBinding.liveBadge
 
         // Set controller timeout
@@ -493,6 +495,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     private fun placeOverlays(controlsShown: Boolean) {
         val binding = _playerBinding ?: return
+        if (controlsShown) seekPill?.hide()
         val screenHeight = binding.playerView.height
         val skipButtonShown = binding.skipSegmentButton.isVisible && screenHeight > 0
         val skipButtonTop = resources.getDimension(R.dimen.player_skip_button_margin_bottom) +
@@ -524,24 +527,51 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         )
     }
 
-    /** TV build: skip with the same steps as the web player, and make next / previous change the episode. */
+    /**
+     * TV build: skip with the same steps as the web player, and make next / previous change the episode.
+     * With the controls hidden, left and right skip at once without bringing them back.
+     */
     fun onRemoteKey(event: KeyEvent): Boolean {
-        val controls = _playerControlsBinding ?: return false
-        val timeBarFocused = playerView.isControllerFullyVisible && controls.exoProgress.isFocused
-        val action = playerKeyAction(event.keyCode, timeBarFocused) ?: return false
+        val action = remoteAction(event.keyCode) ?: return false
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (action) {
-                PlayerKeyAction.REWIND -> viewModel.rewind()
-                PlayerKeyAction.FAST_FORWARD -> viewModel.fastForward()
-                PlayerKeyAction.NEXT -> if (event.repeatCount == 0) viewModel.skipToNext()
-                PlayerKeyAction.PREVIOUS -> if (event.repeatCount == 0) viewModel.skipToPrevious()
-            }
-            playerMenus?.showControls()
-            if (action == PlayerKeyAction.REWIND || action == PlayerKeyAction.FAST_FORWARD) {
-                viewModel.playerOrNull?.let { player -> playerMenus?.previewSeek(player.currentPosition) }
+                PlayerKeyAction.REWIND -> skipAndPreview(viewModel::rewind)
+                PlayerKeyAction.FAST_FORWARD -> skipAndPreview(viewModel::fastForward)
+                PlayerKeyAction.NEXT -> changeEpisode(event, viewModel::skipToNext)
+                PlayerKeyAction.PREVIOUS -> changeEpisode(event, viewModel::skipToPrevious)
+                PlayerKeyAction.QUIET_REWIND -> {
+                    viewModel.rewind()
+                    seekPill?.show(-viewModel.skipBackMs)
+                }
+                PlayerKeyAction.QUIET_FAST_FORWARD -> {
+                    viewModel.fastForward()
+                    seekPill?.show(viewModel.skipForwardMs)
+                }
             }
         }
         return true
+    }
+
+    private fun remoteAction(keyCode: Int): PlayerKeyAction? {
+        val binding = _playerBinding ?: return null
+        val controls = _playerControlsBinding ?: return null
+        val controlsShown = playerView.isControllerFullyVisible
+        // Les flèches restent aux boutons « Passer » et « Épisode suivant » quand ils sont sélectionnés
+        val cardFocused = binding.skipSegmentButton.hasFocus() || binding.nextUpCard.hasFocus()
+        val quietSeek = !controlsShown && !cardFocused &&
+            viewModel.playerOrNull?.isCurrentMediaItemSeekable == true
+        return playerKeyAction(keyCode, controlsShown && controls.exoProgress.isFocused, quietSeek)
+    }
+
+    private fun skipAndPreview(skip: () -> Unit) {
+        skip()
+        playerMenus?.showControls()
+        viewModel.playerOrNull?.let { player -> playerMenus?.previewSeek(player.currentPosition) }
+    }
+
+    private fun changeEpisode(event: KeyEvent, change: () -> Unit) {
+        if (event.repeatCount == 0) change()
+        playerMenus?.showControls()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -564,6 +594,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         restoreWebViewFocus()
         episodesJob?.cancel()
         liveProgramJob?.cancel()
+        seekPill?.hide()
+        seekPill = null
         liveBadge = null
         playerMenus?.dismissMenu()
 

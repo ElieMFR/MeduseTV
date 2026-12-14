@@ -70,6 +70,8 @@
     <string name="player_subtitle_forced">forced</string>
     <string name="player_subtitle_hearing_impaired">hearing impaired</string>
     <string name="player_subtitle_unknown_language">Unknown language</string>
+    <string name="player_seek_pill_forward">+ %d s ››</string>
+    <string name="player_seek_pill_back">‹‹ − %d s</string>
     <string name="player_subtitles_current">Subtitles: %s</string>
     <string name="player_subtitles_disabled">Subtitles off</string>
     <string name="menu_item_speed">Playback speed</string>

@@ -670,6 +670,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         playerOrNull?.pause()
     }
 
+    val skipBackMs: Long get() = displayPreferences.skipBackLength
+    val skipForwardMs: Long get() = displayPreferences.skipForwardLength
+
     /** TV build: the programme now shown by a live channel, null when the server cannot tell. */
     suspend fun loadCurrentProgram(channelId: UUID): BaseItemDto? = try {
         withContext(Dispatchers.IO) { apiClient.userLibraryApi.getItem(channelId).content.currentProgram }

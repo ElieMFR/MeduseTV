@@ -172,6 +172,8 @@
     <string name="player_subtitle_forced">forcés</string>
     <string name="player_subtitle_hearing_impaired">malentendants</string>
     <string name="player_subtitle_unknown_language">Langue inconnue</string>
+    <string name="player_seek_pill_forward">+ %d s ››</string>
+    <string name="player_seek_pill_back">‹‹ − %d s</string>
     <string name="player_subtitles_current">Sous-titres : %s</string>
     <string name="player_subtitles_disabled">Sous-titres désactivés</string>
     <string name="menu_item_speed">Vitesse de lecture</string>

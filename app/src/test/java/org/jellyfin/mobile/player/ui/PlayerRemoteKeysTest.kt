@@ -27,6 +27,23 @@ class PlayerRemoteKeysTest {
         playerKeyAction(KeyEvent.KEYCODE_DPAD_RIGHT, false) shouldBe null
     }
 
+    // D24
+    @Test
+    fun `commandes masquees, gauche et droite font un pas sans les afficher`() {
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_LEFT, false, true) shouldBe PlayerKeyAction.QUIET_REWIND
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_RIGHT, false, true) shouldBe PlayerKeyAction.QUIET_FAST_FORWARD
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_UP, false, true) shouldBe null
+        playerKeyAction(KeyEvent.KEYCODE_DPAD_CENTER, false, true) shouldBe null
+    }
+
+    @Test
+    fun `la pastille additionne les appuis de meme sens`() {
+        accumulatedSeek(0, 30_000) shouldBe 30_000L
+        accumulatedSeek(30_000, 30_000) shouldBe 60_000L
+        accumulatedSeek(60_000, -10_000) shouldBe -10_000L
+        accumulatedSeek(-10_000, -10_000) shouldBe -20_000L
+    }
+
     @Test
     fun `les autres touches restent au lecteur`() {
         playerKeyAction(KeyEvent.KEYCODE_DPAD_CENTER, true) shouldBe null
