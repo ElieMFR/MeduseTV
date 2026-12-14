@@ -238,7 +238,10 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // TV build: keep the subtitles above the controls while they are shown
         playerView.setControllerVisibilityListener(
-            PlayerView.ControllerVisibilityListener { visibility -> placeOverlays(visibility == View.VISIBLE) },
+            PlayerView.ControllerVisibilityListener { visibility ->
+                playerMenus?.onControlsVisibilityChanged(visibility == View.VISIBLE)
+                placeOverlays(visibility == View.VISIBLE)
+            },
         )
 
         // Handle fullscreen switcher

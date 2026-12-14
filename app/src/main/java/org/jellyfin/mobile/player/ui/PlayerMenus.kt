@@ -88,7 +88,7 @@ class PlayerMenus(
             skipSegmentButton,
             playerBinding.playerView,
             fragment::updateOverlayPlacement,
-            fragment::onSkipMediaSegment,
+            callback = fragment::onSkipMediaSegment,
         ),
         nextUpCard = NextUpCard(
             NextUpViews(playerBinding),
@@ -478,6 +478,9 @@ class PlayerMenus(
     }
 
     fun showControls() = playerMenuHelper.skipMediaSegmentButton.showControls()
+
+    fun onControlsVisibilityChanged(shown: Boolean) =
+        playerMenuHelper.skipMediaSegmentButton.onControlsVisibilityChanged(shown)
 
     val isNextUpShown: Boolean get() = playerMenuHelper.nextUpCard.isShown
 
