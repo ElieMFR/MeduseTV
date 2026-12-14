@@ -18,7 +18,10 @@ import timber.log.Timber
 import java.util.UUID
 import kotlin.time.Duration
 
-class MediaSourceResolver(private val apiClient: ApiClient) {
+class MediaSourceResolver(
+    private val apiClient: ApiClient,
+    private val directPlayCheck: DirectPlayCheck,
+) {
     private val mediaInfoApi: MediaInfoApi = apiClient.mediaInfoApi
     private val userLibraryApi: UserLibraryApi = apiClient.userLibraryApi
 
@@ -72,6 +75,41 @@ class MediaSourceResolver(private val apiClient: ApiClient) {
             return Result.failure(PlayerException.NetworkFailure(e))
         }
 
+        // TV build: un fichier que le lecteur intégré ne saurait pas ouvrir est réemballé par le serveur
+        if (enableDirectPlay != false && mediaSourceInfo.supportsDirectPlay &&
+            directPlayCheck.needsRepackaging(itemId, mediaSourceInfo)
+        ) {
+            Timber.i("Tracks stored after the media in $itemId, asking the server to repackage it")
+            return resolveMediaSource(
+                itemId = itemId,
+                mediaSourceId = mediaSourceId,
+                deviceProfile = deviceProfile,
+                maxStreamingBitrate = maxStreamingBitrate,
+                startTime = startTime,
+                audioStreamIndex = audioStreamIndex,
+                subtitleStreamIndex = subtitleStreamIndex,
+                autoOpenLiveStream = autoOpenLiveStream,
+                enableDirectPlay = false,
+                enableDirectStream = false,
+            )
+        }
+
+        return createMediaSource(
+            itemId = itemId,
+            sourceInfo = mediaSourceInfo,
+            playSessionId = playSessionId,
+            maxStreamingBitrate = maxStreamingBitrate,
+            playbackDetails = PlaybackDetails(startTime, audioStreamIndex, subtitleStreamIndex),
+        )
+    }
+
+    private suspend fun createMediaSource(
+        itemId: UUID,
+        sourceInfo: MediaSourceInfo,
+        playSessionId: String,
+        maxStreamingBitrate: Int?,
+        playbackDetails: PlaybackDetails,
+    ): Result<RemoteJellyfinMediaSource> {
         // Load additional item info if possible
 
         val item = try {
@@ -88,11 +126,11 @@ class MediaSourceResolver(private val apiClient: ApiClient) {
             val source = RemoteJellyfinMediaSource(
                 itemId = itemId,
                 item = item,
-                sourceInfo = mediaSourceInfo,
+                sourceInfo = sourceInfo,
                 playSessionId = playSessionId,
-                liveStreamId = mediaSourceInfo.liveStreamId,
+                liveStreamId = sourceInfo.liveStreamId,
                 maxStreamingBitrate = maxStreamingBitrate,
-                playbackDetails = PlaybackDetails(startTime, audioStreamIndex, subtitleStreamIndex),
+                playbackDetails = playbackDetails,
             )
             Result.success(source)
         } catch (e: IllegalArgumentException) {

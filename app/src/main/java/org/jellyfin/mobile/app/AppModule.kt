@@ -26,6 +26,7 @@ import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
 import org.jellyfin.mobile.player.interaction.PlayerEvent
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentRepository
 import org.jellyfin.mobile.player.qualityoptions.QualityOptionsProvider
+import org.jellyfin.mobile.player.source.DirectPlayCheck
 import org.jellyfin.mobile.player.source.MediaSourceResolver
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.setup.ConnectionHelper
@@ -76,7 +77,8 @@ val applicationModule = module {
     single { ConnectionHelper(get(), get()) }
 
     // Media player helpers
-    single { MediaSourceResolver(get()) }
+    single { DirectPlayCheck(get(), get()) }
+    single { MediaSourceResolver(get(), get()) }
     single { DeviceProfileBuilder(get()) }
     single { QualityOptionsProvider() }
     single { MediaSegmentRepository() }
