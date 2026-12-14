@@ -186,4 +186,7 @@
     <string name="player_menu_subtitles">Sous-titres</string>
     <string name="player_menu_settings">Réglages</string>
     <string name="player_episode_current">En cours</string>
+    <string name="still_watching_title">Toujours en train de regarder ?</string>
+    <string name="still_watching_continue">Continuer</string>
+    <string name="still_watching_stop">Arrêter</string>
 </resources>

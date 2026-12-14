@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV build: « Toujours en train de regarder ? », mêmes fond et boutons que la carte de l'épisode suivant -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="@dimen/player_next_up_width"
+    android:layout_height="wrap_content"
+    android:background="@drawable/player_next_up_background"
+    android:orientation="vertical"
+    android:padding="@dimen/player_next_up_padding">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/still_watching_title"
+        android:textColor="@android:color/white"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/player_next_up_buttons_margin"
+        android:gravity="end"
+        android:orientation="horizontal"
+        tools:ignore="ButtonStyle">
+
+        <Button
+            android:id="@+id/still_watching_continue"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/player_skip_button_height"
+            android:background="@drawable/skip_media_segment_background"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/still_watching_continue"
+            android:textAllCaps="false"
+            android:textColor="@color/skip_media_segment_content"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/still_watching_stop"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/player_skip_button_height"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/skip_media_segment_background"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/still_watching_stop"
+            android:textAllCaps="false"
+            android:textColor="@color/skip_media_segment_content"
+            android:textSize="18sp" />
+    </LinearLayout>
+</LinearLayout>

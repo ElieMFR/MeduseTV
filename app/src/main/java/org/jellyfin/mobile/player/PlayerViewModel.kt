@@ -148,6 +148,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private var outageJob: Job? = null
     private val _waitingForServer = MutableLiveData(false)
     val waitingForServer: LiveData<Boolean> = _waitingForServer
+
+    // TV build: « Toujours en train de regarder ? » avant de continuer une série qui défile seule
+    private val stillWatching = StillWatching()
+    private val _askStillWatching = MutableLiveData(false)
+    val askStillWatching: LiveData<Boolean> = _askStillWatching
     private val loadErrorListener = object : AnalyticsListener {
         override fun onLoadError(
             eventTime: AnalyticsListener.EventTime,
@@ -769,6 +774,30 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }
     }
 
+    private suspend fun playNextOrAsk() {
+        val goesOn = autoPlayNextEpisodeEnabled && queueManager.hasNext()
+        when {
+            _askStillWatching.value == true -> Unit
+            goesOn && stillWatching.onEpisodeEnded() -> _askStillWatching.value = true
+            !goesOn || !queueManager.next() -> releasePlayer()
+        }
+    }
+
+    fun onRemoteKey() = stillWatching.onRemoteKey()
+
+    fun continueWatching() {
+        _askStillWatching.value = false
+        stillWatching.onRemoteKey()
+        viewModelScope.launch {
+            if (!queueManager.next()) releasePlayer()
+        }
+    }
+
+    fun stopWatching() {
+        _askStillWatching.value = false
+        releasePlayer()
+    }
+
     fun skipToNext() {
         viewModelScope.launch {
             val left = mediaSourceOrNull
@@ -894,9 +923,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 }
                 Player.STATE_ENDED -> {
                     reportPlaybackStop()
-                    if (!autoPlayNextEpisodeEnabled || !queueManager.next()) {
-                        releasePlayer()
-                    }
+                    playNextOrAsk()
                 }
             }
         }

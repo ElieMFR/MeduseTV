@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+import androidx.appcompat.app.AlertDialog
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.Toast
@@ -36,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
+import org.jellyfin.mobile.databinding.DialogStillWatchingBinding
 import org.jellyfin.mobile.databinding.ExoPlayerControlViewBinding
 import org.jellyfin.mobile.databinding.FragmentPlayerBinding
 import org.jellyfin.mobile.player.PlayerException
@@ -122,6 +124,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             requireActivity().window.keepScreenOn = isPlaying
             loadingIndicator.isVisible = playerState == Player.STATE_BUFFERING
         }
+        viewModel.askStillWatching.observe(this) { ask ->
+            if (ask) showStillWatching()
+        }
         viewModel.waitingForServer.observe(this) { waiting ->
             playerBinding.serverWaitingMessage.isVisible = waiting
         }
@@ -171,8 +176,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _playerBinding = FragmentPlayerBinding.inflate(layoutInflater)
         _playerControlsBinding = ExoPlayerControlViewBinding.bind(playerBinding.root.findViewById(R.id.player_controls))
+        playerBinding.playerView.subtitleView?.applyTvStyle()
         return playerBinding.root
     }
+
+    private var stillWatchingDialog: AlertDialog? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -235,8 +243,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         playerLockScreenHelper = PlayerLockScreenHelper(this, playerBinding, orientationListener)
         playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper)
-
-        playerView.subtitleView?.applyTvStyle()
 
         // TV build: keep the subtitles above the controls while they are shown
         playerView.setControllerVisibilityListener(
@@ -537,6 +543,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
      * With the controls hidden, left and right skip at once without bringing them back.
      */
     fun onRemoteKey(event: KeyEvent): Boolean {
+        viewModel.onRemoteKey()
         val action = remoteAction(event.keyCode) ?: return false
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (action) {
@@ -552,6 +559,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                     viewModel.fastForward()
                     seekPill?.show(viewModel.skipForwardMs)
                 }
+                PlayerKeyAction.TOGGLE_PAUSE -> togglePause(event)
             }
         }
         return true
@@ -563,9 +571,39 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         val controlsShown = playerView.isControllerFullyVisible
         // Les flèches restent aux boutons « Passer » et « Épisode suivant » quand ils sont sélectionnés
         val cardFocused = binding.skipSegmentButton.hasFocus() || binding.nextUpCard.hasFocus()
-        val quietSeek = !controlsShown && !cardFocused &&
-            viewModel.playerOrNull?.isCurrentMediaItemSeekable == true
-        return playerKeyAction(keyCode, controlsShown && controls.exoProgress.isFocused, quietSeek)
+        val idle = !controlsShown && !cardFocused
+        val quietSeek = idle && viewModel.playerOrNull?.isCurrentMediaItemSeekable == true
+        val timeBarFocused = controlsShown && controls.exoProgress.isFocused
+        return playerKeyAction(keyCode, timeBarFocused, quietSeek, okPauses = idle && viewModel.playerOrNull != null)
+    }
+
+    // TV build: le dernier épisode est fini, on attend une réponse avant de lancer le suivant
+    private fun showStillWatching() {
+        val question = DialogStillWatchingBinding.inflate(layoutInflater)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(question.root)
+            .setOnCancelListener { viewModel.stopWatching() }
+            .create()
+        question.stillWatchingContinue.setOnClickListener {
+            dialog.dismiss()
+            viewModel.continueWatching()
+        }
+        question.stillWatchingStop.setOnClickListener {
+            dialog.dismiss()
+            viewModel.stopWatching()
+        }
+        // Le fond est celui de la mise en page, pas celui d'Android
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        question.stillWatchingContinue.requestFocus()
+        stillWatchingDialog = dialog
+    }
+
+    // TV build: OK met en pause (ou relance) du premier coup, et montre les commandes
+    private fun togglePause(event: KeyEvent) {
+        if (event.repeatCount > 0) return
+        if (viewModel.playerOrNull?.playWhenReady == true) viewModel.pause() else viewModel.play()
+        playerMenus?.showControls()
     }
 
     private fun skipAndPreview(skip: () -> Unit) {
@@ -595,6 +633,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     override fun onDestroyView() {
+        stillWatchingDialog?.dismiss()
+        stillWatchingDialog = null
         super.onDestroyView()
         restoreWebViewFocus()
         episodesJob?.cancel()

@@ -100,7 +100,7 @@ class QueueManager(
             itemId = itemId,
             mediaSourceId = playOptions.mediaSourceId,
             maxStreamingBitrate = maxStreamingBitrate,
-            startTime = playOptions.startPosition,
+            startTime = resumePosition(playOptions.startPosition),
             audioStreamIndex = playOptions.audioStreamIndex,
             subtitleStreamIndex = playOptions.subtitleStreamIndex,
             playWhenReady = true,
