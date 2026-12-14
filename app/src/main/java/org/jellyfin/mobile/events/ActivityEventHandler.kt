@@ -18,6 +18,7 @@ import org.jellyfin.mobile.player.ui.PlayerFullscreenHelper
 import org.jellyfin.mobile.settings.SettingsFragment
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.extensions.addFragment
+import org.jellyfin.mobile.utils.extensions.addSingleFragment
 import org.jellyfin.mobile.utils.isWebUrl
 import timber.log.Timber
 
@@ -59,7 +60,8 @@ class ActivityEventHandler {
                     putParcelable(Constants.EXTRA_MEDIA_PLAY_OPTIONS, event.playOptions)
                     putParcelable(Constants.EXTRA_WEB_PREFERENCES, event.preferences)
                 }
-                supportFragmentManager.addFragment<PlayerFragment>(args)
+                // TV build: a single player, the new one replaces the one playing
+                supportFragmentManager.addSingleFragment<PlayerFragment>(args)
             }
             is ActivityEvent.OpenUrl -> {
                 if (!isWebUrl(event.uri)) return
