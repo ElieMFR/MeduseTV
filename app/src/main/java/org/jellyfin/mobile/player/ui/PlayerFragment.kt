@@ -236,6 +236,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerLockScreenHelper = PlayerLockScreenHelper(this, playerBinding, orientationListener)
         playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper)
 
+        playerView.subtitleView?.applyTvStyle()
+
         // TV build: keep the subtitles above the controls while they are shown
         playerView.setControllerVisibilityListener(
             PlayerView.ControllerVisibilityListener { visibility ->
