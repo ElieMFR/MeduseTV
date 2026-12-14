@@ -65,6 +65,10 @@
     <string name="next_up_play">Start now</string>
     <string name="next_up_hide">Hide</string>
     <string name="player_ends_at">Ends at %s</string>
+    <string name="player_episode_numbering">Season %1$d, episode %2$s</string>
+    <string name="player_subtitle_forced">forced</string>
+    <string name="player_subtitle_hearing_impaired">hearing impaired</string>
+    <string name="player_subtitle_unknown_language">Unknown language</string>
     <string name="player_subtitles_current">Subtitles: %s</string>
     <string name="player_subtitles_disabled">Subtitles off</string>
     <string name="menu_item_speed">Playback speed</string>

@@ -179,18 +179,7 @@ class PlayerMenus(
 
         val subtitleStreams = mediaSource.subtitleStreams
         val selectedSubtitleStream = mediaSource.selectedSubtitleStream
-        buildMenuItems(
-            subtitlesMenu.menu,
-            SUBTITLES_MENU_GROUP,
-            subtitleStreams,
-            selectedSubtitleStream,
-            true,
-        )
-        subtitleCount = subtitleStreams.size
-        subtitlesEnabled = selectedSubtitleStream != null
-        subtitleTitle = selectedSubtitleStream?.menuTitle()
-
-        updateSubtitlesButton()
+        showSubtitleTracks(subtitleStreams, selectedSubtitleStream)
 
         val height = videoStream?.height
         val width = videoStream?.width
@@ -443,6 +432,24 @@ class PlayerMenus(
     }
 
     private fun MediaStream.menuTitle(): String = displayTitle ?: "$language ($codec)"
+
+    /** TV build: the subtitle tracks are listed by their language in plain words. */
+    private fun showSubtitleTracks(streams: List<MediaStream>, selected: MediaStream?) {
+        val menu = subtitlesMenu.menu
+        buildMenuItems(menu, SUBTITLES_MENU_GROUP, streams, selected, true)
+        val words = SubtitleWords(
+            forced = context.getString(R.string.player_subtitle_forced),
+            hearingImpaired = context.getString(R.string.player_subtitle_hearing_impaired),
+            unknown = context.getString(R.string.player_subtitle_unknown_language),
+        )
+        val names = subtitleLabels(streams, words, context.resources.configuration.locales[0])
+        names.forEach { (index, name) -> menu.findItem(index)?.title = name }
+
+        subtitleCount = streams.size
+        subtitlesEnabled = selected != null
+        subtitleTitle = selected?.let { names[it.index] }
+        updateSubtitlesButton()
+    }
 
     private fun updateSubtitlesButton() {
         subtitlesButton.isVisible = subtitleCount > 0

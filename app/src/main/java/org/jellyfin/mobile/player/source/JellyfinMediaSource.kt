@@ -159,6 +159,10 @@ sealed class JellyfinMediaSource(
      */
     @Suppress("CyclomaticComplexMethod")
     fun getName(context: Context): String {
+        item?.takeIf { it.type == BaseItemKind.EPISODE && !it.seriesName.isNullOrEmpty() }?.let { episode ->
+            return episodeHeading(episode.seriesName.orEmpty(), episodeNumbering(context, episode), episode.name)
+        }
+
         return item?.let {
             buildString {
                 val name = if (
@@ -189,6 +193,21 @@ sealed class JellyfinMediaSource(
                 }
             }.ifEmpty { null }
         } ?: sourceInfo.name.orEmpty()
+    }
+
+    /** « Saison 1, épisode 2 », « Spécial », ou rien quand le serveur ne connaît pas les numéros. */
+    private fun episodeNumbering(context: Context, episode: BaseItemDto): String? {
+        val season = episode.parentIndexNumber
+        val number = episode.indexNumber
+        return when {
+            season == 0 -> context.getString(R.string.special_episode)
+            season == null || number == null -> null
+            else -> context.getString(
+                R.string.player_episode_numbering,
+                season,
+                episode.indexNumberEnd?.let { end -> "$number-$end" } ?: number.toString(),
+            )
+        }
     }
 }
 
