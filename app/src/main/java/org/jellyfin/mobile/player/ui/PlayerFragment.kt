@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.KeyEvent
@@ -58,7 +59,10 @@ import org.jellyfin.mobile.utils.toast
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Date
+import java.util.UUID
 import kotlin.math.max
 
 @Suppress("TooManyFunctions")
@@ -76,6 +80,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
+    private var liveBadge: View? = null
+    private val liveProgram = LiveProgram()
+    private var liveProgramJob: Job? = null
     private var restoreWebViewFocus: () -> Unit = {}
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
@@ -138,6 +145,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             playerControlsBinding.mediaInfoText.text = mediaSource.item?.let { item ->
                 mediaInfoLine(item.productionYear, rating = item.officialRating)
             }.orEmpty()
+            liveBadge?.isVisible = isLiveChannel(mediaSource.item)
+            liveProgram.reset(mediaSource.item?.currentProgram)
             playerMenus?.onQueueItemChanged(mediaSource, viewModel.queueManager.hasNext())
         }
 
@@ -214,6 +223,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Create playback menus
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
+        liveBadge = playerControlsBinding.liveBadge
 
         // Set controller timeout
         suppressControllerAutoHide(false)
@@ -276,17 +286,39 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
     }
 
-    /** TV build: time at which the video ends, refreshed with the progress of the controls. */
+    /**
+     * TV build: time at which the video ends, or on a live channel the programme being shown,
+     * refreshed with the progress of the controls.
+     */
     private fun showEndTime() {
         val controlView = playerControlsView.parent as? PlayerControlView ?: return
         controlView.setProgressUpdateListener { position, _ ->
             val controls = _playerControlsBinding ?: return@setProgressUpdateListener
+            val source = viewModel.mediaSourceOrNull
+            if (source != null && isLiveChannel(source.item)) {
+                showLiveProgram(controls, source.itemId)
+                return@setProgressUpdateListener
+            }
             val endTime = viewModel.playerOrNull?.let { player ->
                 playbackEndTime(System.currentTimeMillis(), position, player.duration, player.playbackParameters.speed)
             }
             controls.endsAtText.text = endTime?.let {
                 getString(R.string.player_ends_at, DateFormat.getTimeFormat(controls.root.context).format(Date(it)))
             }.orEmpty()
+        }
+    }
+
+    private fun showLiveProgram(controls: ExoPlayerControlViewBinding, channelId: UUID) {
+        val now = LocalDateTime.now()
+        val timeFormat = DateFormat.getTimeFormat(controls.root.context)
+        controls.endsAtText.text = liveProgram.line(now) { time ->
+            timeFormat.format(Date.from(time.atZone(ZoneId.systemDefault()).toInstant()))
+        }
+        if (liveProgramJob?.isActive == true || !liveProgram.shouldRefresh(now, SystemClock.elapsedRealtime())) return
+        liveProgramJob = lifecycleScope.launch {
+            val current = viewModel.loadCurrentProgram(channelId)
+            // La chaîne a pu changer pendant la demande
+            if (viewModel.mediaSourceOrNull?.itemId == channelId) liveProgram.update(current)
         }
     }
 
@@ -531,6 +563,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         super.onDestroyView()
         restoreWebViewFocus()
         episodesJob?.cancel()
+        liveProgramJob?.cancel()
+        liveBadge = null
         playerMenus?.dismissMenu()
 
         playerView.viewTreeObserver.removeOnGlobalFocusChangeListener(backArrowReturn)

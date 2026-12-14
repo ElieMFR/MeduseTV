@@ -77,6 +77,7 @@ import org.jellyfin.sdk.api.client.extensions.displayPreferencesApi
 import org.jellyfin.sdk.api.client.extensions.hlsSegmentApi
 import org.jellyfin.sdk.api.client.extensions.playStateApi
 import org.jellyfin.sdk.api.client.extensions.userApi
+import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.api.operations.DisplayPreferencesApi
 import org.jellyfin.sdk.api.operations.HlsSegmentApi
 import org.jellyfin.sdk.api.operations.PlayStateApi
@@ -98,6 +99,7 @@ import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import timber.log.Timber
+import java.util.UUID
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
@@ -666,6 +668,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     fun pause() {
         playerOrNull?.pause()
+    }
+
+    /** TV build: the programme now shown by a live channel, null when the server cannot tell. */
+    suspend fun loadCurrentProgram(channelId: UUID): BaseItemDto? = try {
+        withContext(Dispatchers.IO) { apiClient.userLibraryApi.getItem(channelId).content.currentProgram }
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Failed to load the current programme of channel $channelId")
+        null
     }
 
     fun rewind() {

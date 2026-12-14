@@ -65,6 +65,7 @@
     <string name="next_up_play">Start now</string>
     <string name="next_up_hide">Hide</string>
     <string name="player_ends_at">Ends at %s</string>
+    <string name="player_live_badge">LIVE</string>
     <string name="player_episode_numbering">Season %1$d, episode %2$s</string>
     <string name="player_subtitle_forced">forced</string>
     <string name="player_subtitle_hearing_impaired">hearing impaired</string>

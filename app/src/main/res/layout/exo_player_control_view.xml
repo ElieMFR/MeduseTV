@@ -31,7 +31,25 @@
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:titleMarginStart="16dp"
         app:titleTextAppearance="@style/TextAppearance.App.PlayerTitle"
-        tools:title="Star Wars: A New Hope" />
+        tools:title="Star Wars: A New Hope">
+
+        <!-- TV build: à côté du nom d'une chaîne en direct -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/live_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="@dimen/player_text_spacing"
+            android:background="@drawable/player_live_badge_background"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="@string/player_live_badge"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </androidx.appcompat.widget.Toolbar>
 
     <!-- TV build: rangée des boutons au-dessus de la barre, ordre de sélection explicite -->
     <androidx.appcompat.widget.AppCompatImageButton

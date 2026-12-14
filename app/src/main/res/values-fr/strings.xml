@@ -167,6 +167,7 @@
     <string name="next_up_play">Commencer maintenant</string>
     <string name="next_up_hide">Cacher</string>
     <string name="player_ends_at">Se termine à %s</string>
+    <string name="player_live_badge">EN DIRECT</string>
     <string name="player_episode_numbering">Saison %1$d, épisode %2$s</string>
     <string name="player_subtitle_forced">forcés</string>
     <string name="player_subtitle_hearing_impaired">malentendants</string>
