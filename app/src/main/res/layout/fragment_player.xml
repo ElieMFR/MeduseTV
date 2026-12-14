@@ -129,6 +129,7 @@
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:layout_gravity="center"
+            android:indeterminateTint="@android:color/white"
             android:visibility="gone" />
 
         <!-- TV build: attente d'un serveur en panne, au-dessus du rond de chargement -->
