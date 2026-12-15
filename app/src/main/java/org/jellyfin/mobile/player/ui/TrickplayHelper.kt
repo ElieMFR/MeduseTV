@@ -1,8 +1,6 @@
 package org.jellyfin.mobile.player.ui
 
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
+import android.graphics.Bitmap
 import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
@@ -13,17 +11,16 @@ import androidx.core.view.updateLayoutParams
 import coil3.ImageLoader
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
+import coil3.request.allowHardware
 import coil3.request.Disposable
 import coil3.request.ImageRequest
 import coil3.request.maxBitmapSize
-import coil3.request.transformations
 import coil3.size.Dimension
 import coil3.size.Size
 import coil3.toBitmap
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.utils.Constants
-import org.jellyfin.mobile.utils.coil.SubsetTransformation
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.trickplayApi
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
@@ -46,7 +43,6 @@ class TrickplayHelper(
     private val api: ApiClient by inject()
     private val imageLoader: ImageLoader by inject()
     private val context = thumbnailView.context
-    private val handler = Handler(Looper.getMainLooper())
     private val thumbnailDisplayHeight = context.resources.getDimensionPixelSize(R.dimen.trickplay_thumbnail_height)
     private var thumbnailDisplayWidth = 0
 
@@ -55,11 +51,9 @@ class TrickplayHelper(
     private var mediaSourceId: UUID? = null
     private var durationMs: Long = 0L
     private var currentRequest: Disposable? = null
-    private var pendingRequest: Runnable? = null
-    private var pendingTile = -1
-    private var lastDispatchedTile = -1
-    private var isScrubbing = false
-    private var nextDispatchAt = 0L
+    private var frameX = 0
+    private var frameY = 0
+    private val sheets = TrickplaySheets<Bitmap>(::loadSheet, ::showFrame)
     private var chapters: List<ChapterInfo>? = null
 
     fun onMediaSourceChanged(source: JellyfinMediaSource?) {
@@ -67,10 +61,9 @@ class TrickplayHelper(
         itemId = null
         mediaSourceId = null
         durationMs = 0L
-        pendingTile = -1
-        lastDispatchedTile = -1
-        pendingRequest?.let { handler.removeCallbacks(it) }
-        pendingRequest = null
+        currentRequest?.dispose()
+        currentRequest = null
+        sheets.reset()
         chapters = null
         thumbnailContainer.visibility = View.GONE
 
@@ -90,13 +83,10 @@ class TrickplayHelper(
     }
 
     fun onScrubMove(position: Long) {
-        isScrubbing = true
         if (trickPlayInfo == null || itemId == null || mediaSourceId == null) return
         if (durationMs <= 0) return
 
         val resolvedTrickPlayInfo = trickPlayInfo!!
-        val resolvedItemId = itemId!!
-        val resolvedMediaSourceId = mediaSourceId!!
 
         // Calculate trickplay tile position and offset based on scrubberposition
         val currentTile = position.floorDiv(resolvedTrickPlayInfo.interval).toInt()
@@ -105,8 +95,8 @@ class TrickplayHelper(
         val tileIndex = currentTile / tileSize
         val tileOffsetX = tileOffset % resolvedTrickPlayInfo.tileWidth
         val tileOffsetY = tileOffset / resolvedTrickPlayInfo.tileWidth
-        val offsetX = tileOffsetX * resolvedTrickPlayInfo.width
-        val offsetY = tileOffsetY * resolvedTrickPlayInfo.height
+        frameX = tileOffsetX * resolvedTrickPlayInfo.width
+        frameY = tileOffsetY * resolvedTrickPlayInfo.height
 
         // Always update horizontal position regardless of tile change, centered above scrubber
         val fraction = position.toFloat() / durationMs.toFloat()
@@ -121,51 +111,31 @@ class TrickplayHelper(
         if (!chapterName.isNullOrEmpty()) chapterNameView.text = chapterName
         timeView.text = formatPositionAsElapsedTime(position)
 
-        // Same tile already pending or already displayed - position updated above, nothing else to do
-        if (currentTile == pendingTile || currentTile == lastDispatchedTile) return
-
-        // Cancel previous pending request and schedule a new one for the latest tile
-        pendingRequest?.let { handler.removeCallbacks(it) }
-        pendingTile = currentTile
-
-        val url = api.trickplayApi.getTrickplayTileImageUrl(
-            itemId = resolvedItemId,
-            width = resolvedTrickPlayInfo.width,
-            index = tileIndex,
-            mediaSourceId = resolvedMediaSourceId,
-        )
-
-        val runnable = Runnable {
-            dispatchRequest(
-                url,
-                offsetX,
-                offsetY,
-                resolvedTrickPlayInfo.width,
-                resolvedTrickPlayInfo.height,
-                currentTile,
-            )
-        }
-        pendingRequest = runnable
-
-        // Run immediately if next dispatch time has passed, otherwise schedule for the remaining time
-        handler.postAtTime(
-            runnable, 
-            maxOf(SystemClock.uptimeMillis(), nextDispatchAt),
-        )
+        sheets.request(tileIndex)
     }
 
-    private fun dispatchRequest(url: String, offsetX: Int, offsetY: Int, tileWidth: Int, tileHeight: Int, tile: Int) {
-        lastDispatchedTile = tile
-        pendingTile = -1
-        pendingRequest = null
-        nextDispatchAt = SystemClock.uptimeMillis() + Constants.TRICKPLAY_TILE_REFRESH_WINDOW_MS
+    private fun showFrame(sheet: Bitmap) {
+        val info = trickPlayInfo ?: return
+        if (frameX + info.width > sheet.width || frameY + info.height > sheet.height) return
+        thumbnailView.setImageBitmap(Bitmap.createBitmap(sheet, frameX, frameY, info.width, info.height))
+        thumbnailContainer.visibility = View.VISIBLE
+    }
 
-        currentRequest?.dispose()
+    private fun loadSheet(index: Int, done: (Bitmap?) -> Unit) {
+        val info = trickPlayInfo ?: return
+        val url = api.trickplayApi.getTrickplayTileImageUrl(
+            itemId = itemId ?: return,
+            width = info.width,
+            index = index,
+            mediaSourceId = mediaSourceId ?: return,
+        )
         currentRequest = imageLoader.enqueue(
             ImageRequest.Builder(context)
                 .data(url)
                 .size(Size.ORIGINAL)
                 .maxBitmapSize(Size(Dimension.Undefined, Dimension.Undefined))
+                // La découpe d'un aperçu demande une image lisible par l'appli
+                .allowHardware(false)
                 .httpHeaders(
                     NetworkHeaders.Builder()
                         .set(
@@ -180,28 +150,16 @@ class TrickplayHelper(
                         )
                         .build(),
                 )
-                .transformations(SubsetTransformation(offsetX, offsetY, tileWidth, tileHeight))
                 .target(
-                    onSuccess = { image ->
-                        if (isScrubbing) {
-                            thumbnailView.setImageBitmap(image.toBitmap())
-                            thumbnailContainer.visibility = View.VISIBLE
-                        }
-                    },
+                    onSuccess = { image -> done(image.toBitmap()) },
+                    onError = { done(null) },
                 )
                 .build(),
         )
     }
 
     fun onScrubStop() {
-        isScrubbing = false
-        pendingRequest?.let { handler.removeCallbacks(it) }
-        pendingRequest = null
-        pendingTile = -1
-        lastDispatchedTile = -1
-        nextDispatchAt = 0L
-        currentRequest?.dispose()
-        currentRequest = null
+        sheets.release()
         thumbnailContainer.visibility = View.GONE
     }
 
