@@ -29,6 +29,7 @@
     <dimen name="player_scrubber_half_width">4dp</dimen>
     <dimen name="player_skip_button_margin_bottom">172dp</dimen>
     <dimen name="player_skip_button_height">52dp</dimen>
+    <dimen name="player_skip_button_radius">26dp</dimen>
     <dimen name="player_skip_button_subtitle_gap">8dp</dimen>
     <dimen name="player_next_up_width">450dp</dimen>
     <dimen name="player_next_up_lift">126dp</dimen>

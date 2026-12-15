@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV build: le bouton « Passer… » et la barre qui le remplit pendant le temps où il reste affiché -->
+<!-- TV build: le bouton « Passer… » comme avec ElegantFin sur le web, et la jauge violette qui le remplit -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/skip_media_segment_background" />
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/skip_button_focused_background" />
+                    <corners android:radius="@dimen/player_skip_button_radius" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/skip_button_background" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/player_border" />
+                    <corners android:radius="@dimen/player_skip_button_radius" />
+                </shape>
+            </item>
+        </selector>
+    </item>
     <item android:id="@+id/skip_countdown_fill">
         <clip
             android:clipOrientation="horizontal"
             android:gravity="start">
             <shape android:shape="rectangle">
-                <solid android:color="#55808080" />
-                <corners android:radius="8dp" />
+                <solid android:color="@color/skip_button_gauge" />
+                <corners android:radius="@dimen/player_skip_button_radius" />
             </shape>
         </clip>
     </item>

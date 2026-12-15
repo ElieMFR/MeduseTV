@@ -200,12 +200,12 @@
             android:paddingEnd="16dp"
             android:text="@string/skip_media_segment"
             android:textAllCaps="false"
-            android:textColor="@color/skip_media_segment_content"
-            android:textSize="20sp"
+            android:textColor="@color/skip_button_content"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone"
             app:drawableEndCompat="@drawable/ic_skip_next_black_32dp"
-            app:drawableTint="@color/skip_media_segment_content"
+            app:drawableTint="@color/skip_button_content"
             tools:visibility="visible" />
 
         <!-- TV build: carte de l'épisode suivant, en bas à droite -->

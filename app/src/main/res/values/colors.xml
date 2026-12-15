@@ -33,4 +33,10 @@
 
     <!-- Skip Media Segment Button -->
     <color name="skip_media_segment_background">#F01D2635</color>
+    <!-- TV build: bouton « Passer… », valeurs relevées du thème ElegantFin sur la télé -->
+    <color name="skip_button_background">#CC1E2836</color>
+    <color name="skip_button_text">#D1D5DB</color>
+    <color name="skip_button_focused_background">#F2FFFFFF</color>
+    <color name="skip_button_focused_content">#111827</color>
+    <color name="skip_button_gauge">#5D55E7</color>
 </resources>
