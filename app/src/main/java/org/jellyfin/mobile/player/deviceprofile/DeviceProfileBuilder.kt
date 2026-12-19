@@ -102,8 +102,9 @@ class DeviceProfileBuilder(
             TranscodingProfile(
                 type = DlnaProfileType.VIDEO,
                 container = "ts",
-                videoCodec = "h264",
-                audioCodec = "mp1,mp2,mp3,aac,ac3,eac3,dts,mlp,truehd",
+                // TV build: hevc autorisé pour que le serveur ne convertisse que le son quand seul le son pose problème
+                videoCodec = "h264,hevc",
+                audioCodec = "mp1,mp2,mp3,aac,ac3,eac3,dts",
                 protocol = MediaStreamProtocol.HLS,
                 conditions = emptyList(),
             ),
@@ -363,7 +364,10 @@ class DeviceProfileBuilder(
          * List of audio codecs that will be added to the device profile regardless of [MediaCodecList] advertising them.
          * This is especially useful for codecs supported by decoders integrated to ExoPlayer or added through an extension.
          */
-        private val FORCED_AUDIO_CODECS = arrayOf(*PCM_CODECS, "alac", "aac", "ac3", "eac3", "dts", "mlp", "truehd")
+        // TV build: "flac" ajouté (décodeur FFmpeg, sans quoi le serveur ré-encode toute la vidéo à cause du son) ;
+        // "mlp" et "truehd" retirés : décodés par logiciel en 8 canaux, ils saccadent sur une TV modeste (Philips) ;
+        // une TV dont le décodeur matériel les annonce les garde via MediaCodecList.
+        private val FORCED_AUDIO_CODECS = arrayOf(*PCM_CODECS, "alac", "aac", "ac3", "eac3", "dts", "flac")
 
         private val EXO_EMBEDDED_SUBTITLES = arrayOf("dvbsub", "pgssub", "srt", "subrip", "ttml")
         private val EXO_EXTERNAL_SUBTITLES = arrayOf("srt", "subrip", "ttml", "vtt", "webvtt")
