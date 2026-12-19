@@ -3,6 +3,7 @@ package org.jellyfin.mobile.webapp
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
+import android.webkit.WebView
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
@@ -54,5 +55,34 @@ class JellyfinWebChromeClientTest {
         val context = mockk<Context>()
 
         client.openExternalUrl(context, "about:blank") shouldBe false
+    }
+
+    @Test
+    fun `une fenetre ouverte par un lien est detruite, pas gardee en memoire`() {
+        val window = mockk<WebView>(relaxed = true)
+
+        client.releaseWindow(window) { it.run() }
+
+        verify(exactly = 1) { window.stopLoading() }
+        verify(exactly = 1) { window.destroy() }
+    }
+
+    @Test
+    fun `la destruction est reportee, pas faite dans le rappel du WebView`() {
+        val window = mockk<WebView>(relaxed = true)
+        val file = mutableListOf<Runnable>()
+
+        client.releaseWindow(window) { file += it }
+
+        verify(exactly = 0) { window.destroy() }
+        file.single().run()
+        verify(exactly = 1) { window.destroy() }
+    }
+
+    @Test
+    fun `la sauvegarde Android reste coupee, elle emporterait les jetons de connexion`() {
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+
+        manifest.contains("android:allowBackup=\"false\"") shouldBe true
     }
 }

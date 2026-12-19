@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.util.Log
 import android.webkit.ConsoleMessage
@@ -45,18 +47,35 @@ class JellyfinWebChromeClient(
         val windowWebView = WebView(view.context)
         windowWebView.webViewClient = object : WebViewClientCompat() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                return openExternalUrl(view.context, request.url.toString())
+                return openExternalUrl(view.context, request.url.toString()).also { if (it) releaseWindow(view) }
             }
 
             @Deprecated("Deprecated in Android")
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                return openExternalUrl(view.context, url)
+                return openExternalUrl(view.context, url).also { if (it) releaseWindow(view) }
             }
         }
         transport.webView = windowWebView
         resultMsg.sendToTarget()
 
         return true
+    }
+
+    override fun onCloseWindow(window: WebView) {
+        releaseWindow(window)
+    }
+
+    // Chaque fenêtre ouverte par un lien "nouvelle fenêtre" crée un WebView qui n'était jamais détruit : fuite de mémoire.
+    // La destruction est reportée d'un tour pour ne pas détruire le WebView depuis son propre rappel.
+    // internal : appelée directement par les tests
+    internal fun releaseWindow(
+        window: WebView,
+        postOnMain: (Runnable) -> Unit = { Handler(Looper.getMainLooper()).post(it) },
+    ) {
+        postOnMain {
+            window.stopLoading()
+            window.destroy()
+        }
     }
 
     // internal : appelée directement par les tests
