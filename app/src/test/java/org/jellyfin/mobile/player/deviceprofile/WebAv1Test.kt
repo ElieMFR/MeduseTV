@@ -20,4 +20,17 @@ class WebAv1Test {
         webPlayerShouldSkipAv1(29) { error("décodeurs consultés") } shouldBe false
         webPlayerShouldSkipAv1(34) { error("décodeurs consultés") } shouldBe false
     }
+
+    @Test
+    fun `le lecteur intégré garde l'AV1 seulement avec un décodeur matériel`() {
+        nativePlayerKeepsVideoCodec("av1") { true } shouldBe true
+        nativePlayerKeepsVideoCodec("av1") { false } shouldBe false
+    }
+
+    @Test
+    fun `les autres codecs ne dépendent pas du décodeur AV1`() {
+        listOf("h264", "hevc", "vp9", "mpeg4").forEach { codec ->
+            nativePlayerKeepsVideoCodec(codec) { error("ne doit pas être demandé") } shouldBe true
+        }
+    }
 }

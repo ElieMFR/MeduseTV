@@ -130,7 +130,10 @@ class DeviceProfileBuilder(
         val containerProfiles = ArrayList<ContainerProfile>()
         val directPlayProfiles = ArrayList<DirectPlayProfile>()
         val codecProfiles = ArrayList<CodecProfile>()
-        val supportedVideoCodecs = codecSupport.supportedVideoCodecs
+        val hardwareAv1 by lazy(::hasHardwareAv1Decoder)
+        val supportedVideoCodecs = codecSupport.supportedVideoCodecs.map { codecs ->
+            codecs.filter { nativePlayerKeepsVideoCodec(it) { hardwareAv1 } }.toTypedArray()
+        }
         val supportedAudioCodecs = codecSupport.supportedAudioCodecs
 
         for (i in SUPPORTED_CONTAINER_FORMATS.indices) {
