@@ -142,6 +142,9 @@
         lite.textContent = [
             '.tv-lite *, .tv-lite *::before, .tv-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
             '.tv-lite .card, .tv-lite .cardBox, .tv-lite .cardScalable, .tv-lite .skinHeader { box-shadow: none !important; }',
+            // Fondu d'apparition des pochettes (et du bandeau de Jellyfin Enhanced) : mesuré sur la Philips, l'accueil tombe
+            // à 12 images par seconde avec, et monte à 47 sans
+            '.tv-lite .cardImageContainer, .tv-lite .je-as-broadcast-form { animation: none !important; }',
         ].join('\n');
         document.head.appendChild(lite);
     }
