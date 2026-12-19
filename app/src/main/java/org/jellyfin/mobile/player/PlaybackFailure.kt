@@ -3,6 +3,7 @@ package org.jellyfin.mobile.player
 import androidx.annotation.StringRes
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
+import androidx.media3.exoplayer.video.MediaCodecVideoDecoderException
 import org.jellyfin.mobile.R
 
 private val IO_ERRORS =
@@ -71,3 +72,27 @@ suspend fun retryOrLeave(errorCode: Int, retry: suspend () -> Boolean, showMessa
     showMessage(fatalPlaybackMessage(errorCode))
     leave()
 }
+
+/** TV build: ce que le serveur a encore le droit de faire à une relance ; null = aucune contrainte. */
+data class FallbackFlags(val directPlay: Boolean?, val directStream: Boolean?, val allowVideoStreamCopy: Boolean? = null)
+
+/** Le décodeur matériel a refusé l'image : aucun décodeur logiciel de secours n'existe pour la vidéo. */
+fun isVideoDecoderFailure(cause: Throwable?): Boolean = cause is MediaCodecVideoDecoderException
+
+/**
+ * TV build: relancer le même flux ne sert à rien quand le décodeur vidéo de la TV l'a refusé (un flux « remuxé »
+ * garde la même vidéo, même sans lecture directe). Dans ce cas on interdit au serveur de recopier la vidéo : il la ré-encode.
+ */
+fun fallbackFlags(attempt: Int, videoDecoderFailed: Boolean): FallbackFlags =
+    if (videoDecoderFailed) {
+        FallbackFlags(directPlay = false, directStream = false, allowVideoStreamCopy = false)
+    } else {
+        FallbackFlags(directPlay = if (attempt > 1) false else null, directStream = if (attempt > 2) false else null)
+    }
+
+/**
+ * TV build: un ré-encodage demandé avec le plafond de débit de l'appareil (120 Mbit/s par défaut) fait tourner le
+ * serveur à vide. On ne demande jamais plus que le débit du fichier d'origine.
+ */
+fun reencodeBitrate(requested: Int?, sourceBitrate: Int?): Int? =
+    if (requested != null && sourceBitrate != null) minOf(requested, sourceBitrate) else requested ?: sourceBitrate

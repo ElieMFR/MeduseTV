@@ -37,6 +37,7 @@ class MediaSourceResolver(
         autoOpenLiveStream: Boolean = true,
         enableDirectPlay: Boolean? = null,
         enableDirectStream: Boolean? = null,
+        allowVideoStreamCopy: Boolean? = null,
     ): Result<RemoteJellyfinMediaSource> {
         // Load media source info
         val playSessionId: String
@@ -61,6 +62,7 @@ class MediaSourceResolver(
                         autoOpenLiveStream = autoOpenLiveStream,
                         enableDirectPlay = enableDirectPlay,
                         enableDirectStream = enableDirectStream,
+                        allowVideoStreamCopy = allowVideoStreamCopy,
                     ),
                 ).content
             }

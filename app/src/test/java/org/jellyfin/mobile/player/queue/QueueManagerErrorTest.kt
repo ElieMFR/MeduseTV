@@ -36,7 +36,7 @@ class QueueManagerErrorTest {
         every { apiClient.videosApi } returns mockk()
         val resolver = mockk<MediaSourceResolver>()
         coEvery {
-            resolver.resolveMediaSource(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            resolver.resolveMediaSource(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } coAnswers { Result.failure<RemoteJellyfinMediaSource>(PlayerException.NetworkFailure()) }
         val profileBuilder = mockk<DeviceProfileBuilder>()
         every { profileBuilder.getDeviceProfile() } returns mockk()

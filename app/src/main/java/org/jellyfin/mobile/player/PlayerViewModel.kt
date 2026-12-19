@@ -937,7 +937,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     override fun onPlayerError(error: PlaybackException) {
-        if (error.cause is MediaCodecDecoderException && !fallbackPreferExtensionRenderers) {
+        // TV build: les décodeurs de secours (FFmpeg) ne savent que l'audio : une vidéo refusée passe par le transcodage
+        if (error.cause is MediaCodecDecoderException && !isVideoDecoderFailure(error.cause) && !fallbackPreferExtensionRenderers) {
             Timber.e(error.cause, "Decoder failed, attempting to restart playback with decoder extensions preferred")
             // TV build: restart where the playback stopped, not at the position it was first opened at
             val playedTime = (playerOrNull?.currentPosition ?: 0L).milliseconds
@@ -964,7 +965,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 // TV build: stop() reports the position reached, so that the playback can be resumed
                 retryOrLeave(
                     errorCode = error.errorCode,
-                    retry = { queueManager.restartPlaybackWithFallback(startPosition) },
+                    retry = { queueManager.restartPlaybackWithFallback(startPosition, isVideoDecoderFailure(error.cause)) },
                     showMessage = ::showMessage,
                     leave = ::stop,
                 )

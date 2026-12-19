@@ -2,10 +2,13 @@ package org.jellyfin.mobile.player
 
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
+import androidx.media3.exoplayer.video.MediaCodecVideoDecoderException
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.jellyfin.mobile.R
 import org.junit.jupiter.api.Test
@@ -120,5 +123,34 @@ class PlaybackOutageTest {
         isVideoLoadError(C.TRACK_TYPE_UNKNOWN, "/Videos/1/stream.mkv") shouldBe true
         isVideoLoadError(C.TRACK_TYPE_TEXT, "/Videos/1/stream.mkv") shouldBe false
         isVideoLoadError(C.TRACK_TYPE_UNKNOWN, "/Videos/1/2/Subtitles/3/0/Stream.vtt") shouldBe false
+    }
+
+    @Test
+    fun `un décodeur vidéo qui refuse le flux mène tout de suite au transcodage`() {
+        // La Philips (décodeur MTK) refuse un H.264 niveau 5.1 remuxé : le même flux relancé échoue à chaque fois
+        fallbackFlags(attempt = 1, videoDecoderFailed = true) shouldBe FallbackFlags(directPlay = false, directStream = false, allowVideoStreamCopy = false)
+    }
+
+    @Test
+    fun `les autres pannes gardent les relances progressives`() {
+        fallbackFlags(1, videoDecoderFailed = false) shouldBe FallbackFlags(directPlay = null, directStream = null)
+        fallbackFlags(2, videoDecoderFailed = false) shouldBe FallbackFlags(directPlay = false, directStream = null)
+        fallbackFlags(3, videoDecoderFailed = false) shouldBe FallbackFlags(directPlay = false, directStream = false)
+    }
+
+    @Test
+    fun `seul un refus du décodeur vidéo compte, pas celui de l'audio`() {
+        isVideoDecoderFailure(mockk<MediaCodecVideoDecoderException>()) shouldBe true
+        isVideoDecoderFailure(mockk<MediaCodecDecoderException>()) shouldBe false
+        isVideoDecoderFailure(null) shouldBe false
+    }
+
+    @Test
+    fun `le ré-encodage ne dépasse jamais le débit du fichier`() {
+        reencodeBitrate(requested = 120_000_000, sourceBitrate = 7_707_324) shouldBe 7_707_324
+        reencodeBitrate(requested = 3_000_000, sourceBitrate = 7_707_324) shouldBe 3_000_000
+        reencodeBitrate(requested = null, sourceBitrate = 7_707_324) shouldBe 7_707_324
+        reencodeBitrate(requested = 8_000_000, sourceBitrate = null) shouldBe 8_000_000
+        reencodeBitrate(requested = null, sourceBitrate = null) shouldBe null
     }
 }

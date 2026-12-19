@@ -48,7 +48,7 @@ class QueueManagerOutageTest {
         every { apiClient.videosApi } returns mockk()
         val resolver = mockk<MediaSourceResolver>()
         coEvery {
-            resolver.resolveMediaSource(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+            resolver.resolveMediaSource(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } coAnswers {
             calls++
             delay(slow)

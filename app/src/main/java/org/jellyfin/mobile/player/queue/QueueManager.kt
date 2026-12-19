@@ -14,6 +14,8 @@ import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
+import org.jellyfin.mobile.player.fallbackFlags
+import org.jellyfin.mobile.player.reencodeBitrate
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.source.ExternalSubtitleStream
@@ -122,6 +124,7 @@ class QueueManager(
         playWhenReady: Boolean = true,
         enableDirectPlay: Boolean? = null,
         enableDirectStream: Boolean? = null,
+        allowVideoStreamCopy: Boolean? = null,
         keepTracksOf: RemoteJellyfinMediaSource? = null,
     ): PlayerException? {
         val resolve: suspend (String?, Int?, Int?) -> Result<RemoteJellyfinMediaSource> = { sourceId, audio, subtitle ->
@@ -135,6 +138,7 @@ class QueueManager(
                 subtitleStreamIndex = subtitle,
                 enableDirectPlay = enableDirectPlay,
                 enableDirectStream = enableDirectStream,
+                allowVideoStreamCopy = allowVideoStreamCopy,
             )
         }
         val result = if (keepTracksOf == null) {
@@ -187,9 +191,10 @@ class QueueManager(
      * Retry 3: disable direct stream too, forcing the server to transcode.
      *
      * @param startPosition The position at which to resume playback after the retry.
+     * @param videoDecoderFailed TV build: the device's video decoder refused the stream, so the server must re-encode the video at once.
      * @return true if a retry was initiated, false if retries are exhausted or not applicable.
      */
-    suspend fun restartPlaybackWithFallback(startPosition: Duration): Boolean {
+    suspend fun restartPlaybackWithFallback(startPosition: Duration, videoDecoderFailed: Boolean = false): Boolean {
         val currentMediaSource = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource ?: return false
 
         val now = System.currentTimeMillis()
@@ -209,16 +214,23 @@ class QueueManager(
         // retry 1 anyway, so no special-casing needed in the startRemotePlayback call.
         if (currentMediaSource.playMethod == PlayMethod.TRANSCODE && playbackRetries > 1) return false
 
+        val flags = fallbackFlags(playbackRetries, videoDecoderFailed)
+
         suspend fun restart(): PlayerException? = startRemotePlayback(
             itemId = currentMediaSource.itemId,
             mediaSourceId = currentMediaSource.id,
-            maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
+            maxStreamingBitrate = if (videoDecoderFailed) {
+                reencodeBitrate(currentMediaSource.maxStreamingBitrate, currentMediaSource.sourceInfo.bitrate)
+            } else {
+                currentMediaSource.maxStreamingBitrate
+            },
             startTime = startPosition,
             audioStreamIndex = currentMediaSource.selectedAudioStreamIndex,
             subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
             playWhenReady = true,
-            enableDirectPlay = if (playbackRetries > 1) false else null,
-            enableDirectStream = if (playbackRetries > 2) false else null,
+            enableDirectPlay = flags.directPlay,
+            enableDirectStream = flags.directStream,
+            allowVideoStreamCopy = flags.allowVideoStreamCopy,
         )
 
         // TV build: an unreachable server is given a few seconds to come back, without degrading the quality
