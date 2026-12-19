@@ -165,6 +165,27 @@ class DeviceProfileBuilder(
             }
         }
 
+        // TV build: un niveau que le décodeur de cet appareil a déjà refusé ne doit plus être recopié, quel que soit
+        // le conteneur envoyé (le serveur recopie la vidéo dans du TS, pas dans le conteneur du fichier)
+        for ((codec, minRefused) in RefusedVideoLevels.parse(appPreferences.refusedVideoLevels)) {
+            codecProfiles.add(
+                CodecProfile(
+                    type = CodecType.VIDEO,
+                    container = null,
+                    codec = codec,
+                    applyConditions = listOf(),
+                    conditions = listOf(
+                        ProfileCondition(
+                            condition = ProfileConditionType.LESS_THAN_EQUAL,
+                            property = ProfileConditionValue.VIDEO_LEVEL,
+                            value = (minRefused - 1).toString(),
+                            isRequired = true,
+                        ),
+                    ),
+                ),
+            )
+        }
+
         val subtitleProfiles = when {
             appPreferences.exoPlayerDirectPlayAss -> {
                 getSubtitleProfiles(EXO_EMBEDDED_SUBTITLES + SUBTITLES_SSA, EXO_EXTERNAL_SUBTITLES + SUBTITLES_SSA)

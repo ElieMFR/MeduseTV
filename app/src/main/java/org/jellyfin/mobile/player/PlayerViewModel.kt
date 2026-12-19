@@ -43,6 +43,7 @@ import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.app.PLAYER_EVENT_CHANNEL
+import org.jellyfin.mobile.player.deviceprofile.RefusedVideoLevels
 import org.jellyfin.mobile.player.interaction.PlayerEvent
 import org.jellyfin.mobile.player.interaction.PlayerLifecycleObserver
 import org.jellyfin.mobile.player.interaction.PlayerMediaSessionCallback
@@ -937,6 +938,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     override fun onPlayerError(error: PlaybackException) {
+        if (isVideoDecoderFailure(error.cause)) rememberRefusedVideo()
         // TV build: les décodeurs de secours (FFmpeg) ne savent que l'audio : une vidéo refusée passe par le transcodage
         if (error.cause is MediaCodecDecoderException && !isVideoDecoderFailure(error.cause) && !fallbackPreferExtensionRenderers) {
             Timber.e(error.cause, "Decoder failed, attempting to restart playback with decoder extensions preferred")
@@ -971,6 +973,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 )
             }
         }
+    }
+
+    /** TV build: retient le niveau que le décodeur de cet appareil vient de refuser, pour les prochaines lectures. */
+    private fun rememberRefusedVideo() {
+        val stream = queueManager.getCurrentMediaSourceOrNull()?.selectedVideoStream ?: return
+        val codec = stream.codec ?: return
+        val level = stream.level?.toInt()?.takeIf { it > 0 } ?: return
+        appPreferences.refusedVideoLevels = RefusedVideoLevels.withRefusal(appPreferences.refusedVideoLevels, codec, level)
+        Timber.i("The decoder of this device refused %s level %d, it will not be copied again", codec, level)
     }
 
     private fun showMessage(@StringRes message: Int) {

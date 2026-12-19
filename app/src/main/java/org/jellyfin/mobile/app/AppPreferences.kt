@@ -59,6 +59,11 @@ class AppPreferences(context: Context) {
         )!!
         set(value) = sharedPreferences.edit { putString(Constants.PREF_MEDIA_SEGMENT_ACTIONS, value) }
 
+    /** TV build: niveaux vidéo refusés par le décodeur de cet appareil (voir RefusedVideoLevels). */
+    var refusedVideoLevels: String
+        get() = sharedPreferences.getString(Constants.PREF_REFUSED_VIDEO_LEVELS, "")!!
+        set(value) = sharedPreferences.edit { putString(Constants.PREF_REFUSED_VIDEO_LEVELS, value) }
+
     val musicNotificationAlwaysDismissible: Boolean
         get() = sharedPreferences.getBoolean(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE, false)
 
