@@ -119,8 +119,6 @@
         // Même taille de base que l'appli Samsung (Tizen) : 27 px au lieu des 20 px par défaut de jellyfin en mode TV,
         // plus lisible depuis le canapé et identique sur toutes les TV
         'html.layout-tv { font-size: 27px !important; }',
-        // Les cartes Seerr sont focalisées sur leur affiche, leur donner le même cadre que les cartes ordinaires
-        '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
         // Liste des épisodes (InPlayerEpisodePreview) : rien n'y montre l'élément sélectionné
         '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup select:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; color: #fff !important; border-radius: 6px; }',
         // Le plugin recale lui-même le défilement quand les épisodes précédents arrivent : sans ceci la WebView le
@@ -161,13 +159,11 @@
         if (splide && !document.activeElement.closest('.splide__slide.is-active')) focusBannerButton(splide);
     }, 400);
 
-    // Cartes Seerr de Jellyfin Enhanced : l'affiche est la cible du focus (pas le petit lien du titre,
-    // qui n'ouvre que le site de Seerr), OK affiche le résumé et focalise « Demander »
+    // Cartes Seerr de Jellyfin Enhanced : retirer les liens vers le site de Seerr, il n'y a pas de navigateur sur un
+    // boîtier TV (le focus, le cadre et la touche OK sont gérés par le plugin)
     let seerrPending = false;
     const fixSeerrCards = () => {
         seerrPending = false;
-        document.querySelectorAll('.jellyseerr-card .jellyseerr-poster-image:not(.focusable)').forEach((p) => p.classList.add('focusable'));
-        // Liens vers le site de Seerr : il n'y a pas de navigateur sur un boîtier TV
         document.querySelectorAll('.jellyseerr-card a.jellyseerr-more-info-link[href], a.je-request-external-link[href]').forEach((a) => {
             a.removeAttribute('href');
             a.tabIndex = -1;
@@ -179,16 +175,6 @@
             requestAnimationFrame(fixSeerrCards);
         }
     }).observe(document.documentElement, { childList: true, subtree: true });
-
-    window.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        const poster = document.activeElement?.closest?.('.jellyseerr-poster-image');
-        const btn = poster?.closest('.jellyseerr-card')?.querySelector('.jellyseerr-overview .jellyseerr-request-button');
-        if (!btn || !isVisible(btn)) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        btn.focus();
-    }, true);
 
     // Les fenêtres modales de plugins (ex. la demande Seerr) ne sont pas des dialogues jellyfin, donc la navigation spatiale
     // les quitterait pour la page derrière : on navigue à l'intérieur de la modale ouverte la plus haute
