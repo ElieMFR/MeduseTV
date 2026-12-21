@@ -253,3 +253,10 @@ test("jeFocusKey : un élément sans classe je-* n'est pas suivi", () => {
     assert.equal(jeFocusKey(bouton('autre-classe')), null);
     assert.equal(jeFocusKey(null), null);
 });
+
+// Vieilles TV (Android 9 et moins) : les rangées de l'accueil hors écran ne calculent pas leurs styles (mesure Philips :
+// recalcul à froid environ 3,5 s au lieu de 6,5 s). La règle doit rester dans le bloc `tv-lite`, pas sur les TV récentes.
+test('tv-lite : content-visibility sur les rangées de l\'accueil', () => {
+    const bloc = decouper("classList.add('tv-lite')", "document.head.appendChild(lite)");
+    assert.match(bloc, /\.homePage \.verticalSection \{ content-visibility: auto; contain-intrinsic-size: auto 400px; \}/);
+});

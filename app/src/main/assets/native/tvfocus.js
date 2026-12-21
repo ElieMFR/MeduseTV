@@ -145,6 +145,9 @@
             // Fondu d'apparition des pochettes (et du bandeau de Jellyfin Enhanced) : mesuré sur la Philips, l'accueil tombe
             // à 12 images par seconde avec, et monte à 47 sans
             '.tv-lite .cardImageContainer, .tv-lite .je-as-broadcast-form { animation: none !important; }',
+            // Rangées de l’accueil : le navigateur ne calcule les styles que de celles proches de l’écran. Mesuré sur la
+            // Philips à froid : environ 3,5 s de calcul de styles au lieu de 6,5 s (4 essais), navigation identique
+            '.homePage .verticalSection { content-visibility: auto; contain-intrinsic-size: auto 400px; }',
         ].join('\n');
         document.head.appendChild(lite);
     }
