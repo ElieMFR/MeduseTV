@@ -176,6 +176,8 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // TV build: back from the "install unknown apps" setting, continue a pending update
         TvUpdateChecker.resumePending(this)
+        // ... et revérifie s’il y a une nouvelle version (au plus toutes les 4 h) : l’appli reste ouverte longtemps
+        TvUpdateChecker.checkIfDue(this)
     }
 
     private fun handleServerState(state: ServerState) {

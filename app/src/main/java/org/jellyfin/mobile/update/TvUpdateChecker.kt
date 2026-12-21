@@ -3,6 +3,7 @@ package org.jellyfin.mobile.update
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -49,6 +50,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         // Un build debug (0.0.0-dev.1) se croit toujours périmé : pas de proposition automatique,
         // la vérification manuelle des réglages reste utilisable pour l'essayer
         if (BuildConfig.DEBUG && !userInitiated) return
+        // Une seule vérification à la fois (démarrage puis retour au premier plan presque en même temps)
+        if (checking) return
+        checking = true
         activity.lifecycleScope.launch {
             val release = try {
                 withContext(Dispatchers.IO) { fetchLatestRelease() }
@@ -56,7 +60,10 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
                 Timber.w(e, "Update check failed")
                 if (userInitiated) toast(R.string.tv_update_check_failed)
                 return@launch
+            } finally {
+                checking = false
             }
+            lastSuccessMs = SystemClock.elapsedRealtime()
             when {
                 release != null && release.versionCode > BuildConfig.VERSION_CODE -> showUpdateDialog(release)
                 userInitiated -> toast(R.string.tv_update_up_to_date)
@@ -187,6 +194,23 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         private const val NOTES_LIMIT = 20
 
         private val downloadLock = Mutex()
+
+        /** Une vérification est en cours */
+        private var checking = false
+
+        /** Dernière vérification réussie (SystemClock.elapsedRealtime), 0 si aucune depuis le lancement de l’appli */
+        private var lastSuccessMs = 0L
+
+        private const val RECHECK_INTERVAL_MS = 4 * 3600 * 1000L
+
+        /** Vrai si la dernière vérification réussie date de plus de 4 h ou n’a jamais eu lieu */
+        internal fun isDue(nowMs: Long, lastSuccessMs: Long): Boolean =
+            lastSuccessMs == 0L || nowMs - lastSuccessMs >= RECHECK_INTERVAL_MS
+
+        /** Appelée par MainActivity.onResume : l’appli TV reste ouverte des jours, et un démarrage sans réseau ne réessayait jamais */
+        fun checkIfDue(activity: AppCompatActivity) {
+            if (isDue(SystemClock.elapsedRealtime(), lastSuccessMs)) TvUpdateChecker(activity).check()
+        }
 
         /** Mise à jour en attente de l'autorisation « applis inconnues » */
         private var pendingRelease: Release? = null
