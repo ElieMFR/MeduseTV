@@ -504,11 +504,6 @@ test('vidéo sans saison : la barre de titre vide ne se sélectionne pas', () =>
     assert.equal(choisi(m), 'titre-4');
 });
 
-test("écran de pause affiché : la liste placée au-dessus de lui est masquée", () => {
-    assert.match(stylesInjectes(monde()),
-        /\.layout-tv\.pause-screen-active #previewPopup, [^{]*#previewPopup \* \{ visibility: hidden !important; \}/);
-});
-
 test('sans liste ouverte, les touches ne sont pas interceptées', () => {
     const m = monde();
     for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter']) assert.equal(m.touche(key), false, key);

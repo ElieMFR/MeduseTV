@@ -121,15 +121,11 @@
         'html.layout-tv { font-size: 27px !important; }',
         // Les cartes Seerr sont focalisées sur leur affiche, leur donner le même cadre que les cartes ordinaires
         '.layout-tv .jellyseerr-card:focus-within .cardScalable { border: 2px solid #fff !important; border-radius: 4px; }',
-        // Écran de pause de Jellyfin Enhanced : son bouton de fermeture n'a qu'un style au survol
-        '#pause-screen-close-btn:focus { outline: 3px solid #fff !important; outline-offset: 3px; background: rgba(255,255,255,.25) !important; }',
         // Liste des épisodes (InPlayerEpisodePreview) : rien n'y montre l'élément sélectionné
         '.layout-tv #previewPopup button:focus, .layout-tv #previewPopup select:focus, .layout-tv #previewPopup .previewPopupTitle:focus { outline: 3px solid #fff !important; outline-offset: -3px; background: rgba(255,255,255,.18) !important; color: #fff !important; border-radius: 6px; }',
         // Le plugin recale lui-même le défilement quand les épisodes précédents arrivent : sans ceci la WebView le
         // recale aussi, et l'épisode en cours sort de l'écran
         '.layout-tv #previewPopup #popupContentContainer { overflow-anchor: none !important; }',
-        // L'écran de pause de Jellyfin Enhanced s'ouvre sous cette liste alors qu'il prend les touches : la masquer
-        '.layout-tv.pause-screen-active #previewPopup, .layout-tv.pause-screen-active #previewPopup * { visibility: hidden !important; }',
     ].join('\n');
     document.head.appendChild(style);
 
@@ -380,8 +376,7 @@
     // Liste des épisodes d'InPlayerEpisodePreview (lecteur web) : le plugin ne gère pas la télécommande (rien de
     // sélectionné, les flèches pilotaient le lecteur derrière). Le focus entre sur l'épisode en cours, Haut/Bas
     // changent de ligne, Gauche/Droite parcourent les boutons de la ligne, OK sur un titre lance l'épisode.
-    // L'écran de pause de Jellyfin Enhanced, tant qu'il est affiché (liste masquée), garde la main
-    const episodeList = () => (pauseScreen() ? null : document.getElementById('previewPopup'));
+    const episodeList = () => document.getElementById('previewPopup');
     // Pas isVisible : les lignes sous le bord de l'écran doivent rester atteignables, la liste défile
     const episodeRows = (popup) => [...popup.querySelectorAll('.previewPopupTitle, .previewListItem')]
         .flatMap((line) => (line.classList.contains('previewListItem')
@@ -592,10 +587,6 @@
                 return true;
             }
             if (closePanel()) return true;
-            if (pauseScreen()) {
-                closePauseScreen();
-                return true;
-            }
             const episodes = episodeList();
             if (episodes) {
                 // Depuis la liste des saisons, revenir aux épisodes de la saison cochée
@@ -657,45 +648,18 @@
         }
     }, true);
 
-    // Écran de pause de Jellyfin Enhanced : les flèches le traversaient jusqu'au lecteur derrière (avance de 30 s,
-    // focus sur les commandes masquées). On les garde sur l'écran : Haut/Droite atteignent son bouton de fermeture,
-    // Bas/Gauche reviennent, OK reprend la vidéo (ou ferme l'écran depuis le bouton de fermeture).
-    const pauseScreen = () => (document.documentElement.classList.contains('pause-screen-active')
-        ? document.getElementById('pause-screen-overlay') : null);
-
-    // En pause, commandes masquées et focus nulle part (touche lecture/pause de la télécommande, écran de pause
-    // fermé) : afficher les commandes, la vérification ci-dessous met alors le focus sur Lecture/Pause
+    // En pause, commandes masquées et focus nulle part (touche lecture/pause de la télécommande) :
+    // afficher les commandes, la vérification ci-dessous met alors le focus sur Lecture/Pause
     const showOsdIfLost = () => {
-        if (!location.hash.startsWith('#/video') || visibleOsd() || pauseScreen()) return;
+        if (!location.hash.startsWith('#/video') || visibleOsd()) return;
         const a = document.activeElement;
         if (a && a !== document.body) return;
         document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, bubbles: true }));
-    };
-    const closePauseScreen = () => {
-        document.getElementById('pause-screen-close-btn')?.click();
-        setTimeout(showOsdIfLost, 150);
     };
     document.addEventListener('pause', (e) => {
         if (e.target.tagName === 'VIDEO') showOsdIfLost();
     }, true);
 
-    window.addEventListener('keydown', (e) => {
-        const dir = KEYS[e.key];
-        if (!dir && e.key !== 'Enter') return;
-        const overlay = pauseScreen();
-        if (!overlay) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const close = document.getElementById('pause-screen-close-btn');
-        const content = document.getElementById('pause-screen-content');
-        if (dir) {
-            ((dir === 'up' || dir === 'right') ? close : content)?.focus();
-        } else if (document.activeElement === close) {
-            closePauseScreen();
-        } else {
-            document.querySelector('.videoPlayerContainer video, video')?.play()?.catch(() => {});
-        }
-    }, true);
 
     // Lecteur vidéo : quand les commandes apparaissent, le focus va sur Lecture/Pause (pas la barre de progression),
     // Haut depuis la barre de progression et Bas depuis la barre du haut y reviennent
