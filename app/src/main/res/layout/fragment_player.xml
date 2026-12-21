@@ -132,6 +132,21 @@
             android:indeterminateTint="@android:color/white"
             android:visibility="gone" />
 
+        <!-- TV build: phrase affichée sous le rond quand le lancement dépasse 5 s -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/loading_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/player_safe_margin"
+            android:layout_marginTop="112dp"
+            android:layout_marginEnd="@dimen/player_safe_margin"
+            android:gravity="center"
+            android:text="@string/player_loading_hint"
+            android:textColor="@android:color/white"
+            android:textSize="22sp"
+            android:visibility="gone" />
+
         <!-- TV build: attente d'un serveur en panne, au-dessus du rond de chargement -->
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/server_waiting_message"

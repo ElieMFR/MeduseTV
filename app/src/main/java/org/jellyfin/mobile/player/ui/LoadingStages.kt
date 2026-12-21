@@ -1,0 +1,19 @@
+package org.jellyfin.mobile.player.ui
+
+/**
+ * TV build: ce que l'écran d'attente montre selon le temps passé à charger la vidéo.
+ * Rien pendant la première seconde (un démarrage rapide ne clignote pas), le rond ensuite,
+ * puis une phrase qui dit que le lancement peut être long.
+ */
+enum class LoadingStage { NOTHING, SPINNER, SPINNER_AND_HINT }
+
+object LoadingStages {
+    const val SPINNER_DELAY_MS = 1_000L
+    const val HINT_DELAY_MS = 5_000L
+
+    fun at(bufferingMs: Long): LoadingStage = when {
+        bufferingMs >= HINT_DELAY_MS -> LoadingStage.SPINNER_AND_HINT
+        bufferingMs >= SPINNER_DELAY_MS -> LoadingStage.SPINNER
+        else -> LoadingStage.NOTHING
+    }
+}

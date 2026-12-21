@@ -122,7 +122,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.playerState.observe(this) { playerState ->
             val isPlaying = viewModel.playerOrNull?.isPlaying == true
             requireActivity().window.keepScreenOn = isPlaying
-            loadingIndicator.isVisible = playerState == Player.STATE_BUFFERING
+            updateLoadingScreen(playerState == Player.STATE_BUFFERING)
         }
         viewModel.askStillWatching.observe(this) { ask ->
             if (ask) showStillWatching()
@@ -632,7 +632,25 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         orientationListener.disable()
     }
 
+    /** TV build: rien la première seconde, puis le rond, puis une phrase après 5 s (voir [LoadingStages]) */
+    private fun updateLoadingScreen(buffering: Boolean) {
+        loadingIndicator.removeCallbacks(showSpinner)
+        loadingIndicator.removeCallbacks(showHint)
+        if (!buffering) {
+            loadingIndicator.isVisible = false
+            playerBinding.loadingHint.isVisible = false
+            return
+        }
+        loadingIndicator.postDelayed(showSpinner, LoadingStages.SPINNER_DELAY_MS)
+        loadingIndicator.postDelayed(showHint, LoadingStages.HINT_DELAY_MS)
+    }
+
+    private val showSpinner = Runnable { _playerBinding?.loadingIndicator?.isVisible = true }
+    private val showHint = Runnable { _playerBinding?.loadingHint?.isVisible = true }
+
     override fun onDestroyView() {
+        _playerBinding?.loadingIndicator?.removeCallbacks(showSpinner)
+        _playerBinding?.loadingIndicator?.removeCallbacks(showHint)
         stillWatchingDialog?.dismiss()
         stillWatchingDialog = null
         super.onDestroyView()
