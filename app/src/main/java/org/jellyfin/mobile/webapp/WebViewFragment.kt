@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
@@ -113,6 +114,10 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             override fun onErrorReceived() {
                 handleError()
             }
+
+            override fun onRenderProcessGone() {
+                runOnUiThread { recreateAfterRenderProcessGone() }
+            }
         }
         externalPlayer = ExternalPlayer(requireContext(), this, requireActivity().activityResultRegistry)
     }
@@ -202,6 +207,23 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             webView.webChromeClient = null
             webView.destroy()
         }
+    }
+
+    // TV build: la WebView tuée par Android (peu de mémoire libre) ne ferme plus l'appli : la vue est recréée et la page
+    // rechargée. Un deuxième arrêt dans la minute suit le chemin d'erreur habituel, pour ne pas boucler.
+    private var lastRenderProcessGone = 0L
+
+    private fun recreateAfterRenderProcessGone() {
+        if (!isAdded) return
+        val now = SystemClock.elapsedRealtime()
+        val repeated = lastRenderProcessGone != 0L && now - lastRenderProcessGone < RENDER_GONE_LOOP_MS
+        lastRenderProcessGone = now
+        connected = false
+        if (repeated) {
+            handleError()
+            return
+        }
+        parentFragmentManager.beginTransaction().detach(this).attach(this).commitAllowingStateLoss()
     }
 
     private fun WebView.initialize() {
@@ -294,3 +316,6 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         fileChooserActivityLauncher.launch(intent)
     }
 }
+
+// TV build: deux arrêts du moteur web à moins d'une minute d'intervalle : on ne recrée plus la vue (pas de boucle)
+private const val RENDER_GONE_LOOP_MS = 60_000L

@@ -2,10 +2,13 @@ package org.jellyfin.mobile.webapp
 
 import android.net.Uri
 import android.net.http.SslError
+import android.os.Build
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import androidx.annotation.RequiresApi
 import androidx.webkit.WebResourceErrorCompat
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import androidx.webkit.WebViewClientCompat
@@ -41,6 +44,17 @@ abstract class JellyfinWebViewClient(
     abstract fun onConnectedToWebapp()
 
     abstract fun onErrorReceived()
+
+    /** TV build: le processus de rendu de la WebView a été tué (mémoire) ou a planté ; la vue doit être recréée */
+    abstract fun onRenderProcessGone()
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        Timber.e("WebView render process gone (crashed=%s)", detail.didCrash())
+        // true : l'appli ne se ferme pas ; la page détruite est remplacée par une nouvelle
+        onRenderProcessGone()
+        return true
+    }
 
     override fun shouldInterceptRequest(webView: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
