@@ -42,20 +42,50 @@ object TvImageResizer {
         else -> 80
     }
 
+    // Taille demandée par jellyfin-web : la WebView annonce un devicePixelRatio de 2 alors qu'un pixel de la page
+    // est un pixel de l'écran (viewport 1920 sur 1920 px, voir nativeshell.js). Il demande donc des images à
+    // environ 2,3 fois la largeur affichée : 5 fois trop de pixels à télécharger et à décoder.
+    // On divise toutes les tailles par 2 (le rapport largeur/hauteur est gardé) ; jusqu'à ce que la plus grande
+    // atteigne MIN_SCALED (vignettes : elles sont déjà petites et se flouteraient) ; en dessous, rien n'est touché.
+    private const val SIZE_DIVISOR = 2
+    private const val MIN_SCALED = 240
+    private val SIZE_QUERY = Regex("""([?&](?:maxWidth|maxHeight|fillWidth|fillHeight|width|height)=)(\d+)""", RegexOption.IGNORE_CASE)
+
+    /**
+     * @return l'adresse avec toutes les tailles réduites du même facteur (le rapport largeur/hauteur est gardé),
+     * ou null si la plus grande est déjà au plancher ou en dessous
+     */
+    internal fun scaleSizeParameters(url: String): String? {
+        val largest = SIZE_QUERY.findAll(url).mapNotNull { it.groupValues[2].toIntOrNull() }.maxOrNull() ?: return null
+        if (largest <= MIN_SCALED) return null
+        val factor = maxOf(1.0 / SIZE_DIVISOR, MIN_SCALED.toDouble() / largest)
+        return SIZE_QUERY.replace(url) { match ->
+            val value = match.groupValues[2].toIntOrNull()
+            if (value == null) match.value else match.groupValues[1] + (value * factor).toInt()
+        }
+    }
+
     fun shouldResize(request: WebResourceRequest, serverUri: Uri): Boolean {
         if (request.method != "GET") return false
         val url = request.url
         if (!isServerRequest(url.scheme, url.host, url.port, serverUri.scheme, serverUri.host, serverUri.port)) return false
         val path = url.path?.lowercase(Locale.ROOT) ?: return false
         if (!path.matches(ITEM_IMAGE_PATH)) return false
-        return url.queryParameterNames.none { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
+        val hasSize = url.queryParameterNames.any { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
+        // Sans taille : version 1920 px. Avec taille : la même, divisée par 2 (rien à faire si déjà petite).
+        return !hasSize || scaleSizeParameters(url.toString()) != null
     }
 
     /** @return l'image redimensionnée, ou null pour laisser le WebView charger l'originale */
     fun fetchResized(request: WebResourceRequest): WebResourceResponse? {
-        val builder = request.url.buildUpon().appendQueryParameter("maxWidth", MAX_WIDTH)
-        if (request.url.getQueryParameter("quality") == null) builder.appendQueryParameter("quality", QUALITY)
-        val url = builder.build().toString()
+        val hasSize = request.url.queryParameterNames.any { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
+        val url = if (hasSize) {
+            scaleSizeParameters(request.url.toString()) ?: return null
+        } else {
+            val builder = request.url.buildUpon().appendQueryParameter("maxWidth", MAX_WIDTH)
+            if (request.url.getQueryParameter("quality") == null) builder.appendQueryParameter("quality", QUALITY)
+            builder.build().toString()
+        }
         return try {
             val connection = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
