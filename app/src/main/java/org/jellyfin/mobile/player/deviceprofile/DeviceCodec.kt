@@ -66,6 +66,7 @@ sealed class DeviceCodec(
             val audioCodec = getAudioCodec(mimeType)
             return when {
                 videoCodec != null -> {
+                    val capabilities = codecCapabilities.videoCapabilities ?: return null
                     val profiles = HashSet<String>()
                     val levels = HashSet<Int>()
                     for (profileLevel in codecCapabilities.profileLevels) {
@@ -78,10 +79,11 @@ sealed class DeviceCodec(
                         mimeType = mimeType,
                         profiles = profiles,
                         levels = levels,
-                        maxBitrate = codecCapabilities.videoCapabilities.bitrateRange.upper,
+                        maxBitrate = capabilities.bitrateRange.upper,
                     )
                 }
                 audioCodec != null -> {
+                    val capabilities = codecCapabilities.audioCapabilities ?: return null
                     val profiles = HashSet<String>()
                     for (profileLevel in codecCapabilities.profileLevels) {
                         getAudioProfile(audioCodec, profileLevel.profile)?.let(profiles::add)
@@ -91,9 +93,9 @@ sealed class DeviceCodec(
                         name = audioCodec,
                         mimeType = mimeType,
                         profiles = profiles,
-                        maxBitrate = codecCapabilities.audioCapabilities.bitrateRange.upper,
-                        maxChannels = codecCapabilities.audioCapabilities.maxInputChannelCount,
-                        maxSampleRate = codecCapabilities.audioCapabilities.supportedSampleRateRanges
+                        maxBitrate = capabilities.bitrateRange.upper,
+                        maxChannels = capabilities.maxInputChannelCount,
+                        maxSampleRate = capabilities.supportedSampleRateRanges
                             .maxOfOrNull(Range<Int>::getUpper),
                     )
                 }

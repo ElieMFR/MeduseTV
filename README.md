@@ -17,7 +17,7 @@ notifications, thème…) y fonctionnent, contrairement à l'appli Jellyfin Andr
 ## Installer
 
 1. Télécharger l'APK de la [dernière version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
-2. L'installer sur la TV (Android 5.0 ou plus récent, WebView Android 80 ou plus récente), en autorisant une fois
+2. L'installer sur la TV (Android 7.0 ou plus récent, WebView Android 80 ou plus récente), en autorisant une fois
    l'installation d'applis de sources inconnues.
 3. Ouvrir l'appli et saisir l'adresse du serveur.
 

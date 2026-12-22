@@ -28,7 +28,11 @@ kotlin {
 
 android {
     namespace = "org.jellyfin.mobile"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // Paquet distinct : la version TV s'installe à côté de l'appli mobile officielle
@@ -139,6 +143,9 @@ dependencies {
     constraints {
         implementation(libs.guava)
     }
+
+    // Journal de la bibliothèque Jellyfin 1.8 (comme l’amont)
+    implementation(libs.slf4j.timber)
 
     // Kotlin
     implementation(libs.bundles.coroutines)

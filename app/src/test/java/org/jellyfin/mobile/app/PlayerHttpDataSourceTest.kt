@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.app
 
+import android.net.TrafficStats
 import android.net.Uri
 import android.text.TextUtils
 import androidx.media3.datasource.DataSpec
@@ -25,11 +26,15 @@ class PlayerHttpDataSourceTest {
         // Dans les tests unitaires les classes Android sont des coquilles vides : media3 appelle TextUtils
         mockkStatic(TextUtils::class)
         every { TextUtils.isEmpty(any()) } answers { firstArg<CharSequence?>().isNullOrEmpty() }
+        mockkStatic(TrafficStats::class)
+        every { TrafficStats.setThreadStatsTag(any()) } returns Unit
+        every { TrafficStats.clearThreadStatsTag() } returns Unit
     }
 
     @AfterEach
     fun tearDown() {
         unmockkStatic(TextUtils::class)
+        unmockkStatic(TrafficStats::class)
     }
 
     @Test
