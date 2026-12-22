@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
@@ -25,12 +26,15 @@ import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.PlayState
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
+import org.jellyfin.sdk.api.client.extensions.itemsApi
+import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.client.extensions.systemApi
 import org.jellyfin.sdk.api.client.extensions.tvShowsApi
 import org.jellyfin.sdk.api.client.extensions.userLibraryApi
 import org.jellyfin.sdk.api.client.extensions.videosApi
 import org.jellyfin.sdk.api.operations.VideosApi
 import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.MediaProtocol
 import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
@@ -152,6 +156,9 @@ class QueueManager(
                 viewModel.stopTranscoding(oldMediaSource as RemoteJellyfinMediaSource)
             }
 
+            // TV build: before the new media source is published, its observers read hasNext()
+            completeChannelQueue(jellyfinMediaSource.item)
+
             _currentMediaSource.value = jellyfinMediaSource
 
             // Load new media source
@@ -161,6 +168,36 @@ class QueueManager(
             return error as? PlayerException
         }
         return null
+    }
+
+    /**
+     * TV build: the web page sends a channel episode (XFusion) alone, as it has no series id.
+     * Its season is its parent folder: the queue becomes the episodes of that folder.
+     */
+    private suspend fun completeChannelQueue(item: BaseItemDto?) {
+        if (item == null || currentQueue != listOf(item.id)) return
+        if (item.type != BaseItemKind.EPISODE || item.channelId == null || item.seriesId != null) return
+
+        val ids = channelSeason(item.id).map { it.id }
+        val index = ids.indexOf(item.id)
+        if (index < 0) return
+        currentQueue = ids
+        currentQueueIndex = index
+    }
+
+    /** TV build: episodes of the folder holding [itemId], empty if the server does not answer in time. */
+    private suspend fun channelSeason(itemId: UUID): List<BaseItemDto> = try {
+        withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) {
+                val folder = apiClient.libraryApi.getAncestors(itemId).content.firstOrNull()
+                folder?.let { apiClient.itemsApi.getItems(parentId = it.id).content.items }
+                    ?.filter { it.type == BaseItemKind.EPISODE }
+                    ?.sortedBy { it.indexNumber }
+            }
+        }.orEmpty()
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Failed to load the season of a channel episode")
+        emptyList()
     }
 
     /**
@@ -549,6 +586,7 @@ class QueueManager(
     companion object {
         private const val MAX_PLAYBACK_RETRIES = 3
         private const val PLAYBACK_RETRY_RESET_MS = 30_000L
+        private const val CHANNEL_SEASON_TIMEOUT_MS = 5_000L
         private const val SERVER_RETRY_DELAY_MS = 4_000L
         private const val MAX_SERVER_WAITS = 4
     }
