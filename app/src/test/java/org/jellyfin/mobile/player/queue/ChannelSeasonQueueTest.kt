@@ -53,7 +53,7 @@ class ChannelSeasonQueueTest {
         every { it.channelId } returns UUID.randomUUID()
     }
 
-    private fun queue(played: BaseItemDto): QueueManager {
+    private fun queue(played: BaseItemDto, published: Boolean = false): QueueManager {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
         mockkStatic(Uri::class)
         every { Uri.parse(any()) } returns mockk(relaxed = true)
@@ -100,7 +100,7 @@ class ChannelSeasonQueueTest {
         val manager = QueueManager(mockk<PlayerViewModel>(relaxed = true))
         // Sans Android, une vraie LiveData ne peut pas recevoir de valeur
         manager.javaClass.getDeclaredField("_currentMediaSource").apply { isAccessible = true }
-            .set(manager, mockk<MutableLiveData<JellyfinMediaSource>>(relaxed = true) { every { value } returns null })
+            .set(manager, mockk<MutableLiveData<JellyfinMediaSource>>(relaxed = true) { every { value } returns source.takeIf { published } })
         return manager
     }
 
@@ -121,6 +121,13 @@ class ChannelSeasonQueueTest {
 
         manager.hasPrevious() shouldBe true
         manager.hasNext() shouldBe true
+    }
+
+    @Test
+    fun `la liste des épisodes d'un épisode de chaîne donne sa saison`() = runBlocking<Unit> {
+        val manager = queue(episode(season[1], 2), published = true)
+
+        manager.getSeasonEpisodes().map { it.id } shouldBe season
     }
 
     @Test

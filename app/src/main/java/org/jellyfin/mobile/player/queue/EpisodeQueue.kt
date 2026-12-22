@@ -1,5 +1,7 @@
 package org.jellyfin.mobile.player.queue
 
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
 import java.util.UUID
 
 /** Liste des épisodes du lecteur intégré : file de lecture et libellés */
@@ -16,6 +18,12 @@ fun queueForEpisode(queue: List<UUID>, season: List<UUID>, chosen: UUID): Episod
     val ids = season + (queue - season.toSet())
     return EpisodeQueue(ids, ids.indexOf(chosen))
 }
+
+/** Épisode d'une chaîne (XFusion) : sans série ni saison */
+fun BaseItemDto.isChannelEpisode(): Boolean = type == BaseItemKind.EPISODE && channelId != null && seriesId == null
+
+/** Vrai quand le lecteur peut proposer la liste des épisodes */
+fun BaseItemDto.hasEpisodeList(): Boolean = isChannelEpisode() || (seriesId != null && seasonId != null)
 
 /** « 3. Titre », avec une coche quand l'épisode est déjà vu */
 fun episodeLabel(number: Int?, name: String?, played: Boolean): String {

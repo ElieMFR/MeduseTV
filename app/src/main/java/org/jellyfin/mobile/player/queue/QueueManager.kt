@@ -176,7 +176,7 @@ class QueueManager(
      */
     private suspend fun completeChannelQueue(item: BaseItemDto?) {
         if (item == null || currentQueue != listOf(item.id)) return
-        if (item.type != BaseItemKind.EPISODE || item.channelId == null || item.seriesId != null) return
+        if (!item.isChannelEpisode()) return
 
         val ids = channelSeason(item.id).map { it.id }
         val index = ids.indexOf(item.id)
@@ -339,6 +339,8 @@ class QueueManager(
     /** TV build: episodes of the season being played, empty for anything else or if the server does not answer. */
     suspend fun getSeasonEpisodes(): List<BaseItemDto> {
         val item = getCurrentMediaSourceOrNull()?.item ?: return emptyList()
+        // The season of a channel episode is its parent folder
+        if (item.isChannelEpisode()) return channelSeason(item.id)
         val seriesId = item.seriesId ?: return emptyList()
         val seasonId = item.seasonId ?: return emptyList()
         return try {

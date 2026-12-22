@@ -19,6 +19,7 @@ import androidx.media3.ui.TimeBar
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.databinding.ExoPlayerControlViewBinding
 import org.jellyfin.mobile.databinding.FragmentPlayerBinding
+import org.jellyfin.mobile.player.queue.hasEpisodeList
 import org.jellyfin.mobile.player.qualityoptions.QualityOptionsProvider
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
@@ -160,7 +161,7 @@ class PlayerMenus(
 
         trickplayHelper.onMediaSourceChanged(mediaSource)
 
-        episodesButton.isVisible = mediaSource.item?.run { seriesId != null && seasonId != null } == true
+        episodesButton.isVisible = mediaSource.item?.hasEpisodeList() == true
 
         val chapters = mediaSource.item?.chapters
         updateChapterButtons(!chapters.isNullOrEmpty())
