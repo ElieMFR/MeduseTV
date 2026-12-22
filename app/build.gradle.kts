@@ -135,6 +135,11 @@ android {
 base.archivesName.set("jellyfin-android-v${project.getVersionName()}")
 
 dependencies {
+    // Version TV : version minimale imposée à une bibliothèque tirée par media3
+    constraints {
+        implementation(libs.guava)
+    }
+
     // Kotlin
     implementation(libs.bundles.coroutines)
     implementation(libs.kotlin.serialization.json)

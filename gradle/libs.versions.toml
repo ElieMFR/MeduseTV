@@ -73,6 +73,8 @@ android-junit5 = { id = "de.mannodermaus.android-junit5", version.ref = "android
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 
 [libraries]
+# Version TV : media3 tire une version de Guava avec une faille connue (GHSA-xxph-c9ww-hj94)
+guava = { module = "com.google.guava:guava", version = "33.7.2-android" }
 # KotlinX
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
