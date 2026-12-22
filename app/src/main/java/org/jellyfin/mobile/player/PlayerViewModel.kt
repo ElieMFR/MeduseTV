@@ -828,7 +828,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     suspend fun changeBitrate(bitrate: Int?): Boolean {
-        return queueManager.changeBitrate(bitrate)
+        val changed = queueManager.changeBitrate(bitrate)
+        // TV build: remembered for the next videos, « Auto » goes back to the web settings
+        if (changed) appPreferences.playerBitrate = bitrate
+        return changed
     }
 
     /**

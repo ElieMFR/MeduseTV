@@ -306,7 +306,7 @@ private fun AnimatedErrorText(
                 .fillMaxWidth()
                 .padding(top = 4.dp),
             color = MaterialTheme.colors.error,
-            style = MaterialTheme.typography.caption,
+            style = MaterialTheme.typography.body1,
         )
     }
 }

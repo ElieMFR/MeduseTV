@@ -38,6 +38,14 @@ class AppPreferences(context: Context) {
             }
         }
 
+    var playerBitrate: Int?
+        get() = sharedPreferences.getInt(Constants.PREF_PLAYER_BITRATE, 0).takeIf { it > 0 }
+        set(value) {
+            sharedPreferences.edit {
+                if (value != null) putInt(Constants.PREF_PLAYER_BITRATE, value) else remove(Constants.PREF_PLAYER_BITRATE)
+            }
+        }
+
     var ignoreWebViewChecks: Boolean
         get() = sharedPreferences.getBoolean(Constants.PREF_IGNORE_WEBVIEW_CHECKS, false)
         set(value) {

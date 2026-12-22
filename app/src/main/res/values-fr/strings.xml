@@ -20,6 +20,7 @@
     <string name="playback_info_video_streams">Flux vidéo</string>
     <string name="playback_info_transcoding">Transcodage : %b</string>
     <string name="playback_info_play_method">Méthode de lecture : %s</string>
+    <string name="connection_error_invalid_address">Cette adresse n\'est pas reconnue. Vérifiez-la, par exemple 192.168.1.10:8096</string>
     <string name="connection_error_cannot_connect">La connexion n\'a pas pu être établie. 
 \nVérifiez le nom de l\'hôte et votre connexion réseau.</string>
     <string name="notification_action_stop">Arrêter</string>
@@ -169,12 +170,13 @@
     <string name="next_up_hide">Cacher</string>
     <string name="player_ends_at">Se termine à %s</string>
     <string name="player_live_badge">EN DIRECT</string>
+    <string name="player_season">Saison %1$d</string>
     <string name="player_episode_numbering">Saison %1$d, épisode %2$s</string>
     <string name="player_subtitle_forced">forcés</string>
     <string name="player_subtitle_hearing_impaired">malentendants</string>
     <string name="player_subtitle_unknown_language">Langue inconnue</string>
-    <string name="player_seek_pill_forward">+ %d s ››</string>
-    <string name="player_seek_pill_back">‹‹ − %d s</string>
+    <string name="player_seek_pill_forward">+ %1$d s ›› · %2$s</string>
+    <string name="player_seek_pill_back">‹‹ − %1$d s · %2$s</string>
     <string name="player_subtitles_current">Sous-titres : %s</string>
     <string name="player_subtitles_disabled">Sous-titres désactivés</string>
     <string name="menu_item_speed">Vitesse de lecture</string>

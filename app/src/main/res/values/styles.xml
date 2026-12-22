@@ -19,7 +19,11 @@
     </style>
 
     <!-- Settings theme -->
-    <style name="AppTheme.Settings" />
+    <style name="AppTheme.Settings">
+        <!-- TV : dans les fenêtres de choix, la ligne choisie à la télécommande a le même cadre que les réglages -->
+        <item name="selectableItemBackground">@drawable/tv_focus_highlight</item>
+        <item name="android:selectableItemBackground">@drawable/tv_focus_highlight</item>
+    </style>
 
     <!-- Theme Overlays -->
     <style name="ThemeOverlay.App.Dialog" parent="Theme.AppCompat.Dialog.Alert">

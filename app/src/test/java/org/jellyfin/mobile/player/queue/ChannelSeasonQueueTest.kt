@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -38,6 +39,7 @@ import java.util.UUID
 class ChannelSeasonQueueTest {
     private val season = List(3) { UUID.randomUUID() }
     private val folderId = UUID.randomUUID()
+    private lateinit var resolver: MediaSourceResolver
 
     @AfterEach
     fun tearDown() {
@@ -81,7 +83,7 @@ class ChannelSeasonQueueTest {
         every { source.itemId } returns played.id
         every { source.playMethod } returns PlayMethod.DIRECT_PLAY
         every { source.sourceInfo.protocol } returns MediaProtocol.FILE
-        val resolver = mockk<MediaSourceResolver>()
+        resolver = mockk()
         coEvery {
             resolver.resolveMediaSource(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns Result.success(source)
@@ -128,6 +130,15 @@ class ChannelSeasonQueueTest {
         val manager = queue(episode(season[1], 2), published = true)
 
         manager.getSeasonEpisodes().map { it.id } shouldBe season
+    }
+
+    @Test
+    fun `la qualité choisie dans le lecteur sert à la vidéo suivante`() = runBlocking<Unit> {
+        val manager = queue(episode(season[1], 2))
+
+        manager.initializePlaybackQueue(options(season[1]), chosenBitrate = 8_000_000)
+
+        coVerify { resolver.resolveMediaSource(any(), any(), any(), 8_000_000, any(), any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

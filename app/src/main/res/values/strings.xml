@@ -12,6 +12,7 @@
     <string name="connect_to_server_title">Connect to Server</string>
     <string name="host_input_hint">Host</string>
     <string name="connect_host_help">Address of your Jellyfin server, for example http://192.168.1.10:8096</string>
+    <string name="connection_error_invalid_address">This address is not valid. Please check it.</string>
     <string name="connection_error_cannot_connect">Connection cannot be established.\nPlease check the hostname and your network connection.</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">Tried %d candidate for input, without success.</item>
@@ -71,8 +72,9 @@
     <string name="player_subtitle_forced">forced</string>
     <string name="player_subtitle_hearing_impaired">hearing impaired</string>
     <string name="player_subtitle_unknown_language">Unknown language</string>
-    <string name="player_seek_pill_forward">+ %d s ››</string>
-    <string name="player_seek_pill_back">‹‹ − %d s</string>
+    <string name="player_season">Season %1$d</string>
+    <string name="player_seek_pill_forward">+ %1$d s ›› · %2$s</string>
+    <string name="player_seek_pill_back">‹‹ − %1$d s · %2$s</string>
     <string name="player_subtitles_current">Subtitles: %s</string>
     <string name="player_subtitles_disabled">Subtitles off</string>
     <string name="menu_item_speed">Playback speed</string>

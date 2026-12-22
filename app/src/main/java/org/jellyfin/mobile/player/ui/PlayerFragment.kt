@@ -45,6 +45,7 @@ import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.queue.episodeLabel
+import org.jellyfin.mobile.player.queue.isChannelEpisode
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.utils.AndroidVersion
@@ -164,7 +165,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             val preferences = requireArguments().getParcelableCompat<PlayerWebPreferences>(Constants.EXTRA_WEB_PREFERENCES)
             val error = when (playOptions) {
                 null -> PlayerException.InvalidPlayOptions()
-                else -> viewModel.queueManager.initializePlaybackQueue(playOptions, preferences)
+                else -> viewModel.queueManager.initializePlaybackQueue(playOptions, preferences, appPreferences.playerBitrate)
             }
             if (error != null) {
                 context.toast(error.messageRes)
@@ -477,7 +478,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             val current = episodes.indexOfFirst { it.id == currentId }
             val labels = episodes.map { episodeLabel(it.indexNumber, it.name, it.userData?.played == true) }
             playerMenus?.showEpisodes(
-                title = episodes.first().seasonName ?: getString(R.string.player_episodes),
+                // A channel names its seasons in English, the number is enough to say it in the TV language
+                title = episodes.first().run { parentIndexNumber?.takeIf { it > 0 && isChannelEpisode() } }
+                    ?.let { getString(R.string.player_season, it) }
+                    ?: episodes.first().seasonName
+                    ?: getString(R.string.player_episodes),
                 labels = labels,
                 current = current,
             ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }
@@ -554,11 +559,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 PlayerKeyAction.PREVIOUS -> changeEpisode(event, viewModel::skipToPrevious)
                 PlayerKeyAction.QUIET_REWIND -> {
                     viewModel.rewind()
-                    seekPill?.show(-viewModel.skipBackMs)
+                    seekPill?.show(-viewModel.skipBackMs, viewModel.playerOrNull?.currentPosition ?: 0)
                 }
                 PlayerKeyAction.QUIET_FAST_FORWARD -> {
                     viewModel.fastForward()
-                    seekPill?.show(viewModel.skipForwardMs)
+                    seekPill?.show(viewModel.skipForwardMs, viewModel.playerOrNull?.currentPosition ?: 0)
                 }
                 PlayerKeyAction.TOGGLE_PAUSE -> togglePause(event)
             }

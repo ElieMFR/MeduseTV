@@ -91,7 +91,7 @@ class ConnectionHelper(
                     }
                 }.toString()
             }
-            else -> null
+            else -> context.getString(R.string.connection_error_invalid_address)
         }
 
         return CheckUrlState.Error(error)
