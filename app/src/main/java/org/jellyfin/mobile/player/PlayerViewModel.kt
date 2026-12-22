@@ -45,6 +45,7 @@ import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.app.PLAYER_EVENT_CHANNEL
 import org.jellyfin.mobile.player.deviceprofile.RefusedVideoLevels
 import org.jellyfin.mobile.player.interaction.PlayerEvent
+import org.jellyfin.mobile.player.interaction.ServerMessage
 import org.jellyfin.mobile.player.interaction.PlayerLifecycleObserver
 import org.jellyfin.mobile.player.interaction.PlayerMediaSessionCallback
 import org.jellyfin.mobile.player.interaction.PlayerNotificationHelper
@@ -190,6 +191,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private val playerEventChannel: Channel<PlayerEvent> by inject(named(PLAYER_EVENT_CHANNEL))
 
+    private val _serverMessage = MutableLiveData<ServerMessage?>()
+
+    /** TV build: message from the server to show over the video, null once shown */
+    val serverMessage: LiveData<ServerMessage?> get() = _serverMessage
+
+    fun onServerMessageShown() {
+        _serverMessage.value = null
+    }
+
     val mediaSession: MediaSession by lazy {
         MediaSession(
             getApplication<Application>().applicationContext,
@@ -255,6 +265,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         viewModelScope.launch {
             for (event in playerEventChannel) {
                 when (event) {
+                    is PlayerEvent.ShowMessage -> _serverMessage.value = event.message
                     PlayerEvent.Pause -> mediaSessionCallback.onPause()
                     PlayerEvent.Resume -> mediaSessionCallback.onPlay()
                     PlayerEvent.Stop, PlayerEvent.Destroy -> mediaSessionCallback.onStop()

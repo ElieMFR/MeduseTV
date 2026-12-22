@@ -200,6 +200,27 @@
             tools:ignore="KeyboardInaccessibleWidget"
             tools:visibility="visible" />
 
+        <!-- TV build: message du serveur, en haut au centre, sous le titre, jamais sélectionnable -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/server_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal|top"
+            android:layout_marginStart="@dimen/player_safe_margin"
+            android:layout_marginTop="72dp"
+            android:layout_marginEnd="@dimen/player_safe_margin"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/playback_info_background"
+            android:focusable="false"
+            android:gravity="center"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="12dp"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:visibility="gone"
+            tools:text="Le fournisseur ne répond pas, nouvelle tentative…"
+            tools:visibility="visible" />
+
         <!-- TV build: en bas à gauche, au-dessus de la rangée des boutons -->
         <Button
             android:id="@+id/skip_segment_button"

@@ -43,6 +43,7 @@ import org.jellyfin.mobile.databinding.FragmentPlayerBinding
 import org.jellyfin.mobile.player.PlayerException
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.interaction.PlayOptions
+import org.jellyfin.mobile.player.interaction.ServerMessage
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.queue.episodeLabel
 import org.jellyfin.mobile.player.queue.isChannelEpisode
@@ -132,6 +133,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.waitingForServer.observe(this) { waiting ->
             playerBinding.serverWaitingMessage.isVisible = waiting
         }
+        viewModel.serverMessage.observe(this) { message ->
+            if (message == null) return@observe
+            viewModel.onServerMessageShown()
+            showServerMessage(message)
+        }
         viewModel.decoderType.observe(this) { type ->
             playerMenus?.updatedSelectedDecoder(type)
         }
@@ -183,6 +189,17 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     private var stillWatchingDialog: AlertDialog? = null
+
+    private val hideServerMessage = Runnable { _playerBinding?.serverMessage?.isVisible = false }
+
+    /** TV build: shown over the video without taking the focus, a newer message replaces the previous one */
+    private fun showServerMessage(message: ServerMessage) {
+        val view = _playerBinding?.serverMessage ?: return
+        view.removeCallbacks(hideServerMessage)
+        view.text = message.text
+        view.isVisible = true
+        view.postDelayed(hideServerMessage, message.durationMs)
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -665,6 +682,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onDestroyView() {
         _playerBinding?.loadingIndicator?.removeCallbacks(showSpinner)
         _playerBinding?.loadingIndicator?.removeCallbacks(showHint)
+        _playerBinding?.serverMessage?.removeCallbacks(hideServerMessage)
         stillWatchingDialog?.dismiss()
         stillWatchingDialog = null
         super.onDestroyView()

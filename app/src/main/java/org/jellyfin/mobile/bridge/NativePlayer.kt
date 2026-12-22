@@ -9,6 +9,7 @@ import org.jellyfin.mobile.events.ActivityEventHandler
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerEvent
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
+import org.jellyfin.mobile.player.interaction.ServerMessage
 import org.jellyfin.mobile.settings.VideoPlayerType
 import org.jellyfin.sdk.model.extensions.ticks
 import kotlin.time.Duration.Companion.milliseconds
@@ -29,6 +30,14 @@ class NativePlayer(
         val preferences = Json.decodeFromString<PlayerWebPreferences>(preferencesRaw)
 
         activityEventHandler.emit(ActivityEvent.LaunchNativePlayer(playOptions, preferences))
+    }
+
+    /** TV build: the web page receives the server messages, but it is hidden behind the player */
+    @JavascriptInterface
+    fun showMessage(header: String?, text: String?, timeoutMs: Long) {
+        val message = ServerMessage.of(header, text, timeoutMs) ?: return
+        // Lost when no player waits for it, a late message would be worse than none
+        playerEventChannel.trySend(PlayerEvent.ShowMessage(message))
     }
 
     @JavascriptInterface

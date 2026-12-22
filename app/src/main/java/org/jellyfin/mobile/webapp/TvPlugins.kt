@@ -29,7 +29,7 @@ object TvPlugins {
         "EditorsChoice" to "Editor's Choice (bannière d'accueil)",
         "NotifySync" to "NotifySync (cloche de notifications)",
         "InPlayerPreview" to "Aperçu des épisodes dans le lecteur",
-        "XFusion" to "XFusion (TV en direct, replay)",
+        "XFusion" to "XFusion (recherche, épisodes, favoris)",
         "JellyTweaks" to "JellyTweaks",
         "JavaScriptInjector" to "JavaScript Injector (scripts personnalisés)",
         "IntroSkipper" to "Intro Skipper (bouton Passer)",

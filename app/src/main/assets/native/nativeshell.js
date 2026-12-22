@@ -49,7 +49,8 @@ const plugins = [
     'NavigationPlugin',
     'ExoPlayerPlugin',
     'ExternalPlayerPlugin',
-    'MediaSegmentsPlugin'
+    'MediaSegmentsPlugin',
+    'ServerMessagePlugin'
 ];
 
 // Ajouter les chargeurs de plugins
