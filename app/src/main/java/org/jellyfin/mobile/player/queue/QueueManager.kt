@@ -233,15 +233,20 @@ class QueueManager(
             allowVideoStreamCopy = flags.allowVideoStreamCopy,
         )
 
-        // TV build: an unreachable server is given a few seconds to come back, without degrading the quality
-        var error = restart()
+        // TV build: the server is waited for without degrading the quality
+        return waitingForServer(::restart) == null
+    }
+
+    /** TV build: an unreachable server is given a few seconds to come back before [attempt] is given up. */
+    private suspend fun waitingForServer(attempt: suspend () -> PlayerException?): PlayerException? {
+        var error = attempt()
         var waits = 0
         while (error is PlayerException.NetworkFailure && waits < MAX_SERVER_WAITS) {
             delay(serverRetryDelayMs)
             waits++
-            error = restart()
+            error = attempt()
         }
-        return error == null
+        return error
     }
 
     /**
@@ -324,7 +329,7 @@ class QueueManager(
         resetPlaybackFallback()
 
         val resumeTicks = episode.userData?.playbackPositionTicks?.takeIf { it > 0 }
-        val playing = playQueueItem(queue.index, bitrate, resumeTicks?.ticks)
+        val playing = playQueueItem(queue.index, bitrate, resumePosition(resumeTicks?.ticks))
         if (!playing) {
             currentQueue = previousQueue
             currentQueueIndex = previousIndex
@@ -367,13 +372,15 @@ class QueueManager(
         currentQueueIndex = index
         switchingItem = true
         val error = try {
-            startRemotePlayback(
-                itemId = currentQueue[index],
-                mediaSourceId = null,
-                maxStreamingBitrate = maxStreamingBitrate,
-                startTime = startTime,
-                keepTracksOf = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource,
-            )
+            waitingForServer {
+                startRemotePlayback(
+                    itemId = currentQueue[index],
+                    mediaSourceId = null,
+                    maxStreamingBitrate = maxStreamingBitrate,
+                    startTime = startTime,
+                    keepTracksOf = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource,
+                )
+            }
         } finally {
             switchingItem = false
         }
@@ -426,7 +433,7 @@ class QueueManager(
                     MediaProtocol.HTTP -> {
                         val url = requireNotNull(sourceInfo.path)
 
-                        url to MimeTypes.APPLICATION_M3U8
+                        url to httpStreamMimeType(sourceInfo.container, url)
                     }
                     else -> throw IllegalArgumentException("Unsupported protocol ${sourceInfo.protocol}")
                 }

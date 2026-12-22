@@ -570,12 +570,13 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         val binding = _playerBinding ?: return null
         val controls = _playerControlsBinding ?: return null
         val controlsShown = playerView.isControllerFullyVisible
-        // Les flèches restent aux boutons « Passer » et « Épisode suivant » quand ils sont sélectionnés
-        val cardFocused = binding.skipSegmentButton.hasFocus() || binding.nextUpCard.hasFocus()
-        val idle = !controlsShown && !cardFocused
-        val quietSeek = idle && viewModel.playerOrNull?.isCurrentMediaItemSeekable == true
+        // Les flèches restent à la carte « Épisode suivant » quand elle est sélectionnée. Sur « Passer », Gauche et
+        // Droite avancent quand même : seul OK reste au bouton
+        val arrowsFree = !controlsShown && !binding.nextUpCard.hasFocus()
+        val quietSeek = arrowsFree && viewModel.playerOrNull?.isCurrentMediaItemSeekable == true
+        val okFree = arrowsFree && !binding.skipSegmentButton.hasFocus()
         val timeBarFocused = controlsShown && controls.exoProgress.isFocused
-        return playerKeyAction(keyCode, timeBarFocused, quietSeek, okPauses = idle && viewModel.playerOrNull != null)
+        return playerKeyAction(keyCode, timeBarFocused, quietSeek, okPauses = okFree && viewModel.playerOrNull != null)
     }
 
     // TV build: le dernier épisode est fini, on attend une réponse avant de lancer le suivant

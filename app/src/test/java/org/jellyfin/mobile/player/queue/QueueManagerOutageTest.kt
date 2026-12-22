@@ -123,6 +123,7 @@ class QueueManagerOutageTest {
         index(manager) shouldBe 1
         first.join()
         second.join()
-        calls shouldBe 1
+        // Une seule des deux demandes a chargé, avec ses cinq essais
+        calls shouldBe 5
     }
 }

@@ -3,6 +3,7 @@ package org.jellyfin.mobile.player.source
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.player.PlayerException
+import org.jellyfin.mobile.player.queue.isWebFileOverLimit
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.mediaInfoApi
@@ -77,11 +78,13 @@ class MediaSourceResolver(
             return Result.failure(PlayerException.NetworkFailure(e))
         }
 
-        // TV build: un fichier que le lecteur intégré ne saurait pas ouvrir est réemballé par le serveur
+        // TV build: un fichier que le lecteur intégré ne saurait pas ouvrir est réemballé par le serveur, et un fichier
+        // donné par une adresse web trop lourd pour la qualité choisie est converti : le serveur ne le fait pas seul
         if (enableDirectPlay != false && mediaSourceInfo.supportsDirectPlay &&
-            directPlayCheck.needsRepackaging(itemId, mediaSourceInfo)
+            (isWebFileOverLimit(mediaSourceInfo, maxStreamingBitrate) ||
+                directPlayCheck.needsRepackaging(itemId, mediaSourceInfo))
         ) {
-            Timber.i("Tracks stored after the media in $itemId, asking the server to repackage it")
+            Timber.i("$itemId cannot be played as it is, asking the server to convert it")
             return resolveMediaSource(
                 itemId = itemId,
                 mediaSourceId = mediaSourceId,
