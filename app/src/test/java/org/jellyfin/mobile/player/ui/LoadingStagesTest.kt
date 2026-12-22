@@ -23,10 +23,11 @@ class LoadingStagesTest {
     }
 
     @Test
-    fun `la phrase ne sert qu'au lancement, pas apres une coupure en cours de film`() {
-        val film = Any()
+    fun `la phrase ne sert qu'au lancement, pas quand la meme video est rechargee`() {
+        val film = "3f2b1c00-0000-0000-0000-000000000001"
         LoadingStages.isLaunching(film, null) shouldBe true
-        LoadingStages.isLaunching(film, film) shouldBe false
-        LoadingStages.isLaunching(Any(), film) shouldBe true
+        // Changement de piste, de qualité ou relance après erreur : nouvelle source, même vidéo (autre instance)
+        LoadingStages.isLaunching(String(film.toCharArray()), film) shouldBe false
+        LoadingStages.isLaunching("3f2b1c00-0000-0000-0000-000000000002", film) shouldBe true
     }
 }

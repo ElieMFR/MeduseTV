@@ -11,8 +11,11 @@ object LoadingStages {
     const val SPINNER_DELAY_MS = 1_000L
     const val HINT_DELAY_MS = 5_000L
 
-    /** Vrai tant que [source] n'a pas commencé à jouer ([startedSource] est la dernière qui l'a fait) */
-    fun isLaunching(source: Any?, startedSource: Any?): Boolean = source == null || source !== startedSource
+    /**
+     * Vrai tant que la vidéo [itemId] n'a pas commencé à jouer ([startedItemId] est la dernière qui l'a fait). Comparé
+     * par identifiant : un changement de piste ou de qualité recharge la même vidéo avec une nouvelle source
+     */
+    fun isLaunching(itemId: Any?, startedItemId: Any?): Boolean = itemId == null || itemId != startedItemId
 
     fun at(bufferingMs: Long): LoadingStage = when {
         bufferingMs >= HINT_DELAY_MS -> LoadingStage.SPINNER_AND_HINT

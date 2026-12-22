@@ -122,7 +122,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.playerState.observe(this) { playerState ->
             val isPlaying = viewModel.playerOrNull?.isPlaying == true
             requireActivity().window.keepScreenOn = isPlaying
-            if (playerState == Player.STATE_READY) startedSource = viewModel.queueManager.currentMediaSource.value
+            if (playerState == Player.STATE_READY) startedItemId = viewModel.queueManager.currentMediaSource.value?.itemId
             updateLoadingScreen(playerState == Player.STATE_BUFFERING)
         }
         viewModel.askStillWatching.observe(this) { ask ->
@@ -648,13 +648,13 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     private val showSpinner = Runnable { _playerBinding?.loadingIndicator?.isVisible = true }
     private val showHint = Runnable {
-        if (LoadingStages.isLaunching(viewModel.queueManager.currentMediaSource.value, startedSource)) {
+        if (LoadingStages.isLaunching(viewModel.queueManager.currentMediaSource.value?.itemId, startedItemId)) {
             _playerBinding?.loadingHint?.isVisible = true
         }
     }
 
-    /** La dernière source qui a commencé à jouer : une attente sur celle-ci est une coupure, pas un lancement */
-    private var startedSource: Any? = null
+    /** La dernière vidéo qui a commencé à jouer : une attente sur celle-ci est une coupure, pas un lancement */
+    private var startedItemId: UUID? = null
 
     override fun onDestroyView() {
         _playerBinding?.loadingIndicator?.removeCallbacks(showSpinner)
