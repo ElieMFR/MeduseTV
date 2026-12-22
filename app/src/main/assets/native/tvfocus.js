@@ -141,7 +141,8 @@
             '.tv-lite .cardImageContainer, .tv-lite .je-as-broadcast-form { animation: none !important; }',
             // Rangées de l’accueil : le navigateur ne calcule les styles que de celles proches de l’écran. Mesuré sur la
             // Philips à froid : environ 3,5 s de calcul de styles au lieu de 6,5 s (4 essais), navigation identique
-            '.homePage .verticalSection { content-visibility: auto; contain-intrinsic-size: auto 400px; }',
+            // La bannière d’Editor's Choice déborde de sa section : la règle la coupait en bas, elle est exclue
+            '.homePage .verticalSection:not(.editorsChoiceContainer) { content-visibility: auto; contain-intrinsic-size: auto 400px; }',
         ].join('\n');
         document.head.appendChild(lite);
     }

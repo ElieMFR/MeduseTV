@@ -258,5 +258,5 @@ test("jeFocusKey : un élément sans classe je-* n'est pas suivi", () => {
 // recalcul à froid environ 3,5 s au lieu de 6,5 s). La règle doit rester dans le bloc `tv-lite`, pas sur les TV récentes.
 test('tv-lite : content-visibility sur les rangées de l\'accueil', () => {
     const bloc = decouper("classList.add('tv-lite')", "document.head.appendChild(lite)");
-    assert.match(bloc, /\.homePage \.verticalSection \{ content-visibility: auto; contain-intrinsic-size: auto 400px; \}/);
+    assert.match(bloc, /\.homePage \.verticalSection:not\(\.editorsChoiceContainer\) \{ content-visibility: auto; contain-intrinsic-size: auto 400px; \}/);
 });
