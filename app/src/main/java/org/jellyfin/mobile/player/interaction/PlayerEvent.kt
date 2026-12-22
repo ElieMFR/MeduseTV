@@ -9,5 +9,4 @@ sealed class PlayerEvent {
     object Destroy : PlayerEvent()
     data class Seek(val duration: Duration) : PlayerEvent()
     data class SetVolume(val volume: Int) : PlayerEvent()
-    data class ShowMessage(val message: ServerMessage) : PlayerEvent()
 }

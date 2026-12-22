@@ -32,6 +32,7 @@ import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -84,6 +85,7 @@ import org.jellyfin.sdk.api.operations.DisplayPreferencesApi
 import org.jellyfin.sdk.api.operations.HlsSegmentApi
 import org.jellyfin.sdk.api.operations.PlayStateApi
 import org.jellyfin.sdk.api.operations.UserApi
+import org.jellyfin.sdk.model.api.GeneralCommandMessage
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.BaseItemKind
@@ -261,11 +263,17 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             }
         }
 
+        // TV build: the server addresses its messages to the session of this player, so the player listens itself
+        viewModelScope.launch {
+            apiClient.webSocket.subscribe(GeneralCommandMessage::class)
+                .catch { Timber.w(it, "Server messages unavailable") }
+                .collect { ServerMessage.from(it.data)?.let { message -> _serverMessage.value = message } }
+        }
+
         // Subscribe to player events from webapp
         viewModelScope.launch {
             for (event in playerEventChannel) {
                 when (event) {
-                    is PlayerEvent.ShowMessage -> _serverMessage.value = event.message
                     PlayerEvent.Pause -> mediaSessionCallback.onPause()
                     PlayerEvent.Resume -> mediaSessionCallback.onPlay()
                     PlayerEvent.Stop, PlayerEvent.Destroy -> mediaSessionCallback.onStop()
