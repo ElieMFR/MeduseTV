@@ -21,4 +21,12 @@ class LoadingStagesTest {
         LoadingStages.at(5_000) shouldBe LoadingStage.SPINNER_AND_HINT
         LoadingStages.at(60_000) shouldBe LoadingStage.SPINNER_AND_HINT
     }
+
+    @Test
+    fun `la phrase ne sert qu'au lancement, pas apres une coupure en cours de film`() {
+        val film = Any()
+        LoadingStages.isLaunching(film, null) shouldBe true
+        LoadingStages.isLaunching(film, film) shouldBe false
+        LoadingStages.isLaunching(Any(), film) shouldBe true
+    }
 }

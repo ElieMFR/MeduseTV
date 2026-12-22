@@ -3,13 +3,16 @@ package org.jellyfin.mobile.player.ui
 /**
  * TV build: ce que l'écran d'attente montre selon le temps passé à charger la vidéo.
  * Rien pendant la première seconde (un démarrage rapide ne clignote pas), le rond ensuite,
- * puis une phrase qui dit que le lancement peut être long.
+ * puis, au lancement seulement, une phrase qui dit qu'il peut être long.
  */
 enum class LoadingStage { NOTHING, SPINNER, SPINNER_AND_HINT }
 
 object LoadingStages {
     const val SPINNER_DELAY_MS = 1_000L
     const val HINT_DELAY_MS = 5_000L
+
+    /** Vrai tant que [source] n'a pas commencé à jouer ([startedSource] est la dernière qui l'a fait) */
+    fun isLaunching(source: Any?, startedSource: Any?): Boolean = source == null || source !== startedSource
 
     fun at(bufferingMs: Long): LoadingStage = when {
         bufferingMs >= HINT_DELAY_MS -> LoadingStage.SPINNER_AND_HINT
