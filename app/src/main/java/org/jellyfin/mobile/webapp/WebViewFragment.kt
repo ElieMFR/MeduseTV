@@ -51,6 +51,7 @@ import org.jellyfin.mobile.utils.isOutdated
 import org.jellyfin.mobile.utils.runOnUiThread
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
+import timber.log.Timber
 
 class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClient.FileChooserListener {
     val appPreferences: AppPreferences by inject()
@@ -233,6 +234,10 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         val repeated = lastRenderProcessGone != 0L && now - lastRenderProcessGone < RENDER_GONE_LOOP_MS
         lastRenderProcessGone = now
         connected = false
+        // La page qui lisait n'existe plus : sans ce signal, le service croit toujours lire et « Quitter » ne ferme plus.
+        // Android peut refuser de joindre le service quand l'appli est en arrière-plan.
+        runCatching { NativeInterface(requireContext()).hideMediaSession() }
+            .onFailure { Timber.w(it, "Playback service not told that the page is gone") }
         if (repeated) {
             handleError()
             return
