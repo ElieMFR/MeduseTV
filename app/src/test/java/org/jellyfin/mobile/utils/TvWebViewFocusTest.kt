@@ -40,4 +40,17 @@ class TvWebViewFocusTest {
 
         verify(exactly = 0) { webView.evaluateJavascript(any(), any()) }
     }
+
+    @Test
+    fun `page recree pendant l'ecran natif, c'est la nouvelle qui reprend la telecommande`() {
+        val recreated = mockk<WebView>(relaxed = true)
+        every { recreated.parent } returns mockk<ViewGroup>()
+        every { webView.parent } returns null
+        val restoreFocus = activity.blockWebViewFocus()
+        every { activity.findViewById<WebView>(R.id.web_view) } returns recreated
+
+        restoreFocus()
+
+        verify { recreated.requestFocus() }
+    }
 }

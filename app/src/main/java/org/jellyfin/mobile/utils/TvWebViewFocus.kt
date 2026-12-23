@@ -15,7 +15,9 @@ fun Activity.blockWebViewFocus(): () -> Unit {
     val webView = findViewById<WebView>(R.id.web_view) ?: return {}
     webView.isFocusable = false
     webView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-    return {
+    return restore@{
+        // La page peut avoir été recréée entre-temps (moteur web arrêté) : c'est la vue actuelle qui reprend
+        val webView = findViewById<WebView>(R.id.web_view) ?: return@restore
         // WebView déjà détaché et détruit (changement de serveur pendant l'écran natif) : rien à rendre
         if (webView.parent != null) {
             webView.isFocusable = true

@@ -13,10 +13,12 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient.FileChooserParams
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -123,13 +125,29 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        return FragmentWebviewBinding.inflate(inflater, container, false).also { binding ->
+        // TV build: cadre fixe, pour pouvoir remplacer la page seule quand le moteur web s'arrête
+        return FrameLayout(inflater.context).apply { addView(inflatePage(inflater, this)) }
+    }
+
+    private fun inflatePage(inflater: LayoutInflater, frame: ViewGroup): View =
+        FragmentWebviewBinding.inflate(inflater, frame, false).also { binding ->
             webViewBinding = binding
         }.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setUpPage()
+
+        // Process JS functions called from other components (e.g. the PlayerActivity)
+        // Lié à la vue (et non au fragment) : s'arrête avant destroy(), plus aucun appel sur un WebView détruit
+        viewLifecycleOwner.lifecycleScope.launch {
+            for (function in webappFunctionChannel) {
+                webViewBinding?.webView?.evaluateJavascript(function, null)
+            }
+        }
+    }
+
+    private fun setUpPage() {
         val webView = webViewBinding!!.webView
 
         // Apply window insets
@@ -168,14 +186,6 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             webViewBinding!!.loadingContainer.isVisible = false
             onSelectServer(error = false)
         }
-
-        // Process JS functions called from other components (e.g. the PlayerActivity)
-        // Lié à la vue (et non au fragment) : s'arrête avant destroy(), plus aucun appel sur un WebView détruit
-        viewLifecycleOwner.lifecycleScope.launch {
-            for (function in webappFunctionChannel) {
-                webView.evaluateJavascript(function, null)
-            }
-        }
     }
 
     override fun onResume() {
@@ -194,6 +204,10 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
 
     override fun onDestroyView() {
         super.onDestroyView()
+        destroyPage()
+    }
+
+    private fun destroyPage() {
         // Binding vidé en premier : les rappels du client web (autre fil) s'arrêtent alors à leur garde `?: return`
         val webView = webViewBinding?.webView
         webViewBinding = null
@@ -209,7 +223,7 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         }
     }
 
-    // TV build: la WebView tuée par Android (peu de mémoire libre) ne ferme plus l'appli : la vue est recréée et la page
+    // TV build: la WebView tuée par Android (peu de mémoire libre) ne ferme plus l'appli : la vue est remplacée et la page
     // rechargée. Un deuxième arrêt dans la minute suit le chemin d'erreur habituel, pour ne pas boucler.
     private var lastRenderProcessGone = 0L
 
@@ -223,7 +237,26 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
             handleError()
             return
         }
-        parentFragmentManager.beginTransaction().detach(this).attach(this).commitAllowingStateLoss()
+        replacePage()
+    }
+
+    // Seule la page est remplacée : un détachement du fragment la ferait repasser par-dessus le lecteur ou les réglages
+    private fun replacePage() {
+        val frame = view as? ViewGroup ?: return
+        val dead = webViewBinding?.webView ?: return
+        // Un écran natif ouvert par-dessus tient la page hors de portée de la télécommande : la nouvelle aussi
+        val focusable = dead.isFocusable
+        val descendantFocusability = dead.descendantFocusability
+        destroyPage()
+        frame.removeAllViews()
+        frame.addView(inflatePage(layoutInflater, frame))
+        webViewBinding?.webView?.let { webView ->
+            webView.isFocusable = focusable
+            webView.descendantFocusability = descendantFocusability
+            setUpPage()
+            ViewCompat.requestApplyInsets(webView)
+            if (focusable) webView.requestFocus()
+        }
     }
 
     private fun WebView.initialize() {
