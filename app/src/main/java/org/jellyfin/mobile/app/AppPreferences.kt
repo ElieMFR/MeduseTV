@@ -16,8 +16,9 @@ class AppPreferences(context: Context) {
         context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
 
     init {
-        // TV build: the web player can no longer be chosen, a stored choice falls back to the default
-        if (sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, null) == VideoPlayerType.WEB_PLAYER) {
+        // TV build: the web and external players can no longer be chosen, a stored choice falls back to the default
+        val storedPlayer = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, null)
+        if (storedPlayer == VideoPlayerType.WEB_PLAYER || storedPlayer == VideoPlayerType.EXTERNAL_PLAYER) {
             sharedPreferences.edit { remove(Constants.PREF_VIDEO_PLAYER_TYPE) }
         }
     }

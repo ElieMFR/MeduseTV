@@ -176,6 +176,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             ),
         )
         singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
+            visible = false // TV build: integrated player only, the external player is hidden
             titleRes = R.string.pref_video_player_type_title
             initialSelection = VideoPlayerType.EXO_PLAYER
             defaultOnSelectionChange { selection ->
@@ -299,6 +300,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         }
 
         externalPlayerChoicePreference = singleChoice(Constants.PREF_EXTERNAL_PLAYER_APP, externalPlayerOptions) {
+            visible = false // TV build: integrated player only, the external player is hidden
             titleRes = R.string.external_player_app
             enabled = appPreferences.videoPlayerType == VideoPlayerType.EXTERNAL_PLAYER
         }
