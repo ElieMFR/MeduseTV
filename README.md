@@ -9,6 +9,7 @@ notifications, thème…) y fonctionnent, contrairement à l'appli Jellyfin Andr
 ## Ce qu'elle apporte
 
 - Interface en mode TV, navigation complète à la télécommande, lecteur vidéo compris
+- Dans le lecteur intégré, changement de chaîne en direct et de programme en replay
 - Plugins activables ou désactivables pour chaque TV (réglage « Plugins sur cette TV »)
 - Options inutiles sur une TV retirées (téléchargement, copie de l'URL du flux…)
 - Images gardées en cache pour un affichage plus rapide
