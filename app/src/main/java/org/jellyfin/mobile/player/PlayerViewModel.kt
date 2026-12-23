@@ -825,6 +825,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         // TV build: only episodes follow each other by themselves
         val goesOn = autoPlayNextEpisodeEnabled && queueManager.zapKind == null && queueManager.hasNext()
         when {
+            // TV build: « suivant » demandé tout à la fin : la vidéo quittée se termine pendant le chargement
+            queueManager.switchingItem -> Unit
             _askStillWatching.value == true -> Unit
             goesOn && stillWatching.onEpisodeEnded() -> _askStillWatching.value = true
             !goesOn || !queueManager.next() -> releasePlayer()

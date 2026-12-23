@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +72,8 @@ class QueueManager(
     private var playbackRetries = 0
 
     // TV build: true while another element of the queue is being loaded
-    private var switchingItem = false
+    var switchingItem = false
+        private set
 
     /** TV build: pause between two tries when the server cannot be reached. */
     internal var serverRetryDelayMs = SERVER_RETRY_DELAY_MS
@@ -479,10 +481,23 @@ class QueueManager(
         if (error != null) {
             currentQueueIndex = previousIndex
             viewModel.showError(error)
+            resumeAfterFailedSwitch()
         } else {
             completeChannelQueue(loadedItem)
         }
         return error == null
+    }
+
+    /**
+     * TV build: the request cancelled the recovery of the current element, or made its end be ignored.
+     * A stopped player is recovered again, a finished video leaves the player as it would have.
+     */
+    private fun resumeAfterFailedSwitch() {
+        val player = viewModel.playerOrNull ?: return
+        when (player.playbackState) {
+            Player.STATE_IDLE -> player.playerError?.let(viewModel::onPlayerError)
+            Player.STATE_ENDED -> if (viewModel.askStillWatching.value != true) viewModel.stopWatching()
+        }
     }
 
     /**
