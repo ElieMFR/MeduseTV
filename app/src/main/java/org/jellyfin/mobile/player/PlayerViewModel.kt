@@ -777,8 +777,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 if (queueManager.previous()) {
                     reportElementLeft(left, position)
                 } else {
-                    // Skip to previous failed, go to start of video anyway
-                    playerOrNull?.seekTo(0)
+                    // TV build: back to the start only if it was almost there, a failed zap goes on where it was
+                    if (position <= Constants.MAX_SKIP_TO_PREV_MS) playerOrNull?.seekTo(0)
                     play()
                 }
             }
