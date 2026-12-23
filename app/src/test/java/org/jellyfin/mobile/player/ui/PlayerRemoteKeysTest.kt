@@ -46,7 +46,6 @@ class PlayerRemoteKeysTest {
 
     @Test
     fun `les autres touches restent au lecteur`() {
-        playerKeyAction(KeyEvent.KEYCODE_DPAD_CENTER, true) shouldBe null
         playerKeyAction(KeyEvent.KEYCODE_DPAD_UP, true) shouldBe null
         playerKeyAction(KeyEvent.KEYCODE_BACK, false) shouldBe null
     }

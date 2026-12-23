@@ -21,7 +21,7 @@ fun playerKeyAction(
 ): PlayerKeyAction? =
     when (keyCode) {
         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
-            PlayerKeyAction.TOGGLE_PAUSE.takeIf { okPauses }
+            PlayerKeyAction.TOGGLE_PAUSE.takeIf { okPauses || timeBarFocused }
         KeyEvent.KEYCODE_MEDIA_REWIND -> PlayerKeyAction.REWIND
         KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> PlayerKeyAction.FAST_FORWARD
         KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_CHANNEL_UP -> PlayerKeyAction.NEXT

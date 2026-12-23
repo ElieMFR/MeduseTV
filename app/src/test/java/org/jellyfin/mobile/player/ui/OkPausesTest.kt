@@ -13,4 +13,11 @@ class OkPausesTest {
             playerKeyAction(key, timeBarFocused = false) shouldBe null
         }
     }
+
+    @Test
+    fun `OK sur la barre de temps met en pause ou reprend`() {
+        listOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER).forEach { key ->
+            playerKeyAction(key, timeBarFocused = true) shouldBe PlayerKeyAction.TOGGLE_PAUSE
+        }
+    }
 }
