@@ -34,6 +34,7 @@ import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.PermissionRequestHelper
 import org.jellyfin.mobile.utils.isLowRamDevice
 import org.jellyfin.mobile.webapp.RemoteVolumeProvider
+import org.jellyfin.mobile.webapp.TvImageResizer
 import org.jellyfin.mobile.webapp.WebViewFragment
 import org.jellyfin.mobile.webapp.WebappFunctionChannel
 import org.jellyfin.sdk.api.client.ApiClient
@@ -96,9 +97,11 @@ val applicationModule = module {
         // access token in the URL for Android Auto.
         ResolvingDataSource.Factory(dataSourceFactory) { dataSpec: DataSpec ->
             // Only send authorization header if URI matches the jellyfin server
-            val baseUrlAuthority = apiClient.baseUrl?.toUri()?.authority
+            // TV build: protocol and port too, the token must not go unencrypted or to another service of the host
+            val server = apiClient.baseUrl?.toUri()
+            val uri = dataSpec.uri
 
-            if (dataSpec.uri.authority == baseUrlAuthority) {
+            if (TvImageResizer.isServerRequest(uri.scheme, uri.host, uri.port, server?.scheme, server?.host, server?.port ?: -1)) {
                 val authorizationHeaderString = AuthorizationHeaderBuilder.buildHeader(
                     clientName = apiClient.clientInfo.name,
                     clientVersion = apiClient.clientInfo.version,

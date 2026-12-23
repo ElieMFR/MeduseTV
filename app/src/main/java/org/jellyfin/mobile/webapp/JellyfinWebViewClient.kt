@@ -9,6 +9,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 import androidx.webkit.WebResourceErrorCompat
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import androidx.webkit.WebViewClientCompat
@@ -138,7 +139,8 @@ abstract class JellyfinWebViewClient(
     }
 
     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
-        Timber.e("Received SSL error: %s", error.toString())
+        // Comme pour les autres erreurs : error.toString() écrit l'adresse complète (jeton, paramètres)
+        Timber.e("Received SSL error %d at %s", error.primaryError, error.url?.toUri()?.path)
         handler.cancel()
     }
 }
