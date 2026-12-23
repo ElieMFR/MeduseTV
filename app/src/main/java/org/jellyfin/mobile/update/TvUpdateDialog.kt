@@ -93,6 +93,7 @@ fun showTvUpdateDialog(
     dialog.setOnDismissListener {
         download?.cancel()
         activity.lifecycle.removeObserver(observer)
+        TvUpdateChecker.dialogOpen = false
     }
     val install = install@{
         if (download?.isActive == true) return@install

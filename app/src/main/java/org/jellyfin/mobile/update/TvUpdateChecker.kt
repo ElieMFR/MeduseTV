@@ -102,7 +102,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     }.onFailure { Timber.w(it, "Release list unavailable") }.getOrNull()
 
     private fun showUpdateDialog(release: Release, startNow: Boolean = false) {
-        if (activity.isFinishing) return
+        // Une seule fenêtre à la fois : la vérification au retour au premier plan en retrouve une restée ouverte
+        if (activity.isFinishing || dialogOpen) return
+        dialogOpen = true
         showTvUpdateDialog(activity, release, this, startNow)
     }
 
@@ -197,6 +199,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
         /** Une vérification est en cours */
         private var checking = false
+
+        /** La fenêtre de mise à jour est à l'écran (remis à faux à sa fermeture) */
+        internal var dialogOpen = false
 
         /** Dernière vérification réussie (SystemClock.elapsedRealtime), 0 si aucune depuis le lancement de l’appli */
         private var lastSuccessMs = 0L
