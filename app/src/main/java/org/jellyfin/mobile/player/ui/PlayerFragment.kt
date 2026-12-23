@@ -581,6 +581,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
      */
     override fun onInterceptBackPressed(): Boolean {
         if (_playerBinding == null) return false
+        // Retour pendant le chargement de la liste : elle ne s'ouvre pas
+        if (episodesJob?.isActive == true) {
+            episodesJob?.cancel()
+            suppressControllerAutoHide(false)
+        }
         return closePlayerOverlay(
             dismissNextUp = { playerMenus?.dismissNextUp() == true },
             dismissPlaybackInfo = { playerMenus?.dismissPlaybackInfo() == true },
