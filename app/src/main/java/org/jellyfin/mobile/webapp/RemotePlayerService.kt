@@ -496,6 +496,8 @@ class RemotePlayerService : Service(), CoroutineScope {
 
     private fun onStopped() {
         notificationManager.cancel(MEDIA_PLAYER_NOTIFICATION_ID)
+        // TV build: the service stays bound after stopSelf, « Quitter » must not believe it is still playing
+        mediaSession?.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_STOPPED, 0, 0f).build())
         mediaSession?.isActive = false
         stopWakelock()
         stopSelf()
