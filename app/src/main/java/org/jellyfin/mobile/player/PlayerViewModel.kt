@@ -461,6 +461,31 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }
     }
 
+    private val _queueCompleted = MutableLiveData<Unit>()
+
+    /** TV build: the list of channels, programs or episodes of the video being played has arrived. */
+    val queueCompleted: LiveData<Unit> get() = _queueCompleted
+
+    // TV build: the list comes once the video is loading, what was built without it is redone
+    fun onQueueCompleted() {
+        _queueCompleted.value = Unit
+        mediaSourceOrNull?.let(::loadNextEpisode)
+        val player = playerOrNull ?: return
+        updateSessionState(player)
+        notificationHelper.postNotification()
+    }
+
+    private fun updateSessionState(player: Player) {
+        var playbackActions = SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS
+        if (queueManager.hasPrevious()) {
+            playbackActions = playbackActions or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+        }
+        if (queueManager.hasNext()) {
+            playbackActions = playbackActions or PlaybackState.ACTION_SKIP_TO_NEXT
+        }
+        mediaSession.setPlaybackState(player, playbackActions)
+    }
+
     private fun Player.updateNextUpCard() {
         val episode = nextItem.takeIf { autoPlayNextEpisodeEnabled }
         playerMenuHelper?.nextUpCard?.update(episode, currentPosition, duration, playbackParameters.speed)
@@ -932,14 +957,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         }
 
         // Update media session
-        var playbackActions = SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS
-        if (queueManager.hasPrevious()) {
-            playbackActions = playbackActions or PlaybackState.ACTION_SKIP_TO_PREVIOUS
-        }
-        if (queueManager.hasNext()) {
-            playbackActions = playbackActions or PlaybackState.ACTION_SKIP_TO_NEXT
-        }
-        mediaSession.setPlaybackState(player, playbackActions)
+        updateSessionState(player)
 
         // Force update playback state and position
         viewModelScope.launch {

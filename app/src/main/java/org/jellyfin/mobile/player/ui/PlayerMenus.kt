@@ -156,14 +156,18 @@ class PlayerMenus(
         fragment.setPlayerMenuHelper(playerMenuHelper)
     }
 
-    fun onQueueItemChanged(mediaSource: JellyfinMediaSource, hasPrevious: Boolean, hasNext: Boolean, zap: ZapKind?) {
+    fun onQueueChanged(mediaSource: JellyfinMediaSource, hasPrevious: Boolean, hasNext: Boolean, zap: ZapKind?) {
         // previousButton rewinds at the start of a list of episodes; there is nothing before the first channel
         previousButton.showSkipAvailability(zap == null || hasPrevious)
         nextButton.showSkipAvailability(hasNext)
 
-        trickplayHelper.onMediaSourceChanged(mediaSource)
-
         episodesButton.isVisible = zap != null || mediaSource.item?.hasEpisodeList() == true
+    }
+
+    fun onQueueItemChanged(mediaSource: JellyfinMediaSource, hasPrevious: Boolean, hasNext: Boolean, zap: ZapKind?) {
+        onQueueChanged(mediaSource, hasPrevious, hasNext, zap)
+
+        trickplayHelper.onMediaSourceChanged(mediaSource)
 
         val chapters = mediaSource.item?.chapters
         updateChapterButtons(!chapters.isNullOrEmpty())

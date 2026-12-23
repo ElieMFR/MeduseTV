@@ -65,6 +65,9 @@ class QueueManager(
     var zapKind: ZapKind? = null
         private set
 
+    // TV build: the video just loaded, whose channels, programs or season are still to be listed
+    private var loadedItem: BaseItemDto? = null
+
     private var playbackRetries = 0
 
     // TV build: true while another element of the queue is being loaded
@@ -112,7 +115,7 @@ class QueueManager(
             }.getOrNull()
         }
 
-        return startRemotePlayback(
+        val error = startRemotePlayback(
             itemId = itemId,
             mediaSourceId = playOptions.mediaSourceId,
             maxStreamingBitrate = maxStreamingBitrate,
@@ -121,6 +124,8 @@ class QueueManager(
             subtitleStreamIndex = playOptions.subtitleStreamIndex,
             playWhenReady = true,
         )
+        if (error == null) completeChannelQueue(loadedItem)
+        return error
     }
 
     /**
@@ -171,13 +176,11 @@ class QueueManager(
                 }
             }
 
-            // TV build: before the new media source is published, its observers read hasNext()
-            completeChannelQueue(jellyfinMediaSource.item)
-
             _currentMediaSource.value = jellyfinMediaSource
 
             // Load new media source
             viewModel.load(jellyfinMediaSource, prepareStreams(jellyfinMediaSource), playWhenReady)
+            loadedItem = jellyfinMediaSource.item
         }.onFailure { error ->
             // Should always be of this type, other errors are silently dropped
             return error as? PlayerException
@@ -188,6 +191,7 @@ class QueueManager(
     /**
      * TV build: the web page sends a channel episode (XFusion) alone, as it has no series id.
      * Its season is its parent folder: the queue becomes the episodes of that folder.
+     * Done once the video is loading, so that a slow server does not delay it.
      */
     private suspend fun completeChannelQueue(item: BaseItemDto?) {
         if (item == null) return
@@ -196,16 +200,22 @@ class QueueManager(
         val alone = currentQueue == listOf(item.id)
         if (!alone && !(kind == ZapKind.REPLAY && zapKind == ZapKind.REPLAY)) return
 
+        val askedQueue = currentQueue
+        val askedIndex = currentQueueIndex
         val ids = when {
             kind != null -> zapList(kind, item.id)
             item.isChannelEpisode() -> channelSeason(item.id)
             else -> return
         }.map { it.id }
+        // Another video was asked for while the server was answering: its list is not this one
+        if (currentQueue !== askedQueue || currentQueueIndex != askedIndex) return
         val index = ids.indexOf(item.id)
         if (index < 0) return
         currentQueue = ids
         currentQueueIndex = index
         zapKind = kind
+        // The player was drawn without the list: previous, next and list buttons are redone
+        viewModel.onQueueCompleted()
     }
 
     /** TV build: the live channels or the replay programs, empty if the server does not answer in time. */
@@ -217,7 +227,7 @@ class QueueManager(
                     ZapKind.REPLAY -> apiClient.replayPrograms(itemId)
                 }
             }
-        }.orEmpty()
+        } ?: emptyList<BaseItemDto>().also { Timber.w("The server did not give the channels or programs in time") }
     } catch (e: ApiClientException) {
         Timber.w(e, "Failed to load the channels or programs")
         emptyList()
@@ -231,8 +241,9 @@ class QueueManager(
                 folder?.let { apiClient.itemsApi.getItems(parentId = it.id).content.items }
                     ?.filter { it.type == BaseItemKind.EPISODE }
                     ?.sortedBy { it.indexNumber }
+                    .orEmpty()
             }
-        }.orEmpty()
+        } ?: emptyList<BaseItemDto>().also { Timber.w("The server did not give the season of a channel episode in time") }
     } catch (e: ApiClientException) {
         Timber.w(e, "Failed to load the season of a channel episode")
         emptyList()
@@ -468,6 +479,8 @@ class QueueManager(
         if (error != null) {
             currentQueueIndex = previousIndex
             viewModel.showError(error)
+        } else {
+            completeChannelQueue(loadedItem)
         }
         return error == null
     }

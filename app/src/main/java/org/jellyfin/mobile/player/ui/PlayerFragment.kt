@@ -172,6 +172,17 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             )
         }
 
+        // TV build: the list arrives after the video, the previous, next and list buttons follow
+        viewModel.queueCompleted.observe(this) {
+            val mediaSource = viewModel.queueManager.getCurrentMediaSourceOrNull() ?: return@observe
+            playerMenus?.onQueueChanged(
+                mediaSource,
+                viewModel.queueManager.hasPrevious(),
+                viewModel.queueManager.hasNext(),
+                viewModel.queueManager.zapKind,
+            )
+        }
+
         // Handle fragment arguments, extract playback options and start playback
         lifecycleScope.launch {
             val context = requireContext()
