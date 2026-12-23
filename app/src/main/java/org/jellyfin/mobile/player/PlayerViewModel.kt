@@ -766,9 +766,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     fun skipToPrevious() {
         val player = playerOrNull ?: return
+        // TV build: « précédent » change tout de suite de chaîne ou de programme
+        val zaps = queueManager.zapKind != null && queueManager.hasPrevious()
         when {
             // Skip to previous element
-            player.currentPosition <= Constants.MAX_SKIP_TO_PREV_MS -> viewModelScope.launch {
+            zaps || player.currentPosition <= Constants.MAX_SKIP_TO_PREV_MS -> viewModelScope.launch {
                 pause()
                 val left = mediaSourceOrNull
                 val position = player.currentPosition
@@ -795,7 +797,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private suspend fun playNextOrAsk() {
-        val goesOn = autoPlayNextEpisodeEnabled && queueManager.hasNext()
+        // TV build: only episodes follow each other by themselves
+        val goesOn = autoPlayNextEpisodeEnabled && queueManager.zapKind == null && queueManager.hasNext()
         when {
             _askStillWatching.value == true -> Unit
             goesOn && stillWatching.onEpisodeEnded() -> _askStillWatching.value = true

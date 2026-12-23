@@ -50,4 +50,10 @@ class PlayerRemoteKeysTest {
         playerKeyAction(KeyEvent.KEYCODE_DPAD_UP, true) shouldBe null
         playerKeyAction(KeyEvent.KEYCODE_BACK, false) shouldBe null
     }
+
+    @Test
+    fun `chaine plus et chaine moins font comme suivant et precedent`() {
+        playerKeyAction(KeyEvent.KEYCODE_CHANNEL_UP, timeBarFocused = false) shouldBe PlayerKeyAction.NEXT
+        playerKeyAction(KeyEvent.KEYCODE_CHANNEL_DOWN, timeBarFocused = false) shouldBe PlayerKeyAction.PREVIOUS
+    }
 }

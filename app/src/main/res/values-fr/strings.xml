@@ -184,7 +184,9 @@
     <string name="menu_item_decoder">Décodeur</string>
     <string name="menu_item_playback_info">Informations de lecture</string>
     <string name="player_episodes">Épisodes</string>
-    <string name="player_episodes_unavailable">Impossible de charger les épisodes</string>
+    <string name="player_episodes_unavailable">Impossible de charger la liste</string>
+    <string name="player_channels">Chaînes</string>
+    <string name="player_programs">Programmes</string>
     <string name="player_menu_audio">Son</string>
     <string name="player_menu_subtitles">Sous-titres</string>
     <string name="player_menu_settings">Réglages</string>

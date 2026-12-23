@@ -61,6 +61,10 @@ class QueueManager(
     private var currentQueue: List<UUID> = emptyList()
     private var currentQueueIndex: Int = 0
 
+    /** TV build: set when the queue is the list of live channels or of replay programs. */
+    var zapKind: ZapKind? = null
+        private set
+
     private var playbackRetries = 0
 
     // TV build: true while another element of the queue is being loaded
@@ -89,6 +93,7 @@ class QueueManager(
     ): PlayerException? {
         currentQueue = playOptions.ids
         currentQueueIndex = playOptions.startIndex
+        zapKind = null
         resetPlaybackFallback()
 
         val itemId = when {
@@ -185,14 +190,37 @@ class QueueManager(
      * Its season is its parent folder: the queue becomes the episodes of that folder.
      */
     private suspend fun completeChannelQueue(item: BaseItemDto?) {
-        if (item == null || currentQueue != listOf(item.id)) return
-        if (!item.isChannelEpisode()) return
+        if (item == null) return
+        val kind = item.zapKind()
+        // A list given by the web page is kept; the replay list is rebuilt to follow from one day to the next
+        val alone = currentQueue == listOf(item.id)
+        if (!alone && !(kind == ZapKind.REPLAY && zapKind == ZapKind.REPLAY)) return
 
-        val ids = channelSeason(item.id).map { it.id }
+        val ids = when {
+            kind != null -> zapList(kind, item.id)
+            item.isChannelEpisode() -> channelSeason(item.id)
+            else -> return
+        }.map { it.id }
         val index = ids.indexOf(item.id)
         if (index < 0) return
         currentQueue = ids
         currentQueueIndex = index
+        zapKind = kind
+    }
+
+    /** TV build: the live channels or the replay programs, empty if the server does not answer in time. */
+    private suspend fun zapList(kind: ZapKind, itemId: UUID): List<BaseItemDto> = try {
+        withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) {
+                when (kind) {
+                    ZapKind.LIVE -> apiClient.liveChannels()
+                    ZapKind.REPLAY -> apiClient.replayPrograms(itemId)
+                }
+            }
+        }.orEmpty()
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Failed to load the channels or programs")
+        emptyList()
     }
 
     /** TV build: episodes of the folder holding [itemId], empty if the server does not answer in time. */
@@ -346,9 +374,13 @@ class QueueManager(
         }
     }
 
-    /** TV build: episodes of the season being played, empty for anything else or if the server does not answer. */
+    /**
+     * TV build: what the list of the player shows: episodes of the season, live channels or replay programs.
+     * Empty for anything else or if the server does not answer.
+     */
     suspend fun getSeasonEpisodes(): List<BaseItemDto> {
         val item = getCurrentMediaSourceOrNull()?.item ?: return emptyList()
+        item.zapKind()?.let { return zapList(it, item.id) }
         // The season of a channel episode is its parent folder
         if (item.isChannelEpisode()) return channelSeason(item.id)
         val seriesId = item.seriesId ?: return emptyList()

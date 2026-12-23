@@ -24,8 +24,8 @@ fun playerKeyAction(
             PlayerKeyAction.TOGGLE_PAUSE.takeIf { okPauses }
         KeyEvent.KEYCODE_MEDIA_REWIND -> PlayerKeyAction.REWIND
         KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> PlayerKeyAction.FAST_FORWARD
-        KeyEvent.KEYCODE_MEDIA_NEXT -> PlayerKeyAction.NEXT
-        KeyEvent.KEYCODE_MEDIA_PREVIOUS -> PlayerKeyAction.PREVIOUS
+        KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_CHANNEL_UP -> PlayerKeyAction.NEXT
+        KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_CHANNEL_DOWN -> PlayerKeyAction.PREVIOUS
         KeyEvent.KEYCODE_DPAD_LEFT ->
             arrowAction(timeBarFocused, quietSeek, PlayerKeyAction.REWIND, PlayerKeyAction.QUIET_REWIND)
         KeyEvent.KEYCODE_DPAD_RIGHT ->

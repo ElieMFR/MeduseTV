@@ -156,7 +156,9 @@
         <item quantity="other">Do you want to remove these %1$d downloads?</item>
     </plurals>
     <string name="player_episodes">Episodes</string>
-    <string name="player_episodes_unavailable">Unable to load the episodes</string>
+    <string name="player_episodes_unavailable">Unable to load the list</string>
+    <string name="player_channels">Channels</string>
+    <string name="player_programs">Programs</string>
     <string name="player_menu_audio">Audio</string>
     <string name="player_menu_subtitles">Subtitles</string>
     <string name="player_menu_settings">Settings</string>

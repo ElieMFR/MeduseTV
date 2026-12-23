@@ -45,8 +45,11 @@ import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.ServerMessage
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
+import org.jellyfin.mobile.player.queue.ZapKind
+import org.jellyfin.mobile.player.queue.channelLabel
 import org.jellyfin.mobile.player.queue.episodeLabel
 import org.jellyfin.mobile.player.queue.isChannelEpisode
+import org.jellyfin.mobile.player.queue.zapKind
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.utils.AndroidVersion
@@ -161,7 +164,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             }.orEmpty()
             liveBadge?.isVisible = isLiveChannel(mediaSource.item)
             liveProgram.reset(mediaSource.item?.currentProgram)
-            playerMenus?.onQueueItemChanged(mediaSource, viewModel.queueManager.hasNext())
+            playerMenus?.onQueueItemChanged(
+                mediaSource,
+                viewModel.queueManager.hasPrevious(),
+                viewModel.queueManager.hasNext(),
+                viewModel.queueManager.zapKind,
+            )
         }
 
         // Handle fragment arguments, extract playback options and start playback
@@ -493,13 +501,23 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             }
             val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
             val current = episodes.indexOfFirst { it.id == currentId }
-            val labels = episodes.map { episodeLabel(it.indexNumber, it.name, it.userData?.played == true) }
+            val kind = episodes.first().zapKind()
+            val labels = episodes.map {
+                when (kind) {
+                    ZapKind.LIVE -> channelLabel(it.channelNumber, it.name, it.currentProgram?.name)
+                    else -> episodeLabel(it.indexNumber, it.name, it.userData?.played == true)
+                }
+            }
             playerMenus?.showEpisodes(
                 // A channel names its seasons in English, the number is enough to say it in the TV language
-                title = episodes.first().run { parentIndexNumber?.takeIf { it > 0 && isChannelEpisode() } }
-                    ?.let { getString(R.string.player_season, it) }
-                    ?: episodes.first().seasonName
-                    ?: getString(R.string.player_episodes),
+                title = when (kind) {
+                    ZapKind.LIVE -> getString(R.string.player_channels)
+                    ZapKind.REPLAY -> getString(R.string.player_programs)
+                    null -> episodes.first().run { parentIndexNumber?.takeIf { it > 0 && isChannelEpisode() } }
+                        ?.let { getString(R.string.player_season, it) }
+                        ?: episodes.first().seasonName
+                        ?: getString(R.string.player_episodes)
+                },
                 labels = labels,
                 current = current,
             ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }

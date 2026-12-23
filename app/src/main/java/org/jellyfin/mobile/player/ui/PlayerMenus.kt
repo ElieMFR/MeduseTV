@@ -19,6 +19,7 @@ import androidx.media3.ui.TimeBar
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.databinding.ExoPlayerControlViewBinding
 import org.jellyfin.mobile.databinding.FragmentPlayerBinding
+import org.jellyfin.mobile.player.queue.ZapKind
 import org.jellyfin.mobile.player.queue.hasEpisodeList
 import org.jellyfin.mobile.player.qualityoptions.QualityOptionsProvider
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
@@ -155,13 +156,14 @@ class PlayerMenus(
         fragment.setPlayerMenuHelper(playerMenuHelper)
     }
 
-    fun onQueueItemChanged(mediaSource: JellyfinMediaSource, hasNext: Boolean) {
-        // previousButton is always enabled and will rewind if at the start of the queue
+    fun onQueueItemChanged(mediaSource: JellyfinMediaSource, hasPrevious: Boolean, hasNext: Boolean, zap: ZapKind?) {
+        // previousButton rewinds at the start of a list of episodes; there is nothing before the first channel
+        previousButton.showSkipAvailability(zap == null || hasPrevious)
         nextButton.showSkipAvailability(hasNext)
 
         trickplayHelper.onMediaSourceChanged(mediaSource)
 
-        episodesButton.isVisible = mediaSource.item?.hasEpisodeList() == true
+        episodesButton.isVisible = zap != null || mediaSource.item?.hasEpisodeList() == true
 
         val chapters = mediaSource.item?.chapters
         updateChapterButtons(!chapters.isNullOrEmpty())

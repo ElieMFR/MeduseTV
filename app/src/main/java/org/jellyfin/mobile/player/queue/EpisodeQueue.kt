@@ -25,6 +25,12 @@ fun BaseItemDto.isChannelEpisode(): Boolean = type == BaseItemKind.EPISODE && ch
 /** Vrai quand le lecteur peut proposer la liste des épisodes */
 fun BaseItemDto.hasEpisodeList(): Boolean = isChannelEpisode() || (seriesId != null && seasonId != null)
 
+/** « 6. M6 · Le journal » : numéro, chaîne et programme en cours */
+fun channelLabel(number: String?, name: String?, program: String?): String {
+    val channel = listOfNotNull(number, name).joinToString(". ")
+    return listOfNotNull(channel, program).joinToString(" · ")
+}
+
 /** « 3. Titre », avec une coche quand l'épisode est déjà vu */
 fun episodeLabel(number: Int?, name: String?, played: Boolean): String {
     val title = listOfNotNull(number?.let { "$it." }, name).joinToString(" ")
