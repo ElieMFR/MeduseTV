@@ -9,6 +9,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.jellyfin.mobile.player.PlayerViewModel
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
@@ -16,8 +17,10 @@ import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.MediaSourceResolver
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
+import org.jellyfin.mobile.player.ui.PlayState
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.Response
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.api.client.extensions.libraryApi
 import org.jellyfin.sdk.api.client.extensions.videosApi
@@ -34,12 +37,14 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import java.util.UUID
+import kotlin.time.Duration
 
 /** Épisode d'une chaîne (XFusion) : la page web ne donne que lui, sans série ni saison. */
 class ChannelSeasonQueueTest {
     private val season = List(3) { UUID.randomUUID() }
     private val folderId = UUID.randomUUID()
     private lateinit var resolver: MediaSourceResolver
+    private val viewModel = mockk<PlayerViewModel>(relaxed = true)
 
     @AfterEach
     fun tearDown() {
@@ -99,7 +104,7 @@ class ChannelSeasonQueueTest {
                 },
             )
         }
-        val manager = QueueManager(mockk<PlayerViewModel>(relaxed = true))
+        val manager = QueueManager(viewModel)
         // Sans Android, une vraie LiveData ne peut pas recevoir de valeur
         manager.javaClass.getDeclaredField("_currentMediaSource").apply { isAccessible = true }
             .set(manager, mockk<MutableLiveData<JellyfinMediaSource>>(relaxed = true) { every { value } returns source.takeIf { published } })
@@ -150,4 +155,16 @@ class ChannelSeasonQueueTest {
         manager.hasPrevious() shouldBe true
         manager.hasNext() shouldBe false
     }
+
+    @Test
+    fun `un serveur qui refuse d'arrêter la conversion ne fait pas tomber le changement de qualité`() =
+        runBlocking<Unit> {
+            val manager = queue(episode(season[1], 2), published = true)
+            coEvery { viewModel.stopTranscoding(any()) } throws InvalidStatusException(500)
+            every { viewModel.getStateAndPause() } returns PlayState(true, Duration.ZERO)
+
+            manager.changeBitrate(8_000_000) shouldBe true
+
+            verify { viewModel.load(any(), any(), true) }
+        }
 }

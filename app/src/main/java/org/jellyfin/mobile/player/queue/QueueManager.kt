@@ -158,7 +158,12 @@ class QueueManager(
         result.onSuccess { jellyfinMediaSource ->
             // Ensure transcoding of the current element is stopped
             getCurrentMediaSourceOrNull()?.let { oldMediaSource ->
-                viewModel.stopTranscoding(oldMediaSource as RemoteJellyfinMediaSource)
+                // TV build: a server that fails here must not crash the app, the new media is loaded anyway
+                try {
+                    viewModel.stopTranscoding(oldMediaSource as RemoteJellyfinMediaSource)
+                } catch (e: ApiClientException) {
+                    Timber.w(e, "Failed to stop the previous transcoding")
+                }
             }
 
             // TV build: before the new media source is published, its observers read hasNext()
