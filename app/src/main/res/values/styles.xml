@@ -20,6 +20,8 @@
 
     <!-- Settings theme -->
     <style name="AppTheme.Settings">
+        <!-- TV : titres de rubrique lisibles de loin -->
+        <item name="colorAccent">@color/jellyfin_accent_text</item>
         <!-- TV : dans les fenêtres de choix, la ligne choisie à la télécommande a le même cadre que les réglages -->
         <item name="selectableItemBackground">@drawable/tv_focus_highlight</item>
         <item name="android:selectableItemBackground">@drawable/tv_focus_highlight</item>
@@ -27,7 +29,7 @@
 
     <!-- Theme Overlays -->
     <style name="ThemeOverlay.App.Dialog" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/jellyfin_accent</item>
+        <item name="colorAccent">@color/jellyfin_accent_text</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>
     </style>
 

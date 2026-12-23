@@ -5,6 +5,8 @@
     <color name="jellyfin_primary_dark">#111827</color>
     <!-- Secondary -->
     <color name="jellyfin_accent">#775BF4</color>
+    <!-- TV build: le même violet, éclairci, quand il sert de couleur de texte sur fond sombre -->
+    <color name="jellyfin_accent_text">#A5B4FC</color>
 
     <!-- Launcher icon background -->
     <color name="ic_launcher_background">#0F172A</color>
