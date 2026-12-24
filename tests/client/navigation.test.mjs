@@ -104,3 +104,28 @@ test('écran de connexion, sans onglet : Retour ferme l’appli', () => {
     plugin.goBack();
     assert.deepEqual(journal, ['sortie']);
 });
+
+// Commande envoyée par l'appli à la touche Retour, lue dans le code Kotlin
+const canal = readFileSync(
+    fileURLToPath(new URL('../../app/src/main/java/org/jellyfin/mobile/webapp/WebappFunctionChannel.kt', import.meta.url)),
+    'utf8',
+);
+const retour = /fun goBack\(\) = call\("(.*)"\)/.exec(canal)[1].replaceAll('$NAVIGATION_HELPER', 'window.NavigationHelper');
+
+for (const [panneau, attendu] of [[true, ['panneau fermé']], [false, ['retour de Jellyfin Enhanced']]]) {
+    test(`Retour, panneau de l'en-tête ${panneau ? 'ouvert' : 'fermé'}, onglet qui remplace le Retour`, () => {
+        const journal = [];
+        const window = {
+            TvFocus: {
+                closeHeaderPanel() {
+                    if (panneau) journal.push('panneau fermé');
+                    return panneau;
+                },
+            },
+            // Jellyfin Enhanced remplace goBack sur ses onglets et revient à l'Accueil
+            NavigationHelper: { goBack: () => journal.push('retour de Jellyfin Enhanced') },
+        };
+        new Function('window', retour)(window);
+        assert.deepEqual(journal, attendu);
+    });
+}

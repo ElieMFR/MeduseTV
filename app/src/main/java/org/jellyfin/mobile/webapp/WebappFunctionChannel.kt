@@ -22,7 +22,8 @@ class WebappFunctionChannel {
     )
 
     fun seekTo(pos: Long) = call("$PLAYBACK_MANAGER.seekMs($pos);")
-    fun goBack() = call("$NAVIGATION_HELPER.goBack();")
+    // Les panneaux de l'en-tête se ferment d'abord : un plugin peut remplacer goBack (voir tvfocus.js)
+    fun goBack() = call("if (!window.TvFocus?.closeHeaderPanel()) $NAVIGATION_HELPER.goBack();")
 
     companion object {
         private const val NAVIGATION_HELPER = "window.NavigationHelper"

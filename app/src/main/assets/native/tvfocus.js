@@ -116,6 +116,7 @@
     const style = document.createElement('style');
     style.textContent = [
         '.layout-tv .editorsChoiceScrollButtonsContainer, .layout-tv .editorsChoicePlayPause { display: none !important; }',
+        '.layout-tv #je-native-tab-panel-calendar .focusable:focus { outline: 3px solid #fff !important; outline-offset: -3px; }',
         // Même taille de base que l'appli Samsung (Tizen) : 27 px au lieu des 20 px par défaut de jellyfin en mode TV,
         // plus lisible depuis le canapé et identique sur toutes les TV
         'html.layout-tv { font-size: 27px !important; }',
@@ -163,8 +164,28 @@
     // Cartes Seerr de Jellyfin Enhanced : retirer les liens vers le site de Seerr, il n'y a pas de navigateur sur un
     // boîtier TV (le focus, le cadre et la touche OK sont gérés par le plugin)
     let seerrPending = false;
+    // Calendrier de Jellyfin Enhanced : événements et filtres sont de simples blocs, la télécommande ne peut pas les
+    // choisir. `focusable` est la classe que jellyfin-web reconnaît dans sa navigation
+    const CALENDAR_ITEMS = ['.je-calendar-event', '.je-calendar-agenda-event', '.je-calendar-card', '.je-calendar-legend-item']
+        .map((c) => `#je-native-tab-panel-calendar ${c}`).join(', ');
+    const markCalendarItems = () => {
+        document.querySelectorAll(CALENDAR_ITEMS).forEach((el) => {
+            if (el.classList.contains('focusable')) return;
+            el.classList.add('focusable');
+            el.tabIndex = 0;
+        });
+    };
+    // OK sur un bloc : la WebView ne clique d'elle-même que les boutons et les liens
+    window.addEventListener('keydown', (e) => {
+        const item = document.activeElement;
+        if (e.key !== 'Enter' || !item?.matches?.(CALENDAR_ITEMS)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) item.click();
+    }, true);
     const fixSeerrCards = () => {
         seerrPending = false;
+        markCalendarItems();
         document.querySelectorAll('.jellyseerr-card a.jellyseerr-more-info-link[href], a.je-request-external-link[href]').forEach((a) => {
             a.removeAttribute('href');
             a.tabIndex = -1;
@@ -276,6 +297,8 @@
         const a = document.activeElement;
         if (!jeLast || (a && a !== document.body && a.isConnected)) return;
         const page = document.getElementById(jeLast.pageId);
+        // La page reconstruite n'a pas encore ses blocs sélectionnables
+        markCalendarItems();
         const target = page && jeRestoreTarget(page, jeLast.key, jeLast.index);
         if (target) target.focus();
     });
@@ -291,6 +314,38 @@
         jeLast = { pageId: page.id, key, index: [...page.querySelectorAll(`.${key.cls}`)].indexOf(e.target) };
         jeObserver.observe(page, { childList: true, subtree: true });
     });
+
+    // Recherche : au retour d'une fiche, jellyfin-web reconstruit la page et redonne le focus au champ, ce qui perd la
+    // carte choisie et rouvre le clavier. On la retient avec l'adresse de la recherche et on la reprend au retour
+    let searchMemory = null; // { hash, id, rank }
+    let searchPage = null;
+    let searchUntil = 0;
+    const searchCards = (page, id) => [...page.querySelectorAll(`.card[data-id="${id}"]`)];
+    document.addEventListener('focusin', (e) => {
+        const card = e.target?.closest?.('#searchPage .card[data-id]');
+        if (!card) return;
+        const rank = searchCards(card.closest('#searchPage'), card.dataset.id).indexOf(card);
+        searchMemory = { hash: location.hash, id: card.dataset.id, rank };
+        searchUntil = 0;
+    });
+    const restoreSearchCard = () => {
+        const page = document.querySelector('#searchPage:not(.hide)');
+        if (page !== searchPage) {
+            searchPage = page;
+            // Les résultats arrivent après la page : on les attend quelques secondes
+            searchUntil = page && searchMemory?.hash === location.hash ? Date.now() + 8000 : 0;
+        }
+        if (!page || Date.now() > searchUntil) return;
+        const cards = searchCards(page, searchMemory.id);
+        const card = cards[searchMemory.rank] || cards[0];
+        if (!card) return;
+        searchUntil = 0;
+        card.focus();
+        card.scrollIntoView({ block: 'center' });
+    };
+    new MutationObserver(restoreSearchCard).observe(document.documentElement, { childList: true, subtree: true });
+    // Une touche avant l'arrivée des résultats : ne plus déplacer la sélection
+    window.addEventListener('keydown', () => { searchUntil = 0; }, true);
 
     // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
@@ -564,16 +619,21 @@
                 target?.focus();
             }, 500);
         },
+        // Appelé par la touche Retour avant le client web : Jellyfin Enhanced remplace ce Retour sur ses onglets
+        // (Demandes, Calendrier) et revenait à l'Accueil en laissant le panneau ouvert
+        closeHeaderPanel() {
+            if (notifySyncOpen()) {
+                (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+                return true;
+            }
+            return closePanel();
+        },
         closeTopModal() {
             if (picker) {
                 closePicker();
                 return true;
             }
-            if (notifySyncOpen()) {
-                (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-                return true;
-            }
-            if (closePanel()) return true;
+            if (this.closeHeaderPanel()) return true;
             const episodes = episodeList();
             if (episodes) {
                 // Depuis la liste des saisons, revenir aux épisodes de la saison cochée
