@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.animation.LinearInterpolator
 import android.widget.Button
+import androidx.core.animation.doOnEnd
 import androidx.core.view.isVisible
 import androidx.media3.ui.PlayerView
 import org.jellyfin.mobile.R
@@ -35,6 +36,8 @@ private fun countdownFill(button: Button): () -> Unit {
             ObjectAnimator.ofInt(it, "level", 0, FULL_LEVEL).apply {
                 duration = SKIP_BUTTON_SHOWN_MS
                 interpolator = LinearInterpolator()
+                // Pleine, la jauge couvrait le fond du bouton sélectionné : on ne voyait plus qu'il l'était
+                doOnEnd { _ -> it.level = 0 }
                 start()
             }
         }
@@ -94,7 +97,10 @@ class SkipMediaSegmentButton(
         // TV build: the button takes the focus when it appears (one OK to skip), not on every position update
         if (!timedOut && !skipMediaSegmentButton.isVisible) {
             show()
-            skipMediaSegmentButton.requestFocus()
+            // Pendant qu'on avance sur la barre, la sélection y reste : Droite doit continuer d'avancer
+            if (playerView.findViewById<View>(R.id.exo_progress)?.isFocused != true) {
+                skipMediaSegmentButton.requestFocus()
+            }
         }
     }
 

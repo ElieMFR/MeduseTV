@@ -34,6 +34,17 @@ class SkipMediaSegmentButtonTest {
     }
 
     @Test
+    fun `apparu pendant qu'on avance sur la barre, il n'y prend pas la sélection`() {
+        val seekBar = mockk<View> { every { isFocused } returns true }
+        every { playerView.findViewById<View>(R.id.exo_progress) } returns seekBar
+        val skipButton = SkipMediaSegmentButton(button, playerView) {}
+
+        skipButton.showSkipSegmentButton(segment)
+
+        verify(exactly = 0) { button.requestFocus() }
+    }
+
+    @Test
     fun `le bouton dit ce qu'il passe`() {
         SkipMediaSegmentButton(button, playerView) {}.showSkipSegmentButton(segment)
 

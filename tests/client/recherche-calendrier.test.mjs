@@ -40,7 +40,7 @@ function monter() {
     };
     const location = { hash: '#/search?query=slime' };
     const ecouter = (type, f) => { (ecouteurs[type] ||= []).push(f); };
-    new Function('document', 'window', 'location', 'MutationObserver', bloc('    let searchMemory', '    // Retenir où était'))(
+    new Function('document', 'window', 'location', 'MutationObserver', bloc('    let searchMemory', '    // Fenêtre « Demander une série »'))(
         { addEventListener: ecouter, querySelector: () => page, documentElement: {} },
         { addEventListener: ecouter },
         location,
@@ -116,4 +116,37 @@ test('calendrier : les blocs deviennent sélectionnables et OK les clique', () =
     touche(ok);
     touche({ ...ok, repeat: true });
     assert.deepEqual(journal, ['clic']);
+});
+
+test('demande de série : la saison choisie est reprise après que la liste est redessinée', () => {
+    const journal = [];
+    const body = {};
+    let focusin;
+    let redessine;
+    let saison = null;
+    const document = {
+        body,
+        documentElement: {},
+        activeElement: body,
+        addEventListener: (type, f) => { focusin = f; },
+        querySelector: (s) => (s.includes('"3"') ? saison : null),
+    };
+    new Function('document', 'MutationObserver', bloc('    let season = null;', '    // Retenir où était'))(
+        document,
+        class { constructor(f) { redessine = f; } observe() {} disconnect() {} },
+    );
+    const boite = { dataset: { seasonNumber: '3' }, offsetParent: {}, focus: () => journal.push('saison 3') };
+    boite.closest = () => boite;
+    focusin({ target: boite });
+    saison = boite;
+    redessine();
+    assert.deepEqual(journal, ['saison 3']);
+    // La sélection a quitté la liste : on ne la ramène plus
+    focusin({ target: { closest: () => null } });
+    redessine();
+    assert.deepEqual(journal, ['saison 3']);
+});
+
+test('menu de jellyfin : il n\'est pas pris pour un panneau de l\'en-tête', () => {
+    assert.ok(source.includes("!e.closest('.skinHeader, .dialogContainer')"));
 });

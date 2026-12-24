@@ -347,6 +347,24 @@
     // Une touche avant l'arrivée des résultats : ne plus déplacer la sélection
     window.addEventListener('keydown', () => { searchUntil = 0; }, true);
 
+    // Fenêtre « Demander une série » : Jellyfin Enhanced redessine la liste des saisons toutes les 10 s, la sélection
+    // tombait sur <body> puis revenait à « Toutes les saisons ». On retient la saison et on la reprend
+    let season = null;
+    const seasonObserver = new MutationObserver(() => {
+        const a = document.activeElement;
+        if (season === null || (a && a !== document.body && a.isConnected)) return;
+        const box = document.querySelector(`.jellyseerr-season-checkbox[data-season-number="${season}"]`);
+        if (box?.offsetParent) box.focus();
+    });
+    document.addEventListener('focusin', (e) => {
+        // Le corps de la page n'est pas un choix de l'utilisateur
+        if (e.target === document.body) return;
+        const box = e.target?.closest?.('.jellyseerr-season-checkbox[data-season-number]');
+        season = box ? box.dataset.seasonNumber : null;
+        if (box) seasonObserver.observe(document.documentElement, { childList: true, subtree: true });
+        else seasonObserver.disconnect();
+    });
+
     // Retenir où était le focus avant l'ouverture d'une modale, pour le restaurer à la fermeture
     let focusBeforeModal = null;
     document.addEventListener('focusin', (e) => {
@@ -541,7 +559,10 @@
         const cs = getComputedStyle(e);
         if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
         const r = e.getBoundingClientRect();
-        return r.width > 150 && r.height > 80 && r.width < window.innerWidth * 0.9 && !e.closest('.skinHeader');
+        // Les dialogues de jellyfin (menu SyncPlay...) ne sont pas des panneaux : Retour les fermerait en recliquant
+        // leur bouton, ce qui en ouvrait un second
+        return r.width > 150 && r.height > 80 && r.width < window.innerWidth * 0.9
+            && !e.closest('.skinHeader, .dialogContainer');
     });
     window.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
