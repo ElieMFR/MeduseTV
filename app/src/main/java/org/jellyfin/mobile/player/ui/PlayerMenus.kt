@@ -386,13 +386,19 @@ class PlayerMenus(
         }
     }
 
-    fun showEpisodes(title: CharSequence, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+    fun showEpisodes(
+        title: CharSequence,
+        labels: List<String>,
+        current: Int,
+        onSide: ((Int) -> Unit)? = null,
+        onPick: (Int) -> Unit,
+    ) {
         val rows = labels.mapIndexed { index, label ->
             val playing = index == current
             val value = if (playing) context.getString(R.string.player_episode_current) else ""
             BubbleRow(index, label, value, playing)
         }
-        bubble.show(episodesButton, title, rows, wide = true, onDismiss = ::onMenuDismissed, onPick = onPick)
+        bubble.show(episodesButton, title, rows, wide = true, onDismiss = ::onMenuDismissed, onSide = onSide, onPick = onPick)
     }
 
     fun dismissMenu() = bubble.dismiss()

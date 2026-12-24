@@ -240,14 +240,26 @@ class QueueManager(
         withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
             withContext(Dispatchers.IO) {
                 val folder = apiClient.libraryApi.getAncestors(itemId).content.firstOrNull()
-                folder?.let { apiClient.itemsApi.getItems(parentId = it.id).content.items }
-                    ?.filter { it.type == BaseItemKind.EPISODE }
-                    ?.sortedBy { it.indexNumber }
-                    .orEmpty()
+                folder?.let { episodesIn(it.id) }.orEmpty()
             }
         } ?: emptyList<BaseItemDto>().also { Timber.w("The server did not give the season of a channel episode in time") }
     } catch (e: ApiClientException) {
         Timber.w(e, "Failed to load the season of a channel episode")
+        emptyList()
+    }
+
+    private suspend fun episodesIn(folderId: UUID): List<BaseItemDto> =
+        apiClient.itemsApi.getItems(parentId = folderId).content.items
+            .filter { it.type == BaseItemKind.EPISODE }
+            .sortedBy { it.indexNumber }
+
+    /** TV build: episodes of a season folder of a channel, empty if the server does not answer in time. */
+    private suspend fun folderEpisodes(folderId: UUID): List<BaseItemDto> = try {
+        withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) { episodesIn(folderId) }
+        }.orEmpty()
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Failed to load the season of a channel")
         emptyList()
     }
 
@@ -396,17 +408,65 @@ class QueueManager(
         item.zapKind()?.let { return zapList(it, item.id) }
         // The season of a channel episode is its parent folder
         if (item.isChannelEpisode()) return channelSeason(item.id)
-        val seriesId = item.seriesId ?: return emptyList()
-        val seasonId = item.seasonId ?: return emptyList()
+        return seriesEpisodes(item.seriesId ?: return emptyList(), item.seasonId ?: return emptyList())
+    }
+
+    private suspend fun seriesEpisodes(seriesId: UUID, seasonId: UUID): List<BaseItemDto> = try {
+        withContext(Dispatchers.IO) {
+            apiClient.tvShowsApi.getEpisodes(seriesId = seriesId, seasonId = seasonId, isMissing = false)
+                .content.items
+        }
+    } catch (e: ApiClientException) {
+        Timber.w(e, "Failed to load the episodes")
+        emptyList()
+    }
+
+    /** TV build: seasons of the series of the video being played, empty if they cannot be listed. */
+    suspend fun getSeasons(): List<BaseItemDto> {
+        val item = getCurrentMediaSourceOrNull()?.item ?: return emptyList()
+        if (item.zapKind() != null) return emptyList()
         return try {
-            withContext(Dispatchers.IO) {
-                apiClient.tvShowsApi.getEpisodes(seriesId = seriesId, seasonId = seasonId, isMissing = false)
-                    .content.items
-            }
+            withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+                withContext(Dispatchers.IO) {
+                    if (item.isChannelEpisode()) {
+                        channelSeasons(item.id)
+                    } else {
+                        item.seriesId?.let { apiClient.tvShowsApi.getSeasons(seriesId = it, isMissing = false) }
+                            ?.content?.items.orEmpty()
+                    }
+                }
+            }.orEmpty()
         } catch (e: ApiClientException) {
-            Timber.w(e, "Failed to load the episodes")
+            Timber.w(e, "Failed to load the seasons")
             emptyList()
         }
+    }
+
+    /** A channel has no series: the seasons are the numbered folders beside the one holding the episode. */
+    private suspend fun channelSeasons(itemId: UUID): List<BaseItemDto> {
+        val folders = apiClient.libraryApi.getAncestors(itemId).content
+        // Episodes without season folders: the folders above would be other series
+        if (folders.firstOrNull()?.indexNumber == null) return emptyList()
+        val series = folders.getOrNull(1) ?: return emptyList()
+        return apiClient.itemsApi.getItems(parentId = series.id).content.items
+            .filter { it.indexNumber != null }
+            .sortedBy { it.indexNumber }
+    }
+
+    /** TV build: where the season of the video being played is in [seasons], -1 if it is not there. */
+    fun currentSeasonIndex(seasons: List<BaseItemDto>): Int {
+        val item = getCurrentMediaSourceOrNull()?.item ?: return -1
+        val byId = seasons.indexOfFirst { it.id == item.seasonId }
+        if (byId >= 0) return byId
+        val number = item.parentIndexNumber ?: return -1
+        return seasons.indexOfFirst { it.indexNumber == number }
+    }
+
+    /** TV build: episodes of another [season] of the series being played. */
+    suspend fun getEpisodesOf(season: BaseItemDto): List<BaseItemDto> {
+        val item = getCurrentMediaSourceOrNull()?.item ?: return emptyList()
+        if (item.isChannelEpisode()) return folderEpisodes(season.id)
+        return seriesEpisodes(item.seriesId ?: return emptyList(), season.id)
     }
 
     /**
@@ -418,7 +478,10 @@ class QueueManager(
         val bitrate = (getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.maxStreamingBitrate
         val previousQueue = currentQueue
         val previousIndex = currentQueueIndex
-        val queue = queueForEpisode(currentQueue, season.map { it.id }, episode.id)
+        // A later season chosen in the list: what was queued before it does not follow it
+        val number = getCurrentMediaSourceOrNull()?.item?.parentIndexNumber ?: 0
+        val later = episode.id !in currentQueue && (episode.parentIndexNumber ?: 0) > number
+        val queue = queueForEpisode(if (later) emptyList() else currentQueue, season.map { it.id }, episode.id)
         currentQueue = queue.ids
         resetPlaybackFallback()
 

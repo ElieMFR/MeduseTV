@@ -25,6 +25,14 @@ fun BaseItemDto.isChannelEpisode(): Boolean = type == BaseItemKind.EPISODE && ch
 /** Vrai quand le lecteur peut proposer la liste des épisodes */
 fun BaseItemDto.hasEpisodeList(): Boolean = isChannelEpisode() || (seriesId != null && seasonId != null)
 
+/** « ‹  Saison 2  › » : les flèches disent qu'on peut passer à la saison d'avant ou d'après */
+fun seasonTitle(name: String, index: Int, count: Int): String {
+    if (index < 0 || count < 2) return name
+    val before = if (index > 0) "‹  " else ""
+    val after = if (index < count - 1) "  ›" else ""
+    return "$before$name$after"
+}
+
 /** « 6. M6 · Le journal » : numéro, chaîne et programme en cours */
 fun channelLabel(number: String?, name: String?, program: String?): String {
     val channel = listOfNotNull(number, name).joinToString(". ")

@@ -2,6 +2,7 @@ package org.jellyfin.mobile.player.ui
 
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -50,8 +51,11 @@ class PlayerBubbleMenu {
         rows: List<BubbleRow>,
         wide: Boolean = false,
         onDismiss: () -> Unit,
+        onSide: ((Int) -> Unit)? = null,
         onPick: (Int) -> Unit,
     ) {
+        // Liste remplacée par une autre saison : le menu reste ouvert, rien n'est à remettre en place
+        if (onSide != null) window?.setOnDismissListener(null)
         dismiss()
         val context = anchor.context
         val resources = context.resources
@@ -70,6 +74,17 @@ class PlayerBubbleMenu {
             view.setOnClickListener {
                 popup.dismiss()
                 onPick(row.id)
+            }
+            if (onSide != null) {
+                view.setOnKeyListener { _, keyCode, event ->
+                    val step = when (keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> -1
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                        else -> return@setOnKeyListener false
+                    }
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) onSide(step)
+                    true
+                }
             }
             list.addView(view)
         }

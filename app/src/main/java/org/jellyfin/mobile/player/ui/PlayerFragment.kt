@@ -49,6 +49,7 @@ import org.jellyfin.mobile.player.queue.ZapKind
 import org.jellyfin.mobile.player.queue.channelLabel
 import org.jellyfin.mobile.player.queue.episodeLabel
 import org.jellyfin.mobile.player.queue.isChannelEpisode
+import org.jellyfin.mobile.player.queue.seasonTitle
 import org.jellyfin.mobile.player.queue.zapKind
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
@@ -63,6 +64,7 @@ import org.jellyfin.mobile.utils.extensions.getParcelableCompat
 import org.jellyfin.mobile.utils.extensions.isLandscape
 import org.jellyfin.mobile.utils.extensions.keepScreenOn
 import org.jellyfin.mobile.utils.toast
+import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
@@ -510,28 +512,56 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 suppressControllerAutoHide(false)
                 return@launch
             }
-            val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
-            val current = episodes.indexOfFirst { it.id == currentId }
-            val kind = episodes.first().zapKind()
-            val labels = episodes.map {
-                when (kind) {
-                    ZapKind.LIVE -> channelLabel(it.channelNumber, it.name, it.currentProgram?.name)
-                    else -> episodeLabel(it.indexNumber, it.name, it.userData?.played == true)
-                }
+            val seasons = viewModel.queueManager.getSeasons()
+            showEpisodeList(episodes, seasons, viewModel.queueManager.currentSeasonIndex(seasons))
+        }
+    }
+
+    /** TV build: [episodes] of the season at [season] in [seasons], left and right show the other seasons. */
+    private fun showEpisodeList(episodes: List<BaseItemDto>, seasons: List<BaseItemDto>, season: Int) {
+        val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
+        val current = episodes.indexOfFirst { it.id == currentId }
+        val kind = episodes.first().zapKind()
+        val labels = episodes.map {
+            when (kind) {
+                ZapKind.LIVE -> channelLabel(it.channelNumber, it.name, it.currentProgram?.name)
+                else -> episodeLabel(it.indexNumber, it.name, it.userData?.played == true)
             }
-            playerMenus?.showEpisodes(
-                // A channel names its seasons in English, the number is enough to say it in the TV language
-                title = when (kind) {
-                    ZapKind.LIVE -> getString(R.string.player_channels)
-                    ZapKind.REPLAY -> getString(R.string.player_programs)
-                    null -> episodes.first().run { parentIndexNumber?.takeIf { it > 0 && isChannelEpisode() } }
-                        ?.let { getString(R.string.player_season, it) }
-                        ?: episodes.first().seasonName
-                        ?: getString(R.string.player_episodes)
-                },
-                labels = labels,
-                current = current,
-            ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }
+        }
+        // A channel names its seasons in English, the number is enough to say it in the TV language
+        val title = when (kind) {
+            ZapKind.LIVE -> getString(R.string.player_channels)
+            ZapKind.REPLAY -> getString(R.string.player_programs)
+            null -> episodes.first().run { parentIndexNumber?.takeIf { it > 0 && isChannelEpisode() } }
+                ?.let { getString(R.string.player_season, it) }
+                ?: episodes.first().seasonName
+                ?: getString(R.string.player_episodes)
+        }
+        val switchSeason: ((Int) -> Unit)? = if (season >= 0 && seasons.size > 1) {
+            { step -> onSwitchSeason(seasons, season + step) }
+        } else {
+            null
+        }
+        playerMenus?.showEpisodes(
+            title = seasonTitle(title, season, seasons.size),
+            labels = labels,
+            current = current,
+            onSide = switchSeason,
+        ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }
+    }
+
+    private fun onSwitchSeason(seasons: List<BaseItemDto>, target: Int) {
+        val wanted = seasons.getOrNull(target) ?: return
+        if (episodesJob?.isActive == true) return
+        episodesJob = lifecycleScope.launch {
+            val episodes = viewModel.queueManager.getEpisodesOf(wanted)
+            // Menu closed while the server was answering: it does not come back
+            if (playerMenus?.isMenuShowing != true) return@launch
+            if (episodes.isEmpty()) {
+                context?.toast(R.string.player_episodes_unavailable)
+            } else {
+                showEpisodeList(episodes, seasons, target)
+            }
         }
     }
 
