@@ -9,7 +9,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -50,12 +52,19 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         // Un build debug (0.0.0-dev.1) se croit toujours périmé : pas de proposition automatique,
         // la vérification manuelle des réglages reste utilisable pour l'essayer
         if (BuildConfig.DEBUG && !userInitiated) return
-        // Une seule vérification à la fois (démarrage puis retour au premier plan presque en même temps)
-        if (checking) return
+        // Une seule vérification à la fois (démarrage puis retour au premier plan presque en même temps). Celle des
+        // réglages passe quand même : une vérification automatique peut attendre son prochain essai
+        if (checking && !userInitiated) return
         checking = true
         activity.lifecycleScope.launch {
             val release = try {
-                withContext(Dispatchers.IO) { fetchLatestRelease() }
+                // Hors de chez soi, un essai sur deux pouvait échouer sans rien dire : réessayer. Depuis les
+                // réglages, un seul essai, pour répondre tout de suite
+                retrying(if (userInitiated) emptyList() else RETRY_DELAYS_MS) {
+                    withContext(Dispatchers.IO) { fetchLatestRelease() }
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Timber.w(e, "Update check failed")
                 if (userInitiated) toast(R.string.tv_update_check_failed)
@@ -194,6 +203,28 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
     companion object {
         private const val TIMEOUT_MS = 15_000
         private const val NOTES_LIMIT = 20
+
+        /** Attentes avant les nouveaux essais d'une vérification automatique qui échoue */
+        private val RETRY_DELAYS_MS = listOf(30_000L, 120_000L)
+
+        /** Lance [block], puis de nouveau après chacune des [delaysMs] tant qu'il échoue. Le dernier échec est rendu */
+        internal suspend fun <T> retrying(
+            delaysMs: List<Long>,
+            wait: suspend (Long) -> Unit = { delay(it) },
+            block: suspend () -> T,
+        ): T {
+            for (delayMs in delaysMs) {
+                try {
+                    return block()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.w(e, "Update check failed, retrying in %d ms", delayMs)
+                    wait(delayMs)
+                }
+            }
+            return block()
+        }
 
         private val downloadLock = Mutex()
 
