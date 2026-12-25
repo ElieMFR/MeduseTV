@@ -315,6 +315,35 @@
         jeObserver.observe(page, { childList: true, subtree: true });
     });
 
+    // Recherche : le clavier d'Android et les lettres de Jellyfin s'affichaient ensemble, le premier cachant les
+    // résultats. Le champ garde les lettres ; OK dessus ouvre le clavier d'Android, un second OK le referme
+    const SEARCH_FIELD = '.searchfields-txtSearch';
+    let reopening = false;
+    const quietSearchField = () => {
+        for (const field of document.querySelectorAll(SEARCH_FIELD)) {
+            if (!field.getAttribute('inputmode')) field.setAttribute('inputmode', 'none');
+        }
+    };
+    new MutationObserver(quietSearchField).observe(document.documentElement, { childList: true, subtree: true });
+    const toggleSearchKeyboard = (field) => {
+        if (!field?.matches?.(SEARCH_FIELD)) return false;
+        field.setAttribute('inputmode', field.getAttribute('inputmode') === 'none' ? 'text' : 'none');
+        // Android ne relit le mode qu'à la prise de sélection
+        reopening = true;
+        field.blur();
+        field.focus();
+        reopening = false;
+        return true;
+    };
+    // OK de la télécommande n'envoie aucune touche à un champ : MainActivity appelle cette fonction
+    window.TvSearchKeyboard = () => toggleSearchKeyboard(document.activeElement);
+    document.addEventListener('keydown', (e) => {
+        if (e.keyCode === 13 && toggleSearchKeyboard(e.target)) e.preventDefault();
+    }, true);
+    document.addEventListener('focusout', (e) => {
+        if (!reopening && e.target?.matches?.(SEARCH_FIELD)) e.target.setAttribute('inputmode', 'none');
+    });
+
     // Recherche : au retour d'une fiche, jellyfin-web reconstruit la page et redonne le focus au champ, ce qui perd la
     // carte choisie et rouvre le clavier. On la retient avec l'adresse de la recherche et on la reprend au retour
     let searchMemory = null; // { hash, id, rank }

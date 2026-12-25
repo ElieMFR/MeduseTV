@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
 import android.view.KeyEvent
+import android.webkit.WebView
 import android.view.OrientationEventListener
 import android.view.View
 import android.widget.Toast
@@ -219,6 +220,11 @@ class MainActivity : AppCompatActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
         if (currentFragment is PlayerFragment && currentFragment.onRemoteKey(event)) return true
+        // La page ne reçoit rien quand OK tombe sur un champ de saisie
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER && event.action == KeyEvent.ACTION_UP) {
+            findViewById<WebView>(R.id.web_view)?.takeIf { it.hasFocus() }
+                ?.evaluateJavascript("window.TvSearchKeyboard?.()", null)
+        }
         return super.dispatchKeyEvent(event)
     }
 
