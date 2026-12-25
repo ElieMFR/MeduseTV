@@ -35,19 +35,4 @@ class TvUpdateCheckerTest {
         (TvUpdateChecker.versionCodeOf("1.0.11") > TvUpdateChecker.versionCodeOf("1.0.10")) shouldBe true
         (TvUpdateChecker.versionCodeOf("1.0.10.1") > TvUpdateChecker.versionCodeOf("1.0.10")) shouldBe true
     }
-
-    @Test
-    fun `jamais verifie, a faire`() {
-        TvUpdateChecker.isDue(nowMs = 1_000L, lastSuccessMs = 0L) shouldBe true
-    }
-
-    @Test
-    fun `verifie depuis moins de 4 h, rien a faire`() {
-        TvUpdateChecker.isDue(nowMs = 3 * 3_600_000L, lastSuccessMs = 1_000L) shouldBe false
-    }
-
-    @Test
-    fun `verifie depuis plus de 4 h, a refaire`() {
-        TvUpdateChecker.isDue(nowMs = 5 * 3_600_000L, lastSuccessMs = 1_000L) shouldBe true
-    }
 }

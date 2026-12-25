@@ -3,7 +3,6 @@ package org.jellyfin.mobile.update
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -72,7 +71,6 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
             } finally {
                 checking = false
             }
-            lastSuccessMs = SystemClock.elapsedRealtime()
             when {
                 release != null && release.versionCode > BuildConfig.VERSION_CODE -> showUpdateDialog(release)
                 userInitiated -> toast(R.string.tv_update_up_to_date)
@@ -238,20 +236,6 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
         /** La fenêtre de mise à jour est à l'écran (remis à faux à sa fermeture) */
         internal var dialogOpen = false
-
-        /** Dernière vérification réussie (SystemClock.elapsedRealtime), 0 si aucune depuis le lancement de l’appli */
-        private var lastSuccessMs = 0L
-
-        private const val RECHECK_INTERVAL_MS = 4 * 3600 * 1000L
-
-        /** Vrai si la dernière vérification réussie date de plus de 4 h ou n’a jamais eu lieu */
-        internal fun isDue(nowMs: Long, lastSuccessMs: Long): Boolean =
-            lastSuccessMs == 0L || nowMs - lastSuccessMs >= RECHECK_INTERVAL_MS
-
-        /** Appelée par MainActivity.onResume : l’appli TV reste ouverte des jours, et un démarrage sans réseau ne réessayait jamais */
-        fun checkIfDue(activity: AppCompatActivity) {
-            if (isDue(SystemClock.elapsedRealtime(), lastSuccessMs)) TvUpdateChecker(activity).check()
-        }
 
         /** Mise à jour en attente de l'autorisation « applis inconnues » */
         private var pendingRelease: Release? = null

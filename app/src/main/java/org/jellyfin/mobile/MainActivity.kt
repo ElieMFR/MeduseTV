@@ -130,9 +130,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // TV build: look for a newer APK on the Gitea releases
-        if (savedInstanceState == null) TvUpdateChecker(this).check()
-
         // Bind player service
         bindService(Intent(this, RemotePlayerService::class.java), serviceConnection, Service.BIND_AUTO_CREATE)
         serviceBindRequested = true
@@ -171,14 +168,16 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         orientationListener.enable()
+        // TV build: look for a newer APK each time the app is opened, but never over a video
+        if (supportFragmentManager.findFragmentById(R.id.fragment_container) !is PlayerFragment) {
+            TvUpdateChecker(this).check()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         // TV build: back from the "install unknown apps" setting, continue a pending update
         TvUpdateChecker.resumePending(this)
-        // ... et revérifie s’il y a une nouvelle version (au plus toutes les 4 h) : l’appli reste ouverte longtemps
-        TvUpdateChecker.checkIfDue(this)
     }
 
     private fun handleServerState(state: ServerState) {
