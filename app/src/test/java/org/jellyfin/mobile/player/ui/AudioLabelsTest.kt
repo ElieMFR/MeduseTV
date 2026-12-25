@@ -33,7 +33,7 @@ class AudioLabelsTest {
     @Test
     fun `langue, format et canaux en clair`() {
         labels(stream(1, "fre", "dts", "stereo", default = true), stream(2, "eng", "eac3", "5.1")) shouldBe
-            listOf("français · DTS · stéréo (par défaut)", "anglais · Dolby Digital+ · 5.1")
+            listOf("Français · DTS · stéréo (par défaut)", "Anglais · Dolby Digital+ · 5.1")
     }
 
     @Test
@@ -41,8 +41,21 @@ class AudioLabelsTest {
         labels(
             stream(1, "fre", "ac3", "5.1", title = "VFF"),
             stream(2, "fre", "ac3", "5.1", title = "VFQ"),
-        ) shouldBe listOf("français · Dolby Digital · 5.1 · VFF", "français · Dolby Digital · 5.1 · VFQ")
+        ) shouldBe listOf("Français · Dolby Digital · 5.1 · VFF", "Français · Dolby Digital · 5.1 · VFQ")
         labels(stream(1, null, null, null), stream(2, null, null, null)) shouldBe
             listOf("Langue inconnue", "Langue inconnue 2")
+    }
+
+    @Test
+    fun `toutes les langues de la liste ont un nom, avec une majuscule`() {
+        val codes = Locale.getISOLanguages().flatMap { listOf(it, Locale.forLanguageTag(it).isO3Language) } +
+            listOf("alb", "arm", "baq", "bur", "chi", "cze", "dut", "fre", "geo", "ger", "gre", "ice") +
+            listOf("mac", "mao", "may", "per", "rum", "slo", "tib", "wel", "fil", "yue", "cmn")
+        val sansNom = codes.filter { code ->
+            val name = audioLabels(listOf(stream(1, code, null, null)), words, Locale.FRANCE).getValue(1)
+            // Ido, lao et twi s’appellent comme leur code
+            name.equals(code, ignoreCase = true) && code !in setOf("ido", "lao", "twi") || !name.first().isUpperCase()
+        }
+        sansNom shouldBe emptyList<String>()
     }
 }

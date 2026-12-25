@@ -30,21 +30,21 @@ class SubtitleLabelsTest {
 
     @Test
     fun `langue en clair, sans le format`() {
-        labels(stream(2, "fre", "French Forced", forced = true)) shouldBe listOf("français (forcés)")
-        labels(stream(2, "eng"), stream(3, "ger")) shouldBe listOf("anglais", "allemand")
-        labels(stream(2, "fra", hearingImpaired = true)) shouldBe listOf("français (malentendants)")
+        labels(stream(2, "fre", "French Forced", forced = true)) shouldBe listOf("Français (forcés)")
+        labels(stream(2, "eng"), stream(3, "ger")) shouldBe listOf("Anglais", "Allemand")
+        labels(stream(2, "fra", hearingImpaired = true)) shouldBe listOf("Français (malentendants)")
     }
 
     @Test
     fun `forces et malentendants lus aussi dans le titre`() {
-        labels(stream(2, "fre", "Forcés")) shouldBe listOf("français (forcés)")
-        labels(stream(2, "eng", "SDH")) shouldBe listOf("anglais (malentendants)")
+        labels(stream(2, "fre", "Forcés")) shouldBe listOf("Français (forcés)")
+        labels(stream(2, "eng", "SDH")) shouldBe listOf("Anglais (malentendants)")
     }
 
     @Test
     fun `deux pistes de meme langue restent distinctes`() {
-        labels(stream(2, "fre", "VFF"), stream(3, "fre", "VFQ")) shouldBe listOf("français · VFF", "français · VFQ")
-        labels(stream(2, "fre"), stream(3, "fre")) shouldBe listOf("français", "français 2")
+        labels(stream(2, "fre", "VFF"), stream(3, "fre", "VFQ")) shouldBe listOf("Français · VFF", "Français · VFQ")
+        labels(stream(2, "fre"), stream(3, "fre")) shouldBe listOf("Français", "Français 2")
     }
 
     @Test

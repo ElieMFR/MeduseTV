@@ -14,6 +14,8 @@ private val BIBLIOGRAPHIC_CODES = mapOf(
     "dut" to "nl", "fre" to "fr", "geo" to "ka", "ger" to "de", "gre" to "el", "ice" to "is",
     "mac" to "mk", "mao" to "mi", "may" to "ms", "per" to "fa", "rum" to "ro", "slo" to "sk",
     "tib" to "bo", "wel" to "cy",
+    // Mandarin : code courant dans les fichiers, sans nom pour Java
+    "cmn" to "zh",
 )
 
 private val TERMINOLOGY_CODES: Map<String, String> by lazy {
@@ -26,7 +28,8 @@ private val HEARING_IMPAIRED_TITLE = Regex("""(?i)\b(sdh|cc|malentendant|hearing
 private fun languageName(code: String?, locale: Locale): String? {
     val lower = code?.lowercase(Locale.ROOT)?.takeUnless { it.isBlank() || it == "und" } ?: return null
     val short = BIBLIOGRAPHIC_CODES[lower] ?: TERMINOLOGY_CODES[lower] ?: lower
-    return Locale.forLanguageTag(short).getDisplayLanguage(locale).takeUnless { it.isBlank() }
+    val name = Locale.forLanguageTag(short).getDisplayLanguage(locale).takeUnless { it.isBlank() }
+    return name?.replaceFirstChar { it.titlecase(locale) }
 }
 
 private fun subtitleLabel(stream: MediaStream, words: SubtitleWords, locale: Locale): String {
@@ -40,7 +43,7 @@ private fun subtitleLabel(stream: MediaStream, words: SubtitleWords, locale: Loc
 }
 
 /**
- * Noms en clair des pistes de sous-titres, par numéro de piste : « français (forcés) ».
+ * Noms en clair des pistes de sous-titres, par numéro de piste : « Français (forcés) ».
  * Deux pistes qui auraient le même nom gardent leur titre, ou à défaut un numéro.
  */
 fun subtitleLabels(streams: List<MediaStream>, words: SubtitleWords, locale: Locale): Map<Int, String> {
@@ -78,7 +81,7 @@ private fun audioLabel(stream: MediaStream, words: AudioWords, locale: Locale): 
     return if (stream.isDefault) "$label (${words.default})" else label
 }
 
-/** Noms des pistes son dans la langue de la TV : « français · DTS · stéréo (par défaut) ». */
+/** Noms des pistes son dans la langue de la TV : « Français · DTS · stéréo (par défaut) ». */
 fun audioLabels(streams: List<MediaStream>, words: AudioWords, locale: Locale): Map<Int, String> {
     val plain = streams.associate { it.index to audioLabel(it, words, locale) }
     val shared = plain.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
