@@ -1,10 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="32dp"
     android:height="32dp"
+    android:width="32dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Un marque-page et un chevron : « chapitre », et non « quelques secondes » -->
     <path
         android:fillColor="#000000"
-        android:pathData="M15.6,6.4L17,5L23,12L17,19L15.6,17.6L20.4,12ZM3,4H13V20L8,16L3,20Z" />
+        android:pathData="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z" />
 </vector>
