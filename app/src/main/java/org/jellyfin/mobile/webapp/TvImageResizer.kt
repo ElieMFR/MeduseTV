@@ -16,6 +16,9 @@ import java.util.Locale
  */
 object TvImageResizer {
     private const val MAX_WIDTH = "1920"
+
+    // Un logo n'occupe qu'une partie de l'écran (300 px sur la bannière d'accueil)
+    private const val MAX_LOGO_WIDTH = "800"
     private const val QUALITY = "85"
     private const val TIMEOUT_MS = 30_000
     private const val MAX_STALE_SECONDS = 30 * 24 * 3600
@@ -76,13 +79,18 @@ object TvImageResizer {
         return !hasSize || scaleSizeParameters(url.toString()) != null
     }
 
+    /** @return la largeur demandée pour une image réclamée sans taille */
+    internal fun defaultWidth(path: String): String =
+        if (path.lowercase(Locale.ROOT).contains("/images/logo")) MAX_LOGO_WIDTH else MAX_WIDTH
+
     /** @return l'image redimensionnée, ou null pour laisser le WebView charger l'originale */
     fun fetchResized(request: WebResourceRequest): WebResourceResponse? {
         val hasSize = request.url.queryParameterNames.any { it.lowercase(Locale.ROOT) in SIZE_PARAMETERS }
         val url = if (hasSize) {
             scaleSizeParameters(request.url.toString()) ?: return null
         } else {
-            val builder = request.url.buildUpon().appendQueryParameter("maxWidth", MAX_WIDTH)
+            val width = defaultWidth(request.url.path.orEmpty())
+            val builder = request.url.buildUpon().appendQueryParameter("maxWidth", width)
             if (request.url.getQueryParameter("quality") == null) builder.appendQueryParameter("quality", QUALITY)
             builder.build().toString()
         }

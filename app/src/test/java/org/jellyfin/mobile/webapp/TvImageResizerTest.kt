@@ -53,4 +53,11 @@ class TvImageResizerTest {
     fun `les autres parametres dont la balise d'image ne sont pas modifies`() {
         TvImageResizer.scaleSizeParameters("$base?tag=w900&format=webp&maxWidth=900") shouldBe "$base?tag=w900&format=webp&maxWidth=450"
     }
+
+    @Test
+    fun `un logo sans taille est demande moins large que les autres images`() {
+        TvImageResizer.defaultWidth("/Items/abc/Images/Logo") shouldBe "800"
+        TvImageResizer.defaultWidth("/items/abc/images/logo/0") shouldBe "800"
+        TvImageResizer.defaultWidth("/Items/abc/Images/Backdrop/0") shouldBe "1920"
+    }
 }
