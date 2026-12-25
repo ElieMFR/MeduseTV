@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.descendants
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
@@ -68,6 +69,7 @@ import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.MediaSegmentDto
 import org.jellyfin.sdk.model.api.MediaStream
 import org.koin.android.ext.android.inject
+import timber.log.Timber
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
@@ -165,6 +167,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 mediaInfoLine(item.productionYear, rating = item.officialRating)
             }.orEmpty()
             liveBadge?.isVisible = isLiveChannel(mediaSource.item)
+            // En direct, ces durées sont celles du tampon (00:07 / 00:16) : elles ne disent rien
+            playerControlsBinding.exoPosition.isInvisible = isLiveChannel(mediaSource.item)
+            playerControlsBinding.exoDuration.isInvisible = isLiveChannel(mediaSource.item)
             liveProgram.reset(mediaSource.item?.currentProgram)
             playerMenus?.onQueueItemChanged(
                 mediaSource,
