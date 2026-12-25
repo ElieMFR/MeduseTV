@@ -396,6 +396,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     private fun startProgressUpdates() {
         if (mediaSourceOrNull != null && mediaSourceOrNull !is RemoteJellyfinMediaSource) return
+        // TV build: un lecteur recréé (décodeur) ne doit pas laisser tourner l'envoi précédent
+        progressUpdateJob?.cancel()
         progressUpdateJob = viewModelScope.launch {
             while (true) {
                 delay(Constants.PLAYER_TIME_UPDATE_RATE)
@@ -409,6 +411,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private fun startChapterMarkingUpdates() {
+        chapterMarkingUpdateJob?.cancel()
         chapterMarkingUpdateJob = viewModelScope.launch {
             while (true) {
                 delay(Constants.CHAPTER_MARKING_UPDATE_DELAY)

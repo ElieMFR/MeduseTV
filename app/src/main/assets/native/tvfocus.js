@@ -7,12 +7,17 @@
     const FOCUSABLE = 'button:not([disabled]), a[href], input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
     const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
-    const isVisible = (el) => {
+    // Affiché dans la page, même hors de l'écran
+    const isRendered = (el) => {
         if (!el || el.offsetParent === null) return false;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
-            && r.right > 0 && r.left < window.innerWidth
-            && getComputedStyle(el).visibility !== 'hidden';
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    };
+
+    const isVisible = (el) => {
+        if (!isRendered(el)) return false;
+        const r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
     };
 
     const inOverlay = (el) => !!el?.closest('.dialogContainer, .dialog, .actionSheet, .videoOsdBottom, .upNextDialog');
@@ -235,8 +240,14 @@
     };
 
     const moveInside = (container, current, dir) => {
-        const items = [...container.querySelectorAll(FOCUSABLE)].filter(isVisible);
-        if (!items.includes(current)) return items[0];
+        // Sous le bord ou au-dessus compte aussi : une fenêtre plus haute que l'écran défile jusqu'à l'élément choisi.
+        // Sur les côtés, non : les éléments en attente d'un carrousel ne se choisissent pas
+        const items = [...container.querySelectorAll(FOCUSABLE)].filter((el) => {
+            if (!isRendered(el)) return false;
+            const r = el.getBoundingClientRect();
+            return r.right > 0 && r.left < window.innerWidth;
+        });
+        if (!items.includes(current)) return items.find(isVisible);
         const c = current.getBoundingClientRect();
         const cx = c.left + c.width / 2;
         const cy = c.top + c.height / 2;
