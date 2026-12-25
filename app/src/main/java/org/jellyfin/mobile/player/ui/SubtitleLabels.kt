@@ -58,3 +58,36 @@ fun subtitleLabels(streams: List<MediaStream>, words: SubtitleWords, locale: Loc
         stream.index to if (count > 1) "$label $count" else label
     }
 }
+
+/** Mots ajoutés au nom d'une piste son. */
+data class AudioWords(val default: String, val stereo: String, val unknown: String)
+
+private val CODEC_NAMES = mapOf(
+    "ac3" to "Dolby Digital",
+    "eac3" to "Dolby Digital+",
+    "truehd" to "Dolby TrueHD",
+    "opus" to "Opus",
+    "vorbis" to "Vorbis",
+)
+
+private fun audioLabel(stream: MediaStream, words: AudioWords, locale: Locale): String {
+    val name = languageName(stream.language, locale) ?: stream.title?.trim()?.ifEmpty { null } ?: words.unknown
+    val codec = stream.codec?.lowercase(Locale.ROOT)?.let { CODEC_NAMES[it] ?: it.uppercase(Locale.ROOT) }
+    val channels = stream.channelLayout?.let { if (it.equals("stereo", ignoreCase = true)) words.stereo else it }
+    val label = listOfNotNull(name, codec, channels).joinToString(" · ")
+    return if (stream.isDefault) "$label (${words.default})" else label
+}
+
+/** Noms des pistes son dans la langue de la TV : « français · DTS · stéréo (par défaut) ». */
+fun audioLabels(streams: List<MediaStream>, words: AudioWords, locale: Locale): Map<Int, String> {
+    val plain = streams.associate { it.index to audioLabel(it, words, locale) }
+    val shared = plain.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    val seen = mutableMapOf<String, Int>()
+    return streams.associate { stream ->
+        val label = plain.getValue(stream.index)
+        val title = stream.title?.trim()?.ifEmpty { null }
+        val full = if (label in shared && title != null) "$label · $title" else label
+        val count = seen.merge(full, 1, Int::plus) ?: 1
+        stream.index to if (count > 1) "$full $count" else full
+    }
+}

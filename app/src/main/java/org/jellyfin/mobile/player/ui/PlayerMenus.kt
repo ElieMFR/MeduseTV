@@ -183,6 +183,17 @@ class PlayerMenus(
             audioStreams,
             mediaSource.selectedAudioStream,
         )
+        // TV build: the audio tracks are named in the language of the TV, like the subtitle tracks
+        val audioNames = audioLabels(
+            audioStreams,
+            AudioWords(
+                default = context.getString(R.string.player_audio_default),
+                stereo = context.getString(R.string.player_audio_stereo),
+                unknown = context.getString(R.string.player_subtitle_unknown_language),
+            ),
+            context.resources.configuration.locales[0],
+        )
+        audioNames.forEach { (index, name) -> audioStreamsMenu.menu.findItem(index)?.title = name }
 
         val subtitleStreams = mediaSource.subtitleStreams
         val selectedSubtitleStream = mediaSource.selectedSubtitleStream
@@ -209,9 +220,7 @@ class PlayerMenus(
             mediaStreams = audioStreams,
             prefix = R.string.playback_info_audio_streams,
             maxStreams = MAX_AUDIO_STREAMS_DISPLAY,
-            streamSuffix = { stream ->
-                stream.language?.let { lang -> " ($lang)" }.orEmpty()
-            },
+            streamName = { stream -> audioNames[stream.index] },
         )
 
         playbackInfo.text = listOf(
@@ -249,14 +258,15 @@ class PlayerMenus(
         mediaStreams: List<MediaStream>,
         @StringRes prefix: Int,
         maxStreams: Int,
-        streamSuffix: (MediaStream) -> String,
+        streamSuffix: (MediaStream) -> String = { "" },
+        streamName: (MediaStream) -> String? = { it.displayTitle },
     ): String = mediaStreams.joinToString(
         "\n",
         "${fragment.getString(prefix)}:\n",
         limit = maxStreams,
         truncated = fragment.getString(R.string.playback_info_and_x_more, mediaStreams.size - maxStreams),
     ) { stream ->
-        val title = stream.displayTitle?.takeUnless(String::isEmpty)
+        val title = streamName(stream)?.takeUnless(String::isEmpty)
             ?: fragment.getString(R.string.playback_info_stream_unknown_title)
         val suffix = streamSuffix(stream)
         "- $title$suffix"

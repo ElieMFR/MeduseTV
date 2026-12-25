@@ -71,6 +71,8 @@
     <string name="player_episode_numbering">Season %1$d, episode %2$s</string>
     <string name="player_subtitle_forced">forced</string>
     <string name="player_subtitle_hearing_impaired">hearing impaired</string>
+    <string name="player_audio_default">default</string>
+    <string name="player_audio_stereo">stereo</string>
     <string name="player_subtitle_unknown_language">Unknown language</string>
     <string name="player_season">Season %1$d</string>
     <string name="player_seek_pill_forward">+ %1$d s ›› · %2$s</string>
