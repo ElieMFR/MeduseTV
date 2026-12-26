@@ -1,9 +1,13 @@
 <p align="center"><img src="art/entete.jpg" alt="Méduse TV" width="640"></p>
 
 <p align="center">
+  <img src="https://img.shields.io/github/v/release/ElieMFR/MeduseTV?label=version&color=blue&cacheSeconds=3600" alt="Version">
   <img src="https://img.shields.io/badge/Android_TV-7.0%2B-3DDC84" alt="Android TV 7.0+">
   <img src="https://img.shields.io/badge/Jellyfin-12.x-blueviolet" alt="Jellyfin 12.x">
   <img src="https://img.shields.io/badge/license-GPL_2.0-green" alt="GPL 2.0">
+  <img src="https://img.shields.io/github/stars/ElieMFR/MeduseTV?style=flat&color=yellow&cacheSeconds=3600" alt="GitHub stars">
+  <img src="https://img.shields.io/github/downloads/ElieMFR/MeduseTV/total?color=brightgreen&cacheSeconds=3600" alt="Downloads">
+  <img src="https://img.shields.io/github/release-date/ElieMFR/MeduseTV?color=orange&cacheSeconds=3600" alt="Last release">
 </p>
 
 <p align="center">
