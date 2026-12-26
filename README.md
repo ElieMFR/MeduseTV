@@ -166,4 +166,4 @@ Ouvrez un ticket sur [GitHub](https://github.com/ElieMFR/MeduseTV/issues) avec l
 
 Méduse TV est un fork de [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android), du projet Jellyfin. Publiée sous licence GPL 2.0 (voir [LICENSE.md](LICENSE.md)).
 
-<!-- jf:texte version=1.5.9 -->
+<!-- jf:texte version=1.6.0 -->
