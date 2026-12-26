@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import android.webkit.WebResourceResponse
+import org.jellyfin.mobile.R
 import java.io.ByteArrayInputStream
 import java.util.Locale
 
@@ -23,27 +24,28 @@ object TvPlugins {
     private val NOT_PLUGINS = setOf("web", "native", "videos")
     private val SCRIPT_NAMES = setOf("script", "clientscript")
 
+    // Noms propres, sans description à traduire
+    private val NAMES = mapOf("MediaCarousel" to "Media Carousel", "JellyTweaks" to "JellyTweaks")
     private val LABELS = mapOf(
-        "JellyfinEnhanced" to "Jellyfin Enhanced (Seerr, écran de pause, raccourcis…)",
-        "MediaCarousel" to "Media Carousel",
-        "EditorsChoice" to "Editor's Choice (bannière d'accueil)",
-        "NotifySync" to "NotifySync (cloche de notifications)",
-        "InPlayerPreview" to "Aperçu des épisodes dans le lecteur",
-        "XFusion" to "XFusion (recherche, épisodes, favoris)",
-        "JellyTweaks" to "JellyTweaks",
-        "JavaScriptInjector" to "JavaScript Injector (scripts personnalisés)",
-        "IntroSkipper" to "Intro Skipper (bouton Passer)",
+        "JellyfinEnhanced" to R.string.tv_plugin_label_jellyfin_enhanced,
+        "EditorsChoice" to R.string.tv_plugin_label_editors_choice,
+        "NotifySync" to R.string.tv_plugin_label_notifysync,
+        "InPlayerPreview" to R.string.tv_plugin_label_in_player_preview,
+        "XFusion" to R.string.tv_plugin_label_xfusion,
+        "JavaScriptInjector" to R.string.tv_plugin_label_javascript_injector,
+        "IntroSkipper" to R.string.tv_plugin_label_intro_skipper,
     )
 
     fun enabledKey(plugin: String) = PREF_ENABLED_PREFIX + plugin
 
-    fun label(plugin: String) = LABELS[plugin] ?: plugin
+    fun label(context: Context, plugin: String) =
+        LABELS[plugin]?.let(context::getString) ?: NAMES[plugin] ?: plugin
 
     fun seen(context: Context): List<String> =
         prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty()
             // Une version précédente a pu retenir un nom qui n'est pas un plugin
             .filterNot { it.lowercase(Locale.ROOT) in NOT_PLUGINS }
-            .sortedBy { label(it).lowercase(Locale.ROOT) }
+            .sortedBy { label(context, it).lowercase(Locale.ROOT) }
 
     /** @return une réponse vide si [url] appartient à un plugin désactivé sur cette TV, null sinon */
     fun intercept(context: Context, server: Uri, url: Uri): WebResourceResponse? {

@@ -142,7 +142,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             }
             for (plugin in plugins) {
                 checkBox(TvPlugins.enabledKey(plugin)) {
-                    title = TvPlugins.label(plugin)
+                    title = TvPlugins.label(requireContext(), plugin)
                     summaryRes = R.string.tv_plugins_summary_off
                     summaryOnRes = R.string.tv_plugins_summary_on
                     defaultValue = true
