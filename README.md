@@ -33,6 +33,7 @@ Méduse TV brings your server's web interface to Android TV, driven with the rem
 
 - [✨ Key features](#-key-features)
 - [📦 Installation](#-installation)
+- [⚙️ Settings](#️-settings)
 - [❓ Troubleshooting](#-troubleshooting)
 - [🔔 My other Jellyfin projects](#-my-other-jellyfin-projects)
 - [👥 Authors and Credits](#-authors-and-credits)
@@ -68,6 +69,18 @@ It installs alongside other Jellyfin apps without replacing them.
 | Philips TV | 8 |
 
 Not for Samsung (Tizen) or LG (webOS) TVs, which do not run Android apps.
+
+## ⚙️ Settings
+
+On the TV, open your profile, then **Client Settings**.
+
+| Setting | What it does |
+|---|---|
+| **Check for updates** | Looks for a new version right away and shows the installed one. |
+| **Plugins on this TV** | Turns each plugin on or off for this TV only. |
+| **Allow SSA/ASS subtitles in direct play** | Plays these subtitles without converting the video, with a simpler style. |
+| **Playback buffer size** | A larger buffer may help on an unsteady connection. |
+| **Customize subtitle style** | Opens the Android subtitle settings. |
 
 ## ❓ Troubleshooting
 
@@ -108,6 +121,7 @@ Méduse TV amène l'interface web de votre serveur sur Android TV, à la téléc
 
 - [✨ Fonctions principales](#-fonctions-principales)
 - [📦 Installer](#-installer)
+- [⚙️ Réglages](#️-réglages)
 - [❓ En cas de problème](#-en-cas-de-problème)
 - [🔔 Mes autres projets Jellyfin](#-mes-autres-projets-jellyfin)
 - [👥 Auteurs et crédits](#-auteurs-et-crédits)
@@ -143,6 +157,18 @@ Elle s'installe à côté des autres applis Jellyfin, sans les remplacer.
 | Télé Philips | 8 |
 
 Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lancent pas les applis Android.
+
+## ⚙️ Réglages
+
+Sur la télé, ouvrez votre profil, puis **Paramètres du client**.
+
+| Réglage | Ce qu'il fait |
+|---|---|
+| **Rechercher des mises à jour** | Cherche tout de suite une nouvelle version et indique celle installée. |
+| **Plugins sur cette TV** | Active ou coupe chaque plugin, pour cette télé seulement. |
+| **Autoriser les sous-titres SSA/ASS en lecture directe** | Lit ces sous-titres sans convertir la vidéo, avec un style plus simple. |
+| **Taille du tampon de lecture** | Un tampon plus grand peut aider avec une connexion instable. |
+| **Personnaliser le style des sous-titres** | Ouvre les réglages de sous-titres d'Android. |
 
 ## ❓ En cas de problème
 
