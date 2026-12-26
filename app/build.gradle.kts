@@ -38,7 +38,7 @@ android {
         // Paquet distinct : la version TV s'installe à côté de l'appli mobile officielle
         applicationId = "org.jellyfin.mobile.tv"
         // Releases (tag vX.Y.Z ou vX.Y.Z.N + APK joint, toutes stables) vérifiées par la mise à jour intégrée
-        buildConfigField("String", "UPDATE_REPO_API", "\"https://gitlab.bmeouchi.fr/api/v1/repos/Elie/jellyfin-web-tv\"")
+        buildConfigField("String", "UPDATE_REPO_API", "\"https://api.github.com/repos/ElieMFR/MeduseTV\"")
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.getVersionName()

@@ -43,4 +43,16 @@ class TvUpdateTrustTest {
         TvUpdateChecker.isExpectedPackage(null, "org.exemple.tv.debug", true) shouldBe false
         TvUpdateChecker.isExpectedPackage("org.exemple.tv.debug", "org.exemple.tv", false) shouldBe false
     }
+
+    // GitHub donne les releases sur api.github.com et les APK sur github.com : seulement ceux de notre dépôt
+    @Test
+    fun `avec GitHub, seul un APK de notre dépôt est accepté`() {
+        val github = "https://api.github.com/repos/Moi/Appli"
+        fun trusted(url: String) = TvUpdateChecker.isTrustedApkUrl(url, github)
+        trusted("https://github.com/Moi/Appli/releases/download/1.0.0/appli.apk") shouldBe true
+        trusted("https://github.com/Autre/Appli/releases/download/1.0.0/appli.apk") shouldBe false
+        trusted("https://github.com/Moi/Appli/releases/download/../../../Autre/x/appli.apk") shouldBe false
+        trusted("http://github.com/Moi/Appli/releases/download/1.0.0/appli.apk") shouldBe false
+        trusted("https://github.com.ailleurs.fr/Moi/Appli/releases/download/1.0.0/appli.apk") shouldBe false
+    }
 }

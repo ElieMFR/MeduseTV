@@ -32,7 +32,7 @@ import java.net.URL
 import java.util.Locale
 
 /**
- * Version TV : vérifie la dernière release du dépôt Gitea où l'APK est publié
+ * Version TV : vérifie la dernière release du dépôt GitHub où l'APK est publié
  * et propose de la télécharger et de l'installer.
  */
 class TvUpdateChecker(private val activity: AppCompatActivity) {
@@ -105,7 +105,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
     /** @return les notes des versions manquées, null si la liste ne peut pas être lue : la mise à jour reste proposée */
     private fun fetchMissedNotes(): String? = runCatching {
-        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases?limit=$NOTES_LIMIT&draft=false&pre-release=false")
+        val json = httpGet("${BuildConfig.UPDATE_REPO_API}/releases?per_page=$NOTES_LIMIT")
         missedNotes(json, BuildConfig.VERSION_CODE).ifEmpty { null }
     }.onFailure { Timber.w(it, "Release list unavailable") }.getOrNull()
 
@@ -273,8 +273,13 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
         fun isTrustedApkUrl(apkUrl: String, repoApi: String): Boolean {
             val url = runCatching { URL(apkUrl) }.getOrNull() ?: return false
-            val repoHost = URL(repoApi).host
-            return url.protocol.equals("https", ignoreCase = true) && url.host.equals(repoHost, ignoreCase = true)
+            val repo = URL(repoApi)
+            if (!url.protocol.equals("https", ignoreCase = true)) return false
+            if (!repo.host.equals("api.github.com", ignoreCase = true)) return url.host.equals(repo.host, ignoreCase = true)
+            // GitHub sert les fichiers depuis github.com : n'accepter que les releases de notre dépôt
+            val releases = repo.path.removePrefix("/repos") + "/releases/download/"
+            return url.host.equals("github.com", ignoreCase = true) &&
+                url.path.startsWith(releases, ignoreCase = true) && ".." !in url.path
         }
 
         /** La version de débogage (suffixe « .debug ») télécharge l'APK publié, qui porte le nom sans suffixe */
