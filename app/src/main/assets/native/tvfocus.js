@@ -316,7 +316,7 @@
     });
 
     // Recherche : le clavier d'Android et les lettres de Jellyfin s'affichaient ensemble, le premier cachant les
-    // résultats. Le champ garde les lettres ; OK dessus ouvre le clavier d'Android, un second OK le referme
+    // résultats. Le champ garde les lettres ; OK dessus ouvre le clavier d'Android
     const SEARCH_FIELD = '.searchfields-txtSearch';
     let reopening = false;
     const quietSearchField = () => {
@@ -325,20 +325,25 @@
         }
     };
     new MutationObserver(quietSearchField).observe(document.documentElement, { childList: true, subtree: true });
-    const toggleSearchKeyboard = (field) => {
-        if (!field?.matches?.(SEARCH_FIELD)) return false;
-        field.setAttribute('inputmode', field.getAttribute('inputmode') === 'none' ? 'text' : 'none');
+    const setSearchKeyboard = (field, mode) => {
+        field.setAttribute('inputmode', mode);
         // Android ne relit le mode qu'à la prise de sélection
         reopening = true;
         field.blur();
         field.focus();
         reopening = false;
-        return true;
     };
-    // OK de la télécommande n'envoie aucune touche à un champ : MainActivity appelle cette fonction
-    window.TvSearchKeyboard = () => toggleSearchKeyboard(document.activeElement);
+    // OK de la télécommande n'envoie aucune touche à un champ : MainActivity appelle cette fonction. Elle n'arrive
+    // que clavier fermé, et la page ne sait pas quand Retour l'a fermé : on ouvre toujours
+    window.TvSearchKeyboard = () => {
+        const field = document.activeElement;
+        if (field?.matches?.(SEARCH_FIELD)) setSearchKeyboard(field, 'text');
+    };
+    // La touche Entrée (celle du clavier d'Android) bascule
     document.addEventListener('keydown', (e) => {
-        if (e.keyCode === 13 && toggleSearchKeyboard(e.target)) e.preventDefault();
+        if (e.keyCode !== 13 || !e.target?.matches?.(SEARCH_FIELD)) return;
+        setSearchKeyboard(e.target, e.target.getAttribute('inputmode') === 'none' ? 'text' : 'none');
+        e.preventDefault();
     }, true);
     document.addEventListener('focusout', (e) => {
         if (!reopening && e.target?.matches?.(SEARCH_FIELD)) e.target.setAttribute('inputmode', 'none');

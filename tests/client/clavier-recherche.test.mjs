@@ -60,3 +60,11 @@ test('OK de la télécommande, transmis par l’appli, ouvre aussi le clavier', 
     m.telecommande();
     assert.equal(m.attributs.inputmode, 'text');
 });
+
+// Retour ferme le clavier sans que la page le sache : le OK suivant doit le rouvrir
+test('OK de la télécommande rouvre le clavier fermé par Retour', () => {
+    const m = monter();
+    m.telecommande();
+    m.telecommande();
+    assert.equal(m.attributs.inputmode, 'text');
+});
