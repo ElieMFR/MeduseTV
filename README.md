@@ -31,6 +31,7 @@ Méduse TV brings your server's web interface to Android TV, driven with the rem
 - [📦 Installation](#-installation)
 - [❓ Troubleshooting](#-troubleshooting)
 - [🔔 My other Jellyfin projects](#-my-other-jellyfin-projects)
+- [💬 Support](#-support)
 - [📄 License and credits](#-license-and-credits)
 
 ## ✨ Key features
@@ -52,7 +53,7 @@ Méduse TV brings your server's web interface to Android TV, driven with the rem
 > * Android TV **7.0** or newer, with Android WebView **80** or newer
 > * A Jellyfin **12.x** server
 
-1.  Download the APK of the [latest version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
+1.  Download the APK of the [latest version](https://github.com/ElieMFR/MeduseTV/releases/latest).
 2.  Install it on the TV, allowing installation from unknown sources once.
 3.  Open Méduse TV and enter your server address.
 
@@ -83,6 +84,10 @@ Not for Samsung (Tizen) or LG (webOS) TVs, which do not run Android apps.
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Ranked rows on the home page, such as a Top 10 of what your users watch |
 | [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | The opening of your favourite anime, as soon as you open its page |
 
+## 💬 Support
+
+Open an issue on [GitHub](https://github.com/ElieMFR/MeduseTV/issues) with your TV model, its Android version, your Méduse TV and Jellyfin versions, and what you did before the problem. Ideas are welcome there too.
+
 ## 📄 License and credits
 
 Méduse TV is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android), by the Jellyfin project. Released under the GPL 2.0 (see [LICENSE.md](LICENSE.md)).
@@ -100,6 +105,7 @@ Méduse TV amène l'interface web de votre serveur sur Android TV, à la téléc
 - [📦 Installer](#-installer)
 - [❓ En cas de problème](#-en-cas-de-problème)
 - [🔔 Mes autres projets Jellyfin](#-mes-autres-projets-jellyfin)
+- [💬 Aide](#-aide)
 - [📄 Licence et crédits](#-licence-et-crédits)
 
 ## ✨ Fonctions principales
@@ -121,7 +127,7 @@ Méduse TV amène l'interface web de votre serveur sur Android TV, à la téléc
 > * Android TV **7.0** ou plus récent, avec Android WebView **80** ou plus récente
 > * Un serveur Jellyfin **12.x**
 
-1.  Télécharger l'APK de la [dernière version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
+1.  Télécharger l'APK de la [dernière version](https://github.com/ElieMFR/MeduseTV/releases/latest).
 2.  L'installer sur la télé, en autorisant une fois l'installation d'applis de sources inconnues.
 3.  Ouvrir Méduse TV et saisir l'adresse du serveur.
 
@@ -151,6 +157,10 @@ Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lan
 | [**NotifySync**](https://github.com/ElieMFR/NotifySync) | Une cloche de notifications pour les derniers ajouts |
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Des rangées classées sur l'accueil, comme un Top 10 de ce que regardent vos utilisateurs |
 | [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | Le générique d'ouverture de votre anime préféré, dès l'ouverture de sa fiche |
+
+## 💬 Aide
+
+Ouvrez un ticket sur [GitHub](https://github.com/ElieMFR/MeduseTV/issues) avec le modèle de la télé, sa version d'Android, vos versions de Méduse TV et de Jellyfin, et ce que vous faisiez avant le problème. Les idées y sont aussi les bienvenues.
 
 ## 📄 Licence et crédits
 
