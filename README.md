@@ -69,6 +69,7 @@ It installs alongside other Jellyfin apps without replacing them.
 |---|---|
 | Freebox Pop | 10 |
 | Philips TV | 8 |
+| Amazon Fire TV Stick 4K | Fire OS |
 
 Not for Samsung (Tizen) or LG (webOS) TVs, which do not run Android apps.
 
@@ -159,6 +160,7 @@ Elle s'installe à côté des autres applis Jellyfin, sans les remplacer.
 |---|---|
 | Freebox Pop | 10 |
 | Télé Philips | 8 |
+| Amazon Fire TV Stick 4K | Fire OS |
 
 Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lancent pas les applis Android.
 
