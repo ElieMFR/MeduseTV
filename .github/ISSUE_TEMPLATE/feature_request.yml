@@ -1,20 +1,10 @@
 name: "Suggest an improvement / Proposer une amélioration"
-description: "An idea or a need that does not exist yet / Une idée ou un besoin qui n'existe pas encore"
+description: "An idea or a need / Une idée ou un besoin"
 labels: ["enhancement"]
 body:
   - type: textarea
     id: need
     attributes:
-      label: "The need / Le besoin"
-      description: "What bothers you today? Describe the need rather than the solution. / Quelle situation vous gêne aujourd'hui ? Décrivez le besoin plutôt que la solution."
+      label: "What would you like, and why? / Que voudriez-vous, et pourquoi ?"
     validations:
       required: true
-  - type: textarea
-    id: idea
-    attributes:
-      label: "How you picture it with the remote / Comment vous l'imaginez à la télécommande"
-  - type: input
-    id: device
-    attributes:
-      label: "TV or box model / Modèle de la télé ou de la box"
-      placeholder: "Freebox Pop"
