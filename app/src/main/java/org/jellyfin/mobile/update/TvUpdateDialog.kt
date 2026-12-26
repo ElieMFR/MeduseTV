@@ -201,7 +201,7 @@ private fun UpdateContent(
                 InfoRow(stringResource(R.string.tv_update_new_version), release.versionName)
                 InfoRow(stringResource(R.string.tv_update_installed_version), BuildConfig.VERSION_NAME)
                 if (release.apkSize > 0) {
-                    val megabytes = String.format(Locale.FRANCE, "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
+                    val megabytes = String.format(Locale.getDefault(), "%.1f", release.apkSize / BYTES_PER_MEGABYTE)
                     InfoRow(
                         label = stringResource(R.string.tv_update_size),
                         value = stringResource(R.string.tv_update_megabytes, megabytes),
