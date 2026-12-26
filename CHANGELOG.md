@@ -15,6 +15,7 @@
 <sub>26 December 2026</sub>
 
 - ✨ Updates now come from GitHub
+- ✨ Search starts when you press Enter or Back on the keyboard
 
 ### 1.5 · Live TV, replay and search
 <sub>23 to 26 December 2026</sub>
@@ -74,6 +75,7 @@
 <sub>26 décembre 2026</sub>
 
 - ✨ Les mises à jour viennent désormais de GitHub
+- ✨ La recherche part quand vous validez avec Entrée ou Retour
 
 ### 1.5 · Direct, replay et recherche
 <sub>du 23 au 26 décembre 2026</sub>

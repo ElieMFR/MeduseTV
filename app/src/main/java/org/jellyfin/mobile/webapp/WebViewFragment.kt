@@ -133,6 +133,9 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     private fun inflatePage(inflater: LayoutInflater, frame: ViewGroup): View =
         FragmentWebviewBinding.inflate(inflater, frame, false).also { binding ->
             webViewBinding = binding
+            binding.root.onBackBeforeKeyboard = {
+                binding.webView.evaluateJavascript("window.TvSearchRelease?.()", null)
+            }
         }.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

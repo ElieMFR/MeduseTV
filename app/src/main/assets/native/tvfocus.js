@@ -333,6 +333,24 @@
         field.focus();
         reopening = false;
     };
+    // Clavier d'Android ouvert, chaque lettre relançait la recherche : on retient la frappe jusqu'à la validation
+    let held = null;
+    let releasing = false;
+    const releaseSearch = () => {
+        const field = held;
+        if (!field) return;
+        held = null;
+        releasing = true;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        releasing = false;
+    };
+    document.addEventListener('input', (e) => {
+        if (releasing || !e.target?.matches?.(SEARCH_FIELD) || e.target.getAttribute('inputmode') !== 'text') return;
+        held = e.target;
+        e.stopImmediatePropagation();
+    }, true);
+    // Retour ferme le clavier sans prévenir la page : l'appli appelle cette fonction
+    window.TvSearchRelease = releaseSearch;
     // OK de la télécommande n'envoie aucune touche à un champ : MainActivity appelle cette fonction. Elle n'arrive
     // que clavier fermé, et la page ne sait pas quand Retour l'a fermé : on ouvre toujours
     window.TvSearchKeyboard = () => {
@@ -342,11 +360,14 @@
     // La touche Entrée (celle du clavier d'Android) bascule
     document.addEventListener('keydown', (e) => {
         if (e.keyCode !== 13 || !e.target?.matches?.(SEARCH_FIELD)) return;
+        releaseSearch();
         setSearchKeyboard(e.target, e.target.getAttribute('inputmode') === 'none' ? 'text' : 'none');
         e.preventDefault();
     }, true);
     document.addEventListener('focusout', (e) => {
-        if (!reopening && e.target?.matches?.(SEARCH_FIELD)) e.target.setAttribute('inputmode', 'none');
+        if (reopening || !e.target?.matches?.(SEARCH_FIELD)) return;
+        e.target.setAttribute('inputmode', 'none');
+        releaseSearch();
     });
 
     // Recherche : au retour d'une fiche, jellyfin-web reconstruit la page et redonne le focus au champ, ce qui perd la

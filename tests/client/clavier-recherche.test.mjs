@@ -21,7 +21,9 @@ function monter() {
         setAttribute: (n, v) => { attributs[n] = v; },
         blur: () => ecouteurs.focusout({ target: champ }),
         focus() {},
+        dispatchEvent(e) { recus.push(e.type); },
     };
+    const recus = [];
     const window = {};
     let actif;
     new Function('document', 'MutationObserver', 'window', source.slice(debut, fin))(
@@ -37,7 +39,12 @@ function monter() {
     actif = champ;
     observer();
     const ok = () => ecouteurs.keydown({ keyCode: 13, target: champ, preventDefault() {} });
-    return { champ, attributs, ok, telecommande: () => window.TvSearchKeyboard(), quitter: () => champ.blur() };
+    const taper = () => {
+        let retenu = false;
+        ecouteurs.input({ target: champ, stopImmediatePropagation() { retenu = true; } });
+        return retenu;
+    };
+    return { champ, attributs, ok, taper, recus, retour: () => window.TvSearchRelease(), telecommande: () => window.TvSearchKeyboard(), quitter: () => champ.blur() };
 }
 
 test('le champ de recherche ne fait pas sortir le clavier d’Android', () => {
@@ -67,4 +74,27 @@ test('OK de la télécommande rouvre le clavier fermé par Retour', () => {
     m.telecommande();
     m.telecommande();
     assert.equal(m.attributs.inputmode, 'text');
+});
+
+test('clavier ouvert, la frappe est retenue et la recherche part à la validation', () => {
+    const m = monter();
+    m.telecommande();
+    assert.equal(m.taper(), true);
+    assert.equal(m.taper(), true);
+    assert.deepEqual(m.recus, []);
+    m.ok();
+    assert.deepEqual(m.recus, ['input']);
+});
+
+test('clavier fermé, les lettres de Jellyfin cherchent tout de suite', () => {
+    assert.equal(monter().taper(), false);
+});
+
+test('Retour, signalé par l’appli, lance la recherche retenue une seule fois', () => {
+    const m = monter();
+    m.telecommande();
+    m.taper();
+    m.retour();
+    m.retour();
+    assert.deepEqual(m.recus, ['input']);
 });
