@@ -35,8 +35,7 @@ Méduse TV brings your server's web interface to Android TV, driven with the rem
 - [📦 Installation](#-installation)
 - [❓ Troubleshooting](#-troubleshooting)
 - [🔔 My other Jellyfin projects](#-my-other-jellyfin-projects)
-- [💬 Support](#-support)
-- [📄 License and credits](#-license-and-credits)
+- [👥 Authors and Credits](#-authors-and-credits)
 
 ## ✨ Key features
 
@@ -88,13 +87,15 @@ Not for Samsung (Tizen) or LG (webOS) TVs, which do not run Android apps.
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Ranked rows on the home page, such as a Top 10 of what your users watch |
 | [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | The opening of your favourite anime, as soon as you open its page |
 
-## 💬 Support
+## 👥 Authors and Credits
 
-Open an issue on [GitHub](https://github.com/ElieMFR/MeduseTV/issues) with your TV model, its Android version, your Méduse TV and Jellyfin versions, and what you did before the problem. Ideas are welcome there too.
+Méduse TV is maintained by **[ElieMFR](https://github.com/ElieMFR)**.
 
-## 📄 License and credits
+It is based on [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android) by the **[Jellyfin](https://github.com/jellyfin)** project.
 
-Méduse TV is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android), by the Jellyfin project. Released under the GPL 2.0 (see [LICENSE.md](LICENSE.md)).
+Bug reports and feature requests are welcome on [GitHub](https://github.com/ElieMFR/MeduseTV/issues), with your TV model, its Android version, and your Méduse TV and Jellyfin versions.
+
+Released under the [GPL-2.0 License](./LICENSE.md).
 
 ---
 
@@ -109,8 +110,7 @@ Méduse TV amène l'interface web de votre serveur sur Android TV, à la téléc
 - [📦 Installer](#-installer)
 - [❓ En cas de problème](#-en-cas-de-problème)
 - [🔔 Mes autres projets Jellyfin](#-mes-autres-projets-jellyfin)
-- [💬 Aide](#-aide)
-- [📄 Licence et crédits](#-licence-et-crédits)
+- [👥 Auteurs et crédits](#-auteurs-et-crédits)
 
 ## ✨ Fonctions principales
 
@@ -162,12 +162,14 @@ Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lan
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Des rangées classées sur l'accueil, comme un Top 10 de ce que regardent vos utilisateurs |
 | [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | Le générique d'ouverture de votre anime préféré, dès l'ouverture de sa fiche |
 
-## 💬 Aide
+## 👥 Auteurs et crédits
 
-Ouvrez un ticket sur [GitHub](https://github.com/ElieMFR/MeduseTV/issues) avec le modèle de la télé, sa version d'Android, vos versions de Méduse TV et de Jellyfin, et ce que vous faisiez avant le problème. Les idées y sont aussi les bienvenues.
+Méduse TV est maintenue par **[ElieMFR](https://github.com/ElieMFR)**.
 
-## 📄 Licence et crédits
+Elle est basée sur [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android) du projet **[Jellyfin](https://github.com/jellyfin)**.
 
-Méduse TV est un fork de [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android), du projet Jellyfin. Publiée sous licence GPL 2.0 (voir [LICENSE.md](LICENSE.md)).
+Rapports de bugs et demandes de fonctionnalités sont les bienvenus sur [GitHub](https://github.com/ElieMFR/MeduseTV/issues), avec le modèle de la télé, sa version d'Android, et vos versions de Méduse TV et de Jellyfin.
+
+Publiée sous [licence GPL-2.0](./LICENSE.md).
 
 <!-- jf:texte version=1.6.0 -->
