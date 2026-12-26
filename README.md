@@ -40,7 +40,7 @@ It installs alongside other Jellyfin apps without replacing them. Later versions
 
 JDK 21 and the Android SDK. `./gradlew assembleProprietaryDebug` (debug), `./gradlew installProprietaryDebug` (connected device). The debug build installs as a separate app, with the `.debug` suffix.
 
-Release build: `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signed with `keystore.file`, `keystore.password`, `signing.key.alias` and `signing.key.password` (the build lists the missing ones). Updates always require the same key. Attach a single APK to each release.
+Release build: `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signed with `keystore.file`, `keystore.password`, `signing.key.alias` and `signing.key.password` (the build stops if one is missing). Updates always require the same key. Attach a single APK to each release.
 
 ## 📄 License
 
@@ -74,8 +74,10 @@ Elle s'installe à côté des autres applis Jellyfin, sans les remplacer. Les ve
 
 JDK 21 et SDK Android. `./gradlew assembleProprietaryDebug` (débogage), `./gradlew installProprietaryDebug` (appareil branché). La version de débogage s'installe comme appli séparée, avec le suffixe `.debug`.
 
-Version publiée : `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signée avec `keystore.file`, `keystore.password`, `signing.key.alias` et `signing.key.password` (la construction indique celles qui manquent). Les mises à jour exigent toujours la même clé. Joindre un seul APK à chaque version.
+Version publiée : `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signée avec `keystore.file`, `keystore.password`, `signing.key.alias` et `signing.key.password` (la construction s'arrête s'il en manque une). Les mises à jour exigent toujours la même clé. Joindre un seul APK à chaque version.
 
 ## 📄 Licence
 
 GPL 2.0, comme le projet d'origine (voir `LICENSE.md`).
+
+<!-- jf:texte version=1.5.8 -->
