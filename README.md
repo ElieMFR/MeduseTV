@@ -156,4 +156,4 @@ Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lan
 
 Méduse TV est un fork de [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android), du projet Jellyfin. Publiée sous licence GPL 2.0 (voir [LICENSE.md](LICENSE.md)).
 
-<!-- jf:texte version=1.5.8 -->
+<!-- jf:texte version=1.5.9 -->
