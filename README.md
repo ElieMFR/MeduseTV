@@ -29,6 +29,8 @@
 
 Méduse TV brings your server's web interface to Android TV, driven with the remote. Your theme, your home page and your plugins come with it, which the official Jellyfin Android TV app does not offer. Videos open in a built-in player made for the TV.
 
+> 📖 **Version history:** see [CHANGELOG.md](CHANGELOG.md#english) for what's new in each major version.
+
 ## 📑 Table of Contents
 
 - [✨ Key features](#-key-features)
@@ -116,6 +118,8 @@ Released under the [GPL-2.0 License](./LICENSE.md).
 # Français
 
 Méduse TV amène l'interface web de votre serveur sur Android TV, à la télécommande. Votre thème, votre page d'accueil et vos plugins suivent, ce que l'appli Jellyfin Android TV officielle ne propose pas. Les vidéos s'ouvrent dans un lecteur intégré pensé pour la télé.
+
+> 📖 **Historique des versions :** les nouveautés de chaque grande version sont dans [CHANGELOG.md](CHANGELOG.md#français).
 
 ## 📑 Sommaire
 
