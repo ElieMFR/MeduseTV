@@ -1,0 +1,74 @@
+name: "Report a problem / Signaler un problème"
+description: "Something does not work as expected / Quelque chose ne fonctionne pas comme prévu"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Remove keys, passwords and server addresses** from screenshots and logs.
+
+        *Merci pour votre signalement. **Retirez les clés, les mots de passe et les adresses du serveur** des captures et des journaux.*
+  - type: input
+    id: app_version
+    attributes:
+      label: "Méduse TV version / Version de Méduse TV"
+      description: "Client Settings, under “Check for updates” / Paramètres du client, sous « Rechercher des mises à jour »"
+      placeholder: "1.6.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "TV or box model / Modèle de la télé ou de la box"
+      placeholder: "Freebox Pop"
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: "Android version / Version d'Android"
+      description: "In the TV settings, “About” / Dans les réglages de la télé, « À propos »"
+      placeholder: "10"
+    validations:
+      required: true
+  - type: input
+    id: jellyfin_version
+    attributes:
+      label: "Jellyfin server version / Version du serveur Jellyfin"
+      placeholder: "12.0"
+    validations:
+      required: true
+  - type: textarea
+    id: others
+    attributes:
+      label: "Active theme and plugins / Thème et plugins actifs"
+      description: "Those that change the interface, and those you disabled under “Plugins on this TV”. / Ceux qui modifient l'interface, et ceux que vous avez désactivés dans « Plugins sur cette TV »."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happens, and what you expected / Ce qui se passe, et ce que vous attendiez"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How to reproduce it / Comment le reproduire"
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: "Screenshot or photo / Capture ou photo"
+      description: "A photo of the TV screen is fine. / Une photo de l'écran de la télé convient."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Before sending / Avant d'envoyer"
+      options:
+        - label: "I removed keys, passwords and server addresses. / J'ai retiré les clés, les mots de passe et les adresses du serveur."
+          required: true
+        - label: "I searched the existing issues, closed ones included. / J'ai cherché dans les issues existantes, fermées comprises."
+          required: true
