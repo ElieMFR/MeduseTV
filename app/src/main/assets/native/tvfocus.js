@@ -345,7 +345,8 @@
         releasing = false;
     };
     document.addEventListener('input', (e) => {
-        if (releasing || !e.target?.matches?.(SEARCH_FIELD) || e.target.getAttribute('inputmode') !== 'text') return;
+        // isTrusted : frappe du clavier d'Android, qui peut s'ouvrir seul. Les lettres de Jellyfin cherchent aussitôt
+        if (releasing || !e.isTrusted || !e.target?.matches?.(SEARCH_FIELD)) return;
         held = e.target;
         e.stopImmediatePropagation();
     }, true);
@@ -360,8 +361,9 @@
     // La touche Entrée (celle du clavier d'Android) bascule
     document.addEventListener('keydown', (e) => {
         if (e.keyCode !== 13 || !e.target?.matches?.(SEARCH_FIELD)) return;
+        const open = held || e.target.getAttribute('inputmode') !== 'none';
         releaseSearch();
-        setSearchKeyboard(e.target, e.target.getAttribute('inputmode') === 'none' ? 'text' : 'none');
+        setSearchKeyboard(e.target, open ? 'none' : 'text');
         e.preventDefault();
     }, true);
     document.addEventListener('focusout', (e) => {

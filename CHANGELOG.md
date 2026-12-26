@@ -16,6 +16,7 @@
 
 - ✨ Updates now come from GitHub
 - ✨ Search starts when you press Enter or Back on the keyboard
+- 🐛 Search also waits for Enter or Back when the keyboard opens by itself
 
 ### 1.5 · Live TV, replay and search
 <sub>23 to 26 December 2026</sub>
@@ -76,6 +77,7 @@
 
 - ✨ Les mises à jour viennent désormais de GitHub
 - ✨ La recherche part quand vous validez avec Entrée ou Retour
+- 🐛 La recherche attend aussi Entrée ou Retour quand le clavier s'ouvre tout seul
 
 ### 1.5 · Direct, replay et recherche
 <sub>du 23 au 26 décembre 2026</sub>

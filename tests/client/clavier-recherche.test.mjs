@@ -39,9 +39,9 @@ function monter() {
     actif = champ;
     observer();
     const ok = () => ecouteurs.keydown({ keyCode: 13, target: champ, preventDefault() {} });
-    const taper = () => {
+    const taper = (isTrusted = true) => {
         let retenu = false;
-        ecouteurs.input({ target: champ, stopImmediatePropagation() { retenu = true; } });
+        ecouteurs.input({ target: champ, isTrusted, stopImmediatePropagation() { retenu = true; } });
         return retenu;
     };
     return { champ, attributs, ok, taper, recus, retour: () => window.TvSearchRelease(), telecommande: () => window.TvSearchKeyboard(), quitter: () => champ.blur() };
@@ -87,7 +87,7 @@ test('clavier ouvert, la frappe est retenue et la recherche part à la validatio
 });
 
 test('clavier fermé, les lettres de Jellyfin cherchent tout de suite', () => {
-    assert.equal(monter().taper(), false);
+    assert.equal(monter().taper(false), false);
 });
 
 test('Retour, signalé par l’appli, lance la recherche retenue une seule fois', () => {
@@ -97,4 +97,13 @@ test('Retour, signalé par l’appli, lance la recherche retenue une seule fois'
     m.retour();
     m.retour();
     assert.deepEqual(m.recus, ['input']);
+});
+
+// Philips : le clavier s'ouvre tout seul à l'arrivée sur la page, sans passer par OK
+test('clavier ouvert tout seul, la frappe est retenue et Entrée le referme', () => {
+    const m = monter();
+    assert.equal(m.taper(), true);
+    m.ok();
+    assert.deepEqual(m.recus, ['input']);
+    assert.equal(m.attributs.inputmode, 'none');
 });

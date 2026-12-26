@@ -204,4 +204,4 @@ Rapports de bugs et demandes de fonctionnalités sont les bienvenus sur [GitHub]
 
 Publiée sous [licence GPL-2.0](./LICENSE.md).
 
-<!-- jf:texte version=1.6.1 -->
+<!-- jf:texte version=1.6.2 -->
