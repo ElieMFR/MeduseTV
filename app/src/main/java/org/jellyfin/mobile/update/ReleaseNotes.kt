@@ -11,6 +11,25 @@ private val HEADING = Regex("""^#+\s*""")
 private val BULLET = Regex("""^[-*•]\s+""")
 private val RULE = Regex("""^(-{3,}|\*{3,}|_{3,})$""")
 
+private val LANGUAGE_HEADING = Regex("""^#+\s*(?:\S+\s+)?(English|Français)$""")
+
+/**
+ * Les notes publiées donnent l'anglais puis le français : la TV n'en affiche qu'un. Des notes d'une seule langue,
+ * sans ces titres, sont rendues telles quelles.
+ */
+fun notesForLanguage(markdown: String, french: Boolean): String {
+    val lines = markdown.lines()
+    val wanted = if (french) "Français" else "English"
+    val start = lines.indexOfFirst { LANGUAGE_HEADING.find(it.trim())?.groupValues?.get(1) == wanted }
+    if (start < 0) return markdown
+    return lines.drop(start + 1)
+        .takeWhile { !LANGUAGE_HEADING.matches(it.trim()) }
+        .joinToString("\n")
+        .trim()
+        .removeSuffix("---")
+        .trim()
+}
+
 /**
  * Les notes de version sont en Markdown sur Gitea. Seul ce qu'elles utilisent est compris : titres, puces et gras.
  * Le reste est affiché comme du texte.

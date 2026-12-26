@@ -29,6 +29,7 @@ import timber.log.Timber
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 /**
  * Version TV : vérifie la dernière release du dépôt Gitea où l'APK est publié
@@ -92,7 +93,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         check(isTrustedApkUrl(url, BuildConfig.UPDATE_REPO_API)) { "Adresse d'APK refusée : $url" }
         val versionName = tag.removePrefix("v")
         val versionCode = versionCodeOf(versionName)
-        val latestNotes = root["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val latestNotes = notesForLanguage(root["body"]?.jsonPrimitive?.contentOrNull.orEmpty(), isFrench())
         return Release(
             versionName = versionName,
             versionCode = versionCode,
@@ -249,7 +250,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         }
 
         /** Notes des releases publiées plus récentes que [installedCode], la plus récente en premier */
-        fun missedNotes(releasesJson: String, installedCode: Int): String {
+        fun missedNotes(releasesJson: String, installedCode: Int, french: Boolean = isFrench()): String {
             val missed = Json.parseToJsonElement(releasesJson).jsonArray
                 .map { it.jsonObject }
                 .filter { release ->
@@ -257,13 +258,17 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
                 }
                 .mapNotNull { release ->
                     val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                    tag.removePrefix("v") to release["body"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
+                    val body = release["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    tag.removePrefix("v") to notesForLanguage(body, french).trim()
                 }
                 .filter { (version, _) -> versionCodeOf(version) > installedCode }
                 .sortedByDescending { (version, _) -> versionCodeOf(version) }
             return missed.singleOrNull()?.second
                 ?: missed.joinToString("\n\n") { (version, notes) -> "# Version $version\n\n$notes" }
         }
+
+        /** Langue de la TV : le français, sinon l'anglais */
+        private fun isFrench() = Locale.getDefault().language == Locale.FRENCH.language
 
         /** L'APK doit venir en https du même hôte que le dépôt des mises à jour */
         fun isTrustedApkUrl(apkUrl: String, repoApi: String): Boolean {

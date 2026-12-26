@@ -25,4 +25,12 @@ class TvUpdateNotesTest {
     fun `une seule version manquee, sans titre de version`() {
         TvUpdateChecker.missedNotes(releases, TvUpdateChecker.versionCodeOf("1.2.0")) shouldBe "- Trois"
     }
+
+    @Test
+    fun `notes en deux langues, une seule est affichee`() {
+        val notes = "## 🇬🇧 English\n\n### Fixes\n- One\n\n---\n\n## 🇫🇷 Français\n\n### Corrections\n- Un"
+        notesForLanguage(notes, french = true) shouldBe "### Corrections\n- Un"
+        notesForLanguage(notes, french = false) shouldBe "### Fixes\n- One"
+        notesForLanguage("## Corrections\n- Un", french = false) shouldBe "## Corrections\n- Un"
+    }
 }
