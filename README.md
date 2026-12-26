@@ -36,12 +36,6 @@ Méduse TV shows your server's web interface, like a browser, driven with the re
 
 It installs alongside other Jellyfin apps without replacing them. Later versions are offered on the TV.
 
-## 🔧 Build
-
-JDK 21 and the Android SDK. `./gradlew assembleProprietaryDebug` (debug), `./gradlew installProprietaryDebug` (connected device). The debug build installs as a separate app, with the `.debug` suffix.
-
-Release build: `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signed with `keystore.file`, `keystore.password`, `signing.key.alias` and `signing.key.password` (the build stops if one is missing). Updates always require the same key. Attach a single APK to each release.
-
 ## 📄 License
 
 GPL 2.0, like the original project (see `LICENSE.md`).
@@ -69,12 +63,6 @@ Méduse TV affiche l'interface web de votre serveur, comme un navigateur, à la 
 3. Ouvrir l'appli et saisir l'adresse du serveur.
 
 Elle s'installe à côté des autres applis Jellyfin, sans les remplacer. Les versions suivantes sont proposées sur la TV.
-
-## 🔧 Construire
-
-JDK 21 et SDK Android. `./gradlew assembleProprietaryDebug` (débogage), `./gradlew installProprietaryDebug` (appareil branché). La version de débogage s'installe comme appli séparée, avec le suffixe `.debug`.
-
-Version publiée : `JELLYFIN_VERSION=X.Y.Z ./gradlew assembleProprietaryRelease`, signée avec `keystore.file`, `keystore.password`, `signing.key.alias` et `signing.key.password` (la construction s'arrête s'il en manque une). Les mises à jour exigent toujours la même clé. Joindre un seul APK à chaque version.
 
 ## 📄 Licence
 
