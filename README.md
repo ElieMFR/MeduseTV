@@ -1,8 +1,14 @@
-<p align="center"><img src="art/entete.jpg" alt="Méduse TV" width="480"></p>
+<p align="center"><img src="art/entete.jpg" alt="Méduse TV" width="640"></p>
 
 <p align="center">
-  <b>Jellyfin on Android TV, with your server's plugins and theme.</b><br>
-  <i>Jellyfin sur Android TV, avec les plugins et le thème de votre serveur.</i>
+  <img src="https://img.shields.io/badge/Android_TV-7.0%2B-3DDC84" alt="Android TV 7.0+">
+  <img src="https://img.shields.io/badge/Jellyfin-12.x-blueviolet" alt="Jellyfin 12.x">
+  <img src="https://img.shields.io/badge/license-GPL_2.0-green" alt="GPL 2.0">
+</p>
+
+<p align="center">
+  <b>Your Jellyfin, on the TV, exactly as you set it up.</b><br>
+  <i>Votre Jellyfin sur la télé, tel que vous l'avez réglé.</i>
 </p>
 
 ---
@@ -17,55 +23,137 @@
 <a name="english"></a>
 # English
 
-Méduse TV shows your server's web interface, like a browser, driven with the remote. The plugins and themes that change it (carousel, notifications, theme) work there, unlike in the official Jellyfin Android TV app. It is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android).
+Méduse TV brings your server's web interface to Android TV, driven with the remote. Your theme, your home page and your plugins come with it, which the official Jellyfin Android TV app does not offer. Videos open in a built-in player made for the TV.
 
-## ✨ What it brings
+## 📑 Table of Contents
 
-- TV interface, full remote navigation, video player included
-- In the built-in player, change live channel and replay programme without leaving it
-- Turn each plugin on or off per TV ("Plugins on this TV" setting)
-- Options that make no sense on a TV are removed (download, copy stream URL)
-- Images are cached for faster display
-- Updates are offered each time you open the app
+- [✨ Key features](#-key-features)
+- [📦 Installation](#-installation)
+- [❓ Troubleshooting](#-troubleshooting)
+- [🔔 My other Jellyfin projects](#-my-other-jellyfin-projects)
+- [📄 License and credits](#-license-and-credits)
+
+## ✨ Key features
+
+*   **Your server, unchanged**: theme, home page and plugin pages show on the TV, from Media Carousel and NotifySync to Seerr requests.
+*   **All with the remote**: menus, cards, search, calendar and player. No mouse, no phone.
+*   **Built-in player**: skip intro and credits (recap too, once turned on in the playback settings), next episode card, episode list by season, thumbnails while you move forward or back.
+*   **Sound and subtitles**: tracks listed by language name, and your choice is kept from one episode to the next.
+*   **Live TV and replay**: change channel or programme without leaving the player.
+*   **Resume where you were**: playback starts again a few seconds earlier, and the app asks if you are still watching after three episodes in a row without touching the remote.
+*   **Plugins per TV**: turn off the ones a modest TV does not need.
+*   **Updates on the TV**: a new version is offered when you open the app, with its notes.
+*   **Two languages**: English and French.
 
 ## 📦 Installation
 
-1. Download the APK of the [latest version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
-2. Install it on the TV (Android 7.0 or newer, Android WebView 80 or newer), allowing installation from unknown sources once.
-3. Open the app and enter your server address.
+> [!IMPORTANT]
+> **Requirements:**
+> * Android TV **7.0** or newer, with Android WebView **80** or newer
+> * A Jellyfin **12.x** server
 
-It installs alongside other Jellyfin apps without replacing them. Later versions are offered on the TV.
+1.  Download the APK of the [latest version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
+2.  Install it on the TV, allowing installation from unknown sources once.
+3.  Open Méduse TV and enter your server address.
 
-## 📄 License
+It installs alongside other Jellyfin apps without replacing them.
 
-GPL 2.0, like the original project (see `LICENSE.md`).
+| Tested on | Android |
+|---|---|
+| Freebox Pop | 10 |
+| Philips TV | 8 |
+
+Not for Samsung (Tizen) or LG (webOS) TVs, which do not run Android apps.
+
+## ❓ Troubleshooting
+
+| Issue | Solution |
+|---|---|
+| **The keyboard does not show in search** | Select the search field and press OK. |
+| **No update offered** | Close and reopen the app, or use **Check for updates** in the client settings. |
+| **The TV is slow** | Turn off some plugins under **Plugins on this TV**, in the client settings. |
+| **In a SyncPlay group, the player looks different** | Normal: group viewing goes through the web player. |
+
+## 🔔 My other Jellyfin projects
+
+| Project | What it brings |
+|---|---|
+| [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | A streaming-inspired theme for PC, phone and TV (Jellyfin 12) |
+| [**NotifySync**](https://github.com/ElieMFR/NotifySync) | A notification bell for the latest additions |
+| [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Ranked rows on the home page, such as a Top 10 of what your users watch |
+| [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | The opening of your favourite anime, as soon as you open its page |
+
+## 📄 License and credits
+
+Méduse TV is a fork of [Jellyfin for Android](https://github.com/jellyfin/jellyfin-android), by the Jellyfin project. Released under the GPL 2.0 (see [LICENSE.md](LICENSE.md)).
 
 ---
 
 <a name="français"></a>
 # Français
 
-Méduse TV affiche l'interface web de votre serveur, comme un navigateur, à la télécommande. Les plugins et thèmes qui la modifient (carrousel, notifications, thème) y fonctionnent, contrairement à l'appli Jellyfin Android TV officielle. C'est un fork de [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android).
+Méduse TV amène l'interface web de votre serveur sur Android TV, à la télécommande. Votre thème, votre page d'accueil et vos plugins suivent, ce que l'appli Jellyfin Android TV officielle ne propose pas. Les vidéos s'ouvrent dans un lecteur intégré pensé pour la télé.
 
-## ✨ Ce qu'elle apporte
+## 📑 Sommaire
 
-- Interface en mode TV, navigation complète à la télécommande, lecteur vidéo compris
-- Dans le lecteur intégré, changement de chaîne en direct et de programme en replay sans en sortir
-- Plugins activables ou désactivables pour chaque TV (réglage « Plugins sur cette TV »)
-- Options inutiles sur une TV retirées (téléchargement, copie de l'URL du flux)
-- Images gardées en cache pour un affichage plus rapide
-- Mises à jour proposées à chaque ouverture de l'appli
+- [✨ Fonctions principales](#-fonctions-principales)
+- [📦 Installer](#-installer)
+- [❓ En cas de problème](#-en-cas-de-problème)
+- [🔔 Mes autres projets Jellyfin](#-mes-autres-projets-jellyfin)
+- [📄 Licence et crédits](#-licence-et-crédits)
+
+## ✨ Fonctions principales
+
+*   **Votre serveur, tel quel** : thème, page d'accueil et pages des plugins s'affichent sur la télé, de Media Carousel et NotifySync aux demandes Seerr.
+*   **Tout à la télécommande** : menus, vignettes, recherche, calendrier et lecteur. Ni souris, ni téléphone.
+*   **Lecteur intégré** : passer l'intro et le générique (le résumé aussi, une fois activé dans les réglages de lecture), carte de l'épisode suivant, liste des épisodes par saison, vignettes pendant qu'on avance ou recule.
+*   **Son et sous-titres** : pistes nommées par leur langue, et votre choix est gardé d'un épisode à l'autre.
+*   **Direct et replay** : changez de chaîne ou de programme sans quitter le lecteur.
+*   **Reprise au bon endroit** : la lecture repart quelques secondes avant, et l'appli demande si vous regardez toujours après trois épisodes d'affilée sans toucher à la télécommande.
+*   **Plugins par télé** : coupez ceux dont une télé modeste n'a pas besoin.
+*   **Mises à jour sur la télé** : une nouvelle version est proposée à l'ouverture de l'appli, avec ses notes.
+*   **Deux langues** : français et anglais.
 
 ## 📦 Installer
 
-1. Télécharger l'APK de la [dernière version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
-2. L'installer sur la TV (Android 7.0 ou plus récent, WebView Android 80 ou plus récente), en autorisant une fois l'installation d'applis de sources inconnues.
-3. Ouvrir l'appli et saisir l'adresse du serveur.
+> [!IMPORTANT]
+> **Prérequis :**
+> * Android TV **7.0** ou plus récent, avec Android WebView **80** ou plus récente
+> * Un serveur Jellyfin **12.x**
 
-Elle s'installe à côté des autres applis Jellyfin, sans les remplacer. Les versions suivantes sont proposées sur la TV.
+1.  Télécharger l'APK de la [dernière version](https://gitlab.bmeouchi.fr/Elie/jellyfin-web-tv/releases/latest).
+2.  L'installer sur la télé, en autorisant une fois l'installation d'applis de sources inconnues.
+3.  Ouvrir Méduse TV et saisir l'adresse du serveur.
 
-## 📄 Licence
+Elle s'installe à côté des autres applis Jellyfin, sans les remplacer.
 
-GPL 2.0, comme le projet d'origine (voir `LICENSE.md`).
+| Essayée sur | Android |
+|---|---|
+| Freebox Pop | 10 |
+| Télé Philips | 8 |
+
+Elle ne s'installe pas sur les télés Samsung (Tizen) ou LG (webOS), qui ne lancent pas les applis Android.
+
+## ❓ En cas de problème
+
+| Problème | Solution |
+|---|---|
+| **Le clavier n'apparaît pas dans la recherche** | Sélectionner le champ de recherche et appuyer sur OK. |
+| **Aucune mise à jour proposée** | Fermer et rouvrir l'appli, ou **Rechercher des mises à jour** dans les paramètres du client. |
+| **La télé est lente** | Couper des plugins dans **Plugins sur cette TV**, dans les paramètres du client. |
+| **En groupe SyncPlay, le lecteur est différent** | Normal : le visionnage en groupe passe par le lecteur web. |
+
+## 🔔 Mes autres projets Jellyfin
+
+| Projet | Ce qu'il apporte |
+|---|---|
+| [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | Un thème inspiré des plateformes de streaming pour PC, téléphone et télé (Jellyfin 12) |
+| [**NotifySync**](https://github.com/ElieMFR/NotifySync) | Une cloche de notifications pour les derniers ajouts |
+| [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Des rangées classées sur l'accueil, comme un Top 10 de ce que regardent vos utilisateurs |
+| [**OpEdSync**](https://github.com/ElieMFR/OpEdSync) | Le générique d'ouverture de votre anime préféré, dès l'ouverture de sa fiche |
+
+## 📄 Licence et crédits
+
+Méduse TV est un fork de [Jellyfin pour Android](https://github.com/jellyfin/jellyfin-android), du projet Jellyfin. Publiée sous licence GPL 2.0 (voir [LICENSE.md](LICENSE.md)).
 
 <!-- jf:texte version=1.5.8 -->
