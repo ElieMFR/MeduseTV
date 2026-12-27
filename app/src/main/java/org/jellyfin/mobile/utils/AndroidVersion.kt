@@ -11,22 +11,6 @@ import android.os.Build
  */
 object AndroidVersion {
     /**
-     * Checks whether the current Android version is at least Android 6 Marshmallow, API 23.
-     *
-     * @see Build.VERSION_CODES.M
-     */
-    inline val isAtLeastM: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-
-    /**
-     * Checks whether the current Android version is at least Android 7 Nougat, API 24.
-     *
-     * @see Build.VERSION_CODES.N
-     */
-    inline val isAtLeastN: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-
-    /**
      * Checks whether the current Android version is at least Android 8 Oreo, API 26.
      *
      * @see Build.VERSION_CODES.O
@@ -57,14 +41,6 @@ object AndroidVersion {
      */
     inline val isAtLeastR: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-
-    /**
-     * Checks whether the current Android version is at least Android 12 S, API 31.
-     *
-     * @see Build.VERSION_CODES.S
-     */
-    inline val isAtLeastS: Boolean
-        get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /**
      * Checks whether the current Android version is at least Android 13 Tiramisu, API 33.

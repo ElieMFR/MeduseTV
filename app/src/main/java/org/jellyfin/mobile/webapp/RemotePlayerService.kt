@@ -38,7 +38,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.MainActivity
 import org.jellyfin.mobile.R
-import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.EXTRA_ALBUM
@@ -79,7 +78,6 @@ class RemotePlayerService : Service(), CoroutineScope {
     override val coroutineContext: CoroutineContext
         get() = job + Dispatchers.Main
 
-    private val appPreferences: AppPreferences by inject()
     private val notificationManager: NotificationManager by lazy { getSystemService()!! }
     private val imageLoader: ImageLoader by inject()
 
@@ -288,19 +286,11 @@ class RemotePlayerService : Service(), CoroutineScope {
                 setContentTitle(title?.let { HtmlCompat.fromHtml(it, HtmlCompat.FROM_HTML_MODE_LEGACY) })
                 setContentText(artist?.let { HtmlCompat.fromHtml(it, HtmlCompat.FROM_HTML_MODE_LEGACY) })
                 setSubText(album)
-                if (position != PlaybackState.PLAYBACK_POSITION_UNKNOWN) {
-                    if (!AndroidVersion.isAtLeastN) {
-                        // Show current position in "when" field pre-N
-                        setShowWhen(!isPaused)
-                        setUsesChronometer(!isPaused)
-                        setWhen(System.currentTimeMillis() - position)
-                    }
-                }
                 setStyle(style)
                 // Privacy value for lock screen
                 setVisibility(Notification.VISIBILITY_PUBLIC)
                 // Swipe to dismiss if paused
-                setOngoing(!isPaused && !appPreferences.musicNotificationAlwaysDismissible)
+                setOngoing(!isPaused)
                 setDeleteIntent(createDeleteIntent())
                 setContentIntent(createContentIntent())
 

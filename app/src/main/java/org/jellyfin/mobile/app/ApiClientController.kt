@@ -5,7 +5,6 @@ import kotlinx.coroutines.withContext
 import org.jellyfin.mobile.data.dao.ServerDao
 import org.jellyfin.mobile.data.dao.UserDao
 import org.jellyfin.mobile.data.entity.ServerEntity
-import org.jellyfin.mobile.data.entity.ServerUser
 import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.DeviceInfo
@@ -49,24 +48,6 @@ class ApiClientController(
         return server
     }
 
-    suspend fun loadSavedServerUser(): ServerUser? {
-        val serverUser = withContext(Dispatchers.IO) {
-            val serverId = appPreferences.currentServerId ?: return@withContext null
-            val userId = appPreferences.currentUserId ?: return@withContext null
-            userDao.getServerUser(serverId, userId)
-        }
-
-        configureApiClientServer(serverUser?.server)
-
-        if (serverUser?.user?.accessToken != null) {
-            configureApiClientUser(serverUser.user.userId, serverUser.user.accessToken)
-        } else {
-            resetApiClientUser()
-        }
-
-        return serverUser
-    }
-
     suspend fun loadPreviouslyUsedServers(): List<ServerEntity> = withContext(Dispatchers.IO) {
         serverDao.getAllServers().filterNot { server ->
             server.id == appPreferences.currentServerId
@@ -82,23 +63,6 @@ class ApiClientController(
             accessToken = accessToken,
             // Append user id to device id to ensure uniqueness across sessions
             deviceInfo = baseDeviceInfo.copy(id = baseDeviceInfo.id + userId),
-        )
-    }
-
-    private fun resetApiClientUser() {
-        apiClient.update(
-            accessToken = null,
-            deviceInfo = baseDeviceInfo,
-        )
-    }
-
-    fun getApiClient(server: Long, user: Long): ApiClient {
-        val serverUser = userDao.getServerUser(server, user) ?: error("Invalid server user combination (server=$server, user=$user)")
-
-        return jellyfin.createApi(
-            baseUrl = serverUser.server.hostname,
-            accessToken = serverUser.user.accessToken,
-            deviceInfo = baseDeviceInfo.copy(id = baseDeviceInfo.id + serverUser.user.userId),
         )
     }
 }

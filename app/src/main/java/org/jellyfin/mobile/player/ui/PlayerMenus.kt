@@ -49,7 +49,6 @@ class PlayerMenus(
     private val nextButton: View by playerControlsBinding::nextButton
     private val previousChapterButton: View by playerControlsBinding::previousChapterButton
     private val nextChapterButton: View by playerControlsBinding::nextChapterButton
-    private val lockScreenButton: View by playerControlsBinding::lockScreenButton
     private val audioStreamsButton: View by playerControlsBinding::audioStreamsButton
     private val episodesButton: View by playerControlsBinding::episodesButton
     private val subtitlesButton: ImageButton by playerControlsBinding::subtitlesButton
@@ -122,9 +121,6 @@ class PlayerMenus(
         }
         nextChapterButton.setOnClickListener {
             fragment.onNextChapter()
-        }
-        lockScreenButton.setOnClickListener {
-            fragment.playerLockScreenHelper.lockScreen()
         }
         episodesButton.setOnClickListener {
             fragment.onShowEpisodes()

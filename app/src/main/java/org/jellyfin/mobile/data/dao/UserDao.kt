@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import org.jellyfin.mobile.data.entity.ServerUser
 import org.jellyfin.mobile.data.entity.UserEntity
 import org.jellyfin.mobile.data.entity.UserEntity.Key.ID
 import org.jellyfin.mobile.data.entity.UserEntity.Key.SERVER_ID
@@ -14,7 +13,6 @@ import org.jellyfin.mobile.data.entity.UserEntity.Key.USER_ID
 import java.util.UUID
 
 @Dao
-@Suppress("TooManyFunctions")
 interface UserDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     fun insert(entity: UserEntity): Long
@@ -32,22 +30,8 @@ interface UserDao {
         }
     }
 
-    @Transaction
-    @Query("SELECT * FROM $TABLE_NAME WHERE $SERVER_ID = :serverId AND $ID = :id")
-    fun getServerUser(serverId: Long, id: Long): ServerUser?
-
-    @Transaction
-    @Query("SELECT * FROM $TABLE_NAME WHERE $SERVER_ID = :serverId AND $USER_ID = :userId")
-    fun getServerUser(serverId: Long, userId: UUID): ServerUser?
-
     @Query("SELECT * FROM $TABLE_NAME WHERE $SERVER_ID = :serverId AND $USER_ID = :userId")
     fun getByUserId(serverId: Long, userId: UUID): UserEntity?
-
-    @Query("SELECT * FROM $TABLE_NAME WHERE $ID = :id")
-    fun getUser(id: Long): UserEntity?
-
-    @Query("SELECT * FROM $TABLE_NAME WHERE $SERVER_ID = :serverId")
-    fun getAllForServer(serverId: Long): List<UserEntity>
 
     @Query("UPDATE $TABLE_NAME SET access_token = :accessToken WHERE $ID = :id")
     fun update(id: Long, accessToken: String?): Int

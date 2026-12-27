@@ -27,14 +27,7 @@ object Constants {
     const val PREF_SERVER_ID = "pref_server_id"
     const val PREF_USER_ID = "pref_user_id"
     const val PREF_IGNORE_WEBVIEW_CHECKS = "pref_ignore_webview_checks"
-    const val PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE = "pref_music_notification_always_dismissible"
     const val PREF_VIDEO_PLAYER_TYPE = "pref_video_player_type"
-    const val PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE = "pref_exoplayer_start_landscape_video_in_landscape"
-    const val PREF_EXOPLAYER_ALLOW_SWIPE_GESTURES = "pref_exoplayer_allow_swipe_gestures"
-    const val PREF_EXOPLAYER_ALLOW_PRESS_SPEED_UP = "pref_exoplayer_allow_press_speed_up"
-    const val PREF_EXOPLAYER_REMEMBER_BRIGHTNESS = "pref_exoplayer_remember_brightness"
-    const val PREF_EXOPLAYER_BRIGHTNESS = "pref_exoplayer_brightness"
-    const val PREF_EXOPLAYER_ALLOW_HORIZONTAL_GESTURE = "pref_exoplayer_allow_horizontal_gesture"
     const val PREF_EXOPLAYER_DIRECT_PLAY_ASS = "pref_exoplayer_direct_play_ass"
     const val PREF_TV_WEBVIEW_DEBUGGING = "pref_tv_webview_debugging"
     const val PREF_PLAYER_BITRATE = "pref_player_bitrate"
@@ -60,10 +53,7 @@ object Constants {
     const val PLAYBACK_MANAGER_COMMAND_VOL_DOWN = "volumeDown"
 
     // Notification
-    val PENDING_INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or when {
-        AndroidVersion.isAtLeastM -> PendingIntent.FLAG_IMMUTABLE
-        else -> 0
-    }
+    const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     const val MEDIA_NOTIFICATION_CHANNEL_ID = "org.jellyfin.mobile.media.NOW_PLAYING"
 
     // Music player constants
@@ -107,12 +97,6 @@ object Constants {
     const val CHAPTER_MARKING_UPDATE_DELAY = 1000L
     const val SKIP_MEDIA_SEGMENT_UPDATE_DELAY = 1000L
     const val DEFAULT_CONTROLS_TIMEOUT_MS = 5000
-    const val SWIPE_GESTURE_EXCLUSION_SIZE_VERTICAL = 64
-    const val DEFAULT_CENTER_OVERLAY_TIMEOUT_MS = 250
-    const val SWIPE_GESTURE_EXCLUSION_SIZE_HORIZONTAL = 48
-    const val HORIZONTAL_SWIPE_DISTANCE_PER_SECOND = 20 // base pixels needed to swipe for 1 second seek
-    const val SEEK_ACCELERATION_FACTOR = 2.5f // acceleration factor for non-linear seek
-    const val SEEK_ACCELERATION_FACTOR_PORTRAIT = 5.0f
     const val DISPLAY_PREFERENCES_ID_USER_SETTINGS = "usersettings"
     const val DISPLAY_PREFERENCES_CLIENT_EMBY = "emby"
     const val DISPLAY_PREFERENCES_SKIP_BACK_LENGTH = "skipBackLength"
@@ -120,12 +104,6 @@ object Constants {
     const val DEFAULT_SKIP_BACK_MS = 10_000L
     const val DEFAULT_SKIP_FORWARD_MS = 30_000L
     const val MAX_SKIP_TO_PREV_MS = 3000L
-    const val DOUBLE_TAP_RIPPLE_DURATION_MS = 100L
-    const val FULL_SWIPE_RANGE_SCREEN_RATIO = 0.66f
-    const val SCREEN_BRIGHTNESS_MAX = 255
-    const val HOLD_SPEEDUP_MULTIPLIER = 3f
-    const val ZOOM_SCALE_BASE = 1f
-    const val ZOOM_SCALE_THRESHOLD = 0.01f
     val ASPECT_RATIO_16_9 = Rational(16, 9)
     const val SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS: Long = PlaybackState.ACTION_PLAY_PAUSE or
         PlaybackState.ACTION_PLAY or
@@ -152,10 +130,6 @@ object Constants {
     const val EVENT_ENDED = "Ended"
     const val EVENT_TIME_UPDATE = "TimeUpdate"
     const val EVENT_CANCELED = "Canceled"
-
-    // Orientation constants
-    val ORIENTATION_PORTRAIT_RANGE = CombinedIntRange(340..360, 0..20)
-    val ORIENTATION_LANDSCAPE_RANGE = CombinedIntRange(70..110, 250..290)
 
     // Misc
     const val PERCENT_MAX = 100

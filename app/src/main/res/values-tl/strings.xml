@@ -10,7 +10,6 @@
     <string name="dialog_button_open_settings">Buksan ang settings</string>
     <string name="dialog_button_ignore">Balewalain</string>
     <string name="connect_to_server_title">Komunekta sa Server</string>
-    <string name="music_notification_channel">Player pangkanta ng Jellyfin</string>
     <string name="dialog_web_view_not_supported">Hindi man supportado ng WebView</string>
     <string name="button_use_different_server">Gumamit na iba na Server</string>
     <string name="toast_reopen_after_change">Ipa bukas ulit ang app pagkatapos na merong bago na pinalit</string>
@@ -22,9 +21,4 @@
     <string name="connect_button_text">Kumonekta</string>
     <string name="choose_server_button_text">Pumili nang Server</string>
     <string name="available_servers_title">Magagamit na Servers</string>
-    <string name="mobile_data">selpone datos/Mobile datos</string>
-    <string name="wifi_only_summary">ma da download lang ang media kapag nasa WiFi lang.</string>
-    <string name="network_title">Pwede na Network Types</string>
-    <string name="wifi_only">WiFi lang</string>
-    <string name="downloading">nag da-download</string>
 </resources>

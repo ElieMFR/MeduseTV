@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.os.IBinder
 import android.view.KeyEvent
 import android.webkit.WebView
-import android.view.OrientationEventListener
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
@@ -28,11 +27,9 @@ import org.jellyfin.mobile.events.ActivityEventHandler
 import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.setup.ConnectFragment
 import org.jellyfin.mobile.update.TvUpdateChecker
-import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.PermissionRequestHelper
-import org.jellyfin.mobile.utils.SmartOrientationListener
 import org.jellyfin.mobile.utils.extensions.replaceFragment
 import org.jellyfin.mobile.utils.isWebViewSupported
 import org.jellyfin.mobile.utils.openWebViewSettings
@@ -65,8 +62,6 @@ class MainActivity : AppCompatActivity() {
             serviceBinder = null
         }
     }
-
-    private val orientationListener: OrientationEventListener by lazy { SmartOrientationListener(this) }
 
     /**
      * Passes back press events onto the currently visible [Fragment] if it implements the [BackPressInterceptor] interface.
@@ -115,11 +110,9 @@ class MainActivity : AppCompatActivity() {
                 setTitle(R.string.dialog_web_view_not_supported)
                 setMessage(R.string.dialog_web_view_not_supported_message)
                 setCancelable(false)
-                if (AndroidVersion.isAtLeastN) {
-                    setNeutralButton(R.string.dialog_button_open_settings) { _, _ ->
-                        openWebViewSettings()
-                        finishAfterTransition()
-                    }
+                setNeutralButton(R.string.dialog_button_open_settings) { _, _ ->
+                    openWebViewSettings()
+                    finishAfterTransition()
                 }
                 setNegativeButton(R.string.dialog_button_close_app) { _, _ ->
                     finishAfterTransition()
@@ -165,7 +158,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        orientationListener.enable()
         // TV build: look for a newer APK each time the app is opened, but never over a video
         if (supportFragmentManager.findFragmentById(R.id.fragment_container) !is PlayerFragment) {
             TvUpdateChecker(this).check()
@@ -228,11 +220,6 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean {
         onBackPressedDispatcher.onBackPressed()
         return true
-    }
-
-    override fun onStop() {
-        super.onStop()
-        orientationListener.disable()
     }
 
     override fun onDestroy() {

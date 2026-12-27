@@ -1,6 +1,5 @@
 package org.jellyfin.mobile.player.ui
 
-import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
@@ -10,11 +9,9 @@ import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
-import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import androidx.appcompat.app.AlertDialog
 import android.widget.Button
 import android.widget.ImageButton
@@ -58,9 +55,7 @@ import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.DEFAULT_CONTROLS_TIMEOUT_MS
-import org.jellyfin.mobile.utils.SmartOrientationListener
 import org.jellyfin.mobile.utils.blockWebViewFocus
-import org.jellyfin.mobile.utils.brightness
 import org.jellyfin.mobile.utils.extensions.getParcelableCompat
 import org.jellyfin.mobile.utils.extensions.isLandscape
 import org.jellyfin.mobile.utils.extensions.keepScreenOn
@@ -89,7 +84,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val playerControlsBinding: ExoPlayerControlViewBinding get() = _playerControlsBinding!!
     private val playerControlsView: View get() = playerControlsBinding.root
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
-    private val fullscreenSwitcher: ImageButton get() = playerControlsBinding.fullscreenSwitcher
     private var playerMenus: PlayerMenus? = null
     private var seekPill: SeekPill? = null
     private var liveBadge: View? = null
@@ -98,21 +92,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private var restoreWebViewFocus: () -> Unit = {}
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
-    lateinit var playerLockScreenHelper: PlayerLockScreenHelper
-    lateinit var playerGestureHelper: PlayerGestureHelper
 
     private val currentVideoStream: MediaStream?
         get() = viewModel.mediaSourceOrNull?.selectedVideoStream
-
-    /**
-     * Listener that watches the current device orientation.
-     * It makes sure that the orientation sensor can still be used (if enabled)
-     * after toggling the orientation through the fullscreen button.
-     *
-     * If the requestedOrientation was reset directly after setting it in the fullscreenSwitcher click handler,
-     * the orientation would get reverted before the user had any chance to rotate the device to the desired position.
-     */
-    private val orientationListener: OrientationEventListener by lazy { SmartOrientationListener(requireActivity()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,9 +138,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             if (mediaSource.selectedVideoStream?.isLandscape == false) {
                 // For portrait videos, immediately enable fullscreen
                 playerFullscreenHelper.enableFullscreen()
-            } else if (appPreferences.exoPlayerStartLandscapeVideoInLandscape) {
-                // Auto-switch to landscape for landscape videos if enabled
-                requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
 
             // Update title and player menus
@@ -262,13 +241,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 bottom = systemInsets.bottom,
             )
 
-            // Update fullscreen switcher icon
-            val fullscreenDrawable = when {
-                playerFullscreenHelper.isFullscreen -> R.drawable.ic_fullscreen_exit_white_32dp
-                else -> R.drawable.ic_fullscreen_enter_white_32dp
-            }
-            fullscreenSwitcher.setImageResource(fullscreenDrawable)
-
             insets
         }
 
@@ -286,9 +258,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         // Disable controller animations
         playerView.setControllerAnimationEnabled(false)
 
-        playerLockScreenHelper = PlayerLockScreenHelper(this, playerBinding, orientationListener)
-        playerGestureHelper = PlayerGestureHelper(this, playerBinding, playerLockScreenHelper)
-
         // TV build: keep the subtitles above the controls while they are shown
         playerView.setControllerVisibilityListener(
             PlayerView.ControllerVisibilityListener { visibility ->
@@ -296,11 +265,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 placeOverlays(visibility == View.VISIBLE)
             },
         )
-
-        // Handle fullscreen switcher
-        fullscreenSwitcher.setOnClickListener {
-            toggleFullscreen()
-        }
 
         showEndTime()
         setUpRemoteFocus()
@@ -380,11 +344,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        orientationListener.enable()
-    }
-
     override fun onResume() {
         super.onResume()
 
@@ -400,7 +359,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     /**
-     * Handle current orientation and update fullscreen state and switcher icon
+     * Handle current orientation and update fullscreen state
      */
     private fun updateFullscreenState(configuration: Configuration) {
         when {
@@ -416,28 +375,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     /**
-     * Toggle fullscreen.
-     *
-     * If playing a portrait video, this just hides the status and navigation bars.
-     * For landscape videos, additionally the screen gets rotated.
-     */
-    private fun toggleFullscreen() {
-        val videoTrack = currentVideoStream
-        if (videoTrack == null || videoTrack.isLandscape) {
-            val current = resources.configuration.orientation
-            requireActivity().requestedOrientation = when (current) {
-                Configuration.ORIENTATION_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            // No need to call playerFullscreenHelper in this case,
-            // since the configuration change triggers updateFullscreenState,
-            // which does it for us.
-        } else {
-            playerFullscreenHelper.toggleFullscreen()
-        }
-    }
-
-    /**
      * If true, the player controls will show indefinitely
      */
     fun suppressControllerAutoHide(suppress: Boolean) {
@@ -446,12 +383,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     fun isLandscape(configuration: Configuration = resources.configuration) =
         configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
-    fun onRewind() = viewModel.rewind()
-
-    fun onFastForward() = viewModel.fastForward()
-
-    fun onSeekByOffset(offsetMs: Long) = viewModel.seekByOffset(offsetMs)
 
     fun onPreviousChapter() = viewModel.previousChapter()
 
@@ -493,10 +424,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
      */
     fun onSpeedSelected(speed: Float): Boolean {
         return viewModel.setPlaybackSpeed(speed)
-    }
-
-    fun onPressSpeedUp(isPressing: Boolean): Boolean {
-        return viewModel.setPressSpeedUp(isPressing, Constants.HOLD_SPEEDUP_MULTIPLIER)
     }
 
     fun onDecoderSelected(type: DecoderType) {
@@ -716,13 +643,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             if (!isAdded) return@post
 
             updateFullscreenState(newConfig)
-            playerGestureHelper.handleConfiguration(newConfig)
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        orientationListener.disable()
     }
 
     /** TV build: rien la première seconde, puis le rond, puis au lancement une phrase après 5 s (voir [LoadingStages]) */
@@ -776,13 +697,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     override fun onDestroy() {
         super.onDestroy()
-        with(requireActivity()) {
-            // Reset screen orientation
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            playerFullscreenHelper.disableFullscreen()
-            // Reset screen brightness
-            window.brightness = BRIGHTNESS_OVERRIDE_NONE
-        }
+        playerFullscreenHelper.disableFullscreen()
     }
 
     fun setPlayerMenuHelper(menuHelper: PlayerMenuHelper) {

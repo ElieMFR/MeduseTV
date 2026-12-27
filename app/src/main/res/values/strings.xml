@@ -27,12 +27,6 @@
     <string name="no_server_found">No server found</string>
     <string name="button_use_different_server">Use a different server</string>
 
-    <string name="network_message">Do you want to allow the download to run over mobile data or roaming networks? Charges from your provider may apply. You can change this option later from settings.</string>
-    <string name="downloading">Downloading</string>
-    <string name="download_no_storage_permission">Cannot download files without storage permissions</string>
-
-    <string name="music_notification_channel">Jellyfin Music Player</string>
-    <string name="music_notification_channel_description">Used for music playback controls</string>
     <string name="notification_action_previous">Previous</string>
     <string name="notification_action_rewind">Rewind</string>
     <string name="notification_action_play">Play</string>
@@ -49,7 +43,6 @@
     <string name="player_loading_hint">Starting can take a few seconds</string>
     <string name="player_waiting_for_server">Starting is taking long, trying again…</string>
     <string name="playback_info_play_method">Play method: %s</string>
-    <string name="playback_info_transcoding">Transcoding: %b</string>
     <string name="playback_info_video_streams">Video streams</string>
     <string name="playback_info_audio_streams">Audio streams</string>
     <string name="playback_info_stream_unknown_title">Unknown title</string>
@@ -86,31 +79,17 @@
     <string name="menu_item_decoder">Decoder</string>
     <string name="menu_item_playback_info">Playback info</string>
 
-    <string name="external_player_invalid_play_method">Invalid play method.</string>
     <string name="external_player_not_supported_yet">Playback tracking not supported in selected external player yet. Contact developers to try to add support for it.</string>
     <string name="external_player_invalid_player">No valid external player selected. Playback tracking disabled.</string>
     <string name="external_player_unknown_error">Unknown error in external player. Playback tracking disabled.</string>
 
     <string name="activity_name_settings">Méduse TV settings</string>
-    <string name="pref_category_music_player">Music player</string>
-    <string name="pref_music_notification_always_dismissible_title">Dismissible player notification</string>
-    <string name="pref_music_notification_always_dismissible_summary_off">The notification can only be dismissed when playback is paused</string>
-    <string name="pref_music_notification_always_dismissible_summary_on">The notification can always be dismissed, even when playing media</string>
     <string name="pref_category_video_player">Video player</string>
     <string name="pref_video_player_type_title">Video player type</string>
-    <string name="video_player_web">Web player</string>
     <string name="video_player_integrated">Integrated player</string>
     <string name="video_player_external">External player</string>
-    <string name="video_player_web_description">The default HTML video player from the Web UI</string>
     <string name="video_player_native_description">Based on ExoPlayer, supports more video formats and codecs, and is more integrated into the OS</string>
     <string name="video_player_external_description">External video playback apps like MX Player and VLC</string>
-    <string name="pref_exoplayer_start_landscape_video_in_landscape">Start landscape mode videos in landscape orientation</string>
-    <string name="pref_exoplayer_allow_brightness_volume_gesture">Brightness and volume gestures</string>
-    <string name="pref_exoplayer_remember_brightness">Remember display brightness</string>
-    <string name="pref_exoplayer_allow_press_speed_up">Hold to speed up</string>
-    <string name="pref_exoplayer_allow_press_speed_up_summary">Touch and hold the screen to temporarily speed up playback</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture">Horizontal gestures</string>
-    <string name="pref_exoplayer_allow_horizontal_gesture_summary">Allow horizontal gesture control for video seeking</string>
     <string name="pref_exoplayer_direct_play_ass">Allow SSA/ASS subtitles in direct play</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Prevent transcoding and show subtitles with basic styling only. Advanced subtitle styling will not be available if enabled.</string>
     <string name="pref_exoplayer_network_buffer">Playback buffer size</string>
@@ -138,27 +117,7 @@
     <string name="pref_subtitle_style">Customize subtitle style</string>
     <string name="pref_subtitle_style_summary">You can change the subtitle style in the Android settings</string>
 
-    <string name="view_downloads">View downloads</string>
-    <string name="download_notifications_description">Download notifications</string>
-    <string name="failed_thumbnail">Failed to download thumbnail</string>
-    <string name="failed_information">Failed to retrieve media information</string>
-    <string name="failed_network_method_check">Please check your allowed download methods</string>
-    <string name="no">No</string>
-    <string name="thumbnail_desc">Thumbnail</string>
-    <string name="store_videos_in_internal_storage">Store videos in internal storage</string>
-    <string name="stored_videos_in_internal_storage_desc">Videos such as movies and TV shows will be stored in the app\'s internal storage. Allowing access from within the app.</string>
-    <string name="tv_show_desc">%1$s - S%2$dE%3$d</string>
-    <string name="downloading_desc">Downloading %1$d titles</string>
-    <string name="downloaded">Downloaded %1$s</string>
     <string name="special_episode">Special</string>
-    <plurals name="download_remove_title">
-        <item quantity="one">Remove download</item>
-        <item quantity="other">Remove downloads</item>
-    </plurals>
-    <plurals name="download_remove_description">
-        <item quantity="one">Do you want to remove \"%2$s\" from your downloads?</item>
-        <item quantity="other">Do you want to remove these %1$d downloads?</item>
-    </plurals>
     <string name="player_episodes">Episodes</string>
     <string name="player_episodes_unavailable">Unable to load the list</string>
     <string name="player_channels">Channels</string>

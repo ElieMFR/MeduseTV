@@ -67,7 +67,6 @@ class ActivityEventHandler {
                 if (!isWebUrl(event.uri)) return
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, event.uri.toUri())
-                    if (event.grantReadPermission) intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     startActivity(intent)
                 } catch (e: ActivityNotFoundException) {
                     Timber.e("openIntent: %s", e.message)

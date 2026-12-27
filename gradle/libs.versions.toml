@@ -45,7 +45,6 @@ jellyfin-sdk = "1.8.12"
 coil = "3.7.0"
 
 # Media
-androidx-media = "1.8.0"
 androidx-media3 = "1.11.2"
 jellyfin-androidx-media = "1.9.0+1"
 
@@ -60,8 +59,6 @@ slf4j-timber = "0.0.8"
 junit = "6.1.3"
 kotest = "6.3.0"
 mockk = "1.14.13"
-androidx-test-runner = "1.7.0"
-androidx-test-espresso = "3.7.0"
 
 [plugins]
 android-app = { id = "com.android.application", version.ref = "android-plugin" }
@@ -113,16 +110,13 @@ compose-animation = { group = "androidx.compose.animation", name = "animation", 
 compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "compose-foundation" }
 compose-material = { group = "androidx.compose.material", name = "material", version.ref = "compose-material" }
 compose-material-icons = { group = "androidx.compose.material", name = "material-icons-core", version.ref = "compose-material-icons" }
-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "compose-material-icons" }
 
 # Network
 jellyfin-sdk = { group = "org.jellyfin.sdk", name = "jellyfin-core", version.ref = "jellyfin-sdk" }
 coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
-coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 
 # Media
-androidx-media = { group = "androidx.media", name = "media", version.ref = "androidx-media" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "androidx-media3" }
 androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "androidx-media3" }
 androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "androidx-media3" }
@@ -143,10 +137,7 @@ junit-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.r
 junit-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engine", version.ref = "junit" }
 kotest-runner = { group = "io.kotest", name = "kotest-runner-junit5-jvm", version.ref = "kotest" }
 kotest-assertions = { group = "io.kotest", name = "kotest-assertions-core-jvm", version.ref = "kotest" }
-kotest-property = { group = "io.kotest", name = "kotest-property-jvm", version.ref = "kotest" }
 mockk = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
-androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test-runner" }
-androidx-test-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidx-test-espresso" }
 
 # Detekt plugins
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
@@ -154,7 +145,7 @@ detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-form
 [bundles]
 coroutines = ["coroutines-core", "coroutines-android"]
 koin = ["koin", "koin-compose"]
-coil = ["coil", "coil-network", "coil-compose"]
+coil = ["coil", "coil-network"]
 androidx-lifecycle = [
     "androidx-lifecycle-viewmodel",
     "androidx-lifecycle-livedata",
@@ -169,7 +160,6 @@ compose = [
     "compose-animation",
     "compose-material",
     "compose-material-icons",
-    "compose-material-icons-extended",
 ]
 androidx-media3 = [
     "androidx-media3-common",
@@ -180,5 +170,4 @@ androidx-media3 = [
     "jellyfin-androidx-media3-ffmpeg-decoder",
 ]
 androidx-room = ["androidx-room-runtime"]
-kotest = ["kotest-runner", "kotest-assertions", "kotest-property"]
-androidx-test = ["androidx-test-runner", "androidx-test-espresso"]
+kotest = ["kotest-runner", "kotest-assertions"]

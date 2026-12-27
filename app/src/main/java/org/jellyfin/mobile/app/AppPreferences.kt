@@ -2,7 +2,6 @@ package org.jellyfin.mobile.app
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import androidx.core.content.edit
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentAction
 import org.jellyfin.mobile.player.mediasegments.toMediaSegmentActionsString
@@ -73,36 +72,10 @@ class AppPreferences(context: Context) {
         get() = sharedPreferences.getString(Constants.PREF_REFUSED_VIDEO_LEVELS, "")!!
         set(value) = sharedPreferences.edit { putString(Constants.PREF_REFUSED_VIDEO_LEVELS, value) }
 
-    val musicNotificationAlwaysDismissible: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE, false)
-
     @VideoPlayerType
     val videoPlayerType: String
         // TV build: the integrated player by default, the web player drops frames on TV boxes
         get() = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, VideoPlayerType.EXO_PLAYER)!!
-
-    val exoPlayerStartLandscapeVideoInLandscape: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE, false)
-
-    val exoPlayerAllowSwipeGestures: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_ALLOW_SWIPE_GESTURES, true)
-
-    val exoPlayerAllowPressSpeedUp: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_ALLOW_PRESS_SPEED_UP, true)
-
-    val exoPlayerRememberBrightness: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_REMEMBER_BRIGHTNESS, false)
-
-    var exoPlayerBrightness: Float
-        get() = sharedPreferences.getFloat(Constants.PREF_EXOPLAYER_BRIGHTNESS, BRIGHTNESS_OVERRIDE_NONE)
-        set(value) {
-            sharedPreferences.edit {
-                putFloat(Constants.PREF_EXOPLAYER_BRIGHTNESS, value)
-            }
-        }
-
-    val exoPlayerAllowHorizontalGesture: Boolean
-        get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_ALLOW_HORIZONTAL_GESTURE, true)
 
     val exoPlayerDirectPlayAss: Boolean
         // TV build: on by default, burning ASS subtitles into the picture makes the server transcode and 4K stalls

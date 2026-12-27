@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.webkit.WebView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -25,14 +24,12 @@ import de.Maxr1998.modernpreferences.helpers.onClick
 import de.Maxr1998.modernpreferences.helpers.pref
 import de.Maxr1998.modernpreferences.helpers.screen
 import de.Maxr1998.modernpreferences.helpers.singleChoice
-import de.Maxr1998.modernpreferences.preferences.CheckBoxPreference
 import de.Maxr1998.modernpreferences.preferences.choice.SelectionItem
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.databinding.FragmentSettingsBinding
 import org.jellyfin.mobile.update.TvUpdateChecker
-import org.jellyfin.mobile.utils.AndroidVersion
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.applyWindowInsetsAsMargins
@@ -48,11 +45,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     private val appPreferences: AppPreferences by inject()
 
     private val settingsAdapter: PreferencesAdapter by lazy { PreferencesAdapter(buildSettingsScreen()) }
-    private lateinit var startLandscapeVideoInLandscapePreference: CheckBoxPreference
-    private lateinit var swipeGesturesPreference: CheckBoxPreference
-    private lateinit var pressSpeedUpPreference: CheckBoxPreference
-    private lateinit var rememberBrightnessPreference: Preference
-    private lateinit var horizontalGesturePreference: Preference
     private lateinit var directPlayAssPreference: Preference
     private lateinit var networkBufferPreference: Preference
     private lateinit var externalPlayerChoicePreference: Preference
@@ -87,18 +79,16 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         }
         binding.recyclerView.adapter = settingsAdapter
         // TV build: highlight the row focused with the remote
-        if (AndroidVersion.isAtLeastM) {
-            binding.recyclerView.addOnChildAttachStateChangeListener(
-                object : RecyclerView.OnChildAttachStateChangeListener {
-                    override fun onChildViewAttachedToWindow(view: View) {
-                        if (view.isClickable) view.isFocusable = true
-                        view.foreground = ContextCompat.getDrawable(view.context, R.drawable.tv_focus_highlight)
-                    }
+        binding.recyclerView.addOnChildAttachStateChangeListener(
+            object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(view: View) {
+                    if (view.isClickable) view.isFocusable = true
+                    view.foreground = ContextCompat.getDrawable(view.context, R.drawable.tv_focus_highlight)
+                }
 
-                    override fun onChildViewDetachedFromWindow(view: View) = Unit
-                },
-            )
-        }
+                override fun onChildViewDetachedFromWindow(view: View) = Unit
+            },
+        )
         // TV build: take the remote focus away from the WebView kept behind this screen
         restoreWebViewFocus = requireActivity().blockWebViewFocus()
         binding.recyclerView.post {
@@ -150,16 +140,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 }
             }
         }
-        categoryHeader(PREF_CATEGORY_MUSIC_PLAYER) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_category_music_player
-        }
-        checkBox(Constants.PREF_MUSIC_NOTIFICATION_ALWAYS_DISMISSIBLE) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_music_notification_always_dismissible_title
-            summaryRes = R.string.pref_music_notification_always_dismissible_summary_off
-            summaryOnRes = R.string.pref_music_notification_always_dismissible_summary_on
-        }
         categoryHeader(PREF_CATEGORY_VIDEO_PLAYER) {
             titleRes = R.string.pref_category_video_player
         }
@@ -180,53 +160,12 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             titleRes = R.string.pref_video_player_type_title
             initialSelection = VideoPlayerType.EXO_PLAYER
             defaultOnSelectionChange { selection ->
-                startLandscapeVideoInLandscapePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                swipeGesturesPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                rememberBrightnessPreference.enabled = selection == VideoPlayerType.EXO_PLAYER && swipeGesturesPreference.checked
-                pressSpeedUpPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                horizontalGesturePreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 directPlayAssPreference.requestRebind()
                 networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
                 networkBufferPreference.requestRebind()
                 externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
             }
-        }
-        startLandscapeVideoInLandscapePreference = checkBox(Constants.PREF_EXOPLAYER_START_LANDSCAPE_VIDEO_IN_LANDSCAPE) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_exoplayer_start_landscape_video_in_landscape
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
-        }
-        swipeGesturesPreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_SWIPE_GESTURES) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_exoplayer_allow_brightness_volume_gesture
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
-            defaultValue = true
-            defaultOnCheckedChange { checked ->
-                rememberBrightnessPreference.enabled = checked
-            }
-        }
-        rememberBrightnessPreference = checkBox(Constants.PREF_EXOPLAYER_REMEMBER_BRIGHTNESS) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_exoplayer_remember_brightness
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER && appPreferences.exoPlayerAllowSwipeGestures
-            defaultOnCheckedChange { checked ->
-                if (!checked) appPreferences.exoPlayerBrightness = BRIGHTNESS_OVERRIDE_NONE
-            }
-        }
-        pressSpeedUpPreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_PRESS_SPEED_UP) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_exoplayer_allow_press_speed_up
-            summaryRes = R.string.pref_exoplayer_allow_press_speed_up_summary
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
-            defaultValue = true
-        }
-        horizontalGesturePreference = checkBox(Constants.PREF_EXOPLAYER_ALLOW_HORIZONTAL_GESTURE) {
-            visible = false // TV build: phone only (notification, touch gestures, downloads)
-            titleRes = R.string.pref_exoplayer_allow_horizontal_gesture
-            summaryRes = R.string.pref_exoplayer_allow_horizontal_gesture_summary
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
-            defaultValue = true
         }
         directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
             titleRes = R.string.pref_exoplayer_direct_play_ass
@@ -326,7 +265,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     }
 
     companion object {
-        const val PREF_CATEGORY_MUSIC_PLAYER = "pref_category_music"
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
         const val PREF_TV_UPDATE = "pref_tv_update"
         const val PREF_CATEGORY_TV_PLUGINS = "pref_category_tv_plugins"

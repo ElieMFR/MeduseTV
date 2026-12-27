@@ -13,14 +13,14 @@ class PlayerTvButtonsTest {
     private fun view(id: String) = layout.split('<').single { "android:id=\"@+id/$id\"" in it }.substringBefore('>')
 
     @Test
-    fun `cadenas et plein ecran masques`() {
-        view("lock_screen_button") shouldContain "android:visibility=\"gone\""
-        view("fullscreen_switcher") shouldContain "android:visibility=\"gone\""
+    fun `cadenas et plein ecran absents`() {
+        layout shouldNotContain "@+id/lock_screen_button\""
+        layout shouldNotContain "@+id/fullscreen_switcher\""
     }
 
-    // Modèle A : la rangée commence par Précédent, ancré au bord, et plus au cadenas masqué
+    // Modèle A : la rangée commence par Précédent, ancré au bord
     @Test
-    fun `le premier bouton garde sa marge sans dependre du cadenas`() {
+    fun `le premier bouton garde sa marge au bord`() {
         view("previous_button") shouldContain "app:layout_constraintStart_toStartOf=\"parent\""
         view("previous_button") shouldContain "android:layout_marginStart=\"@dimen/player_row_margin\""
     }

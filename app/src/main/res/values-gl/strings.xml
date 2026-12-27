@@ -18,12 +18,9 @@
     <string name="connect_button_text">Conectar</string>
     <string name="available_servers_title">Servidores dispoñibles</string>
     <string name="button_use_different_server">Usar un servidor diferente</string>
-    <string name="wifi_only">Só WiFI</string>
-    <string name="downloading">Descargando</string>
     <string name="notification_action_previous">Anterior</string>
     <string name="notification_action_play">Reproducir</string>
     <string name="notification_action_pause">Pausa</string>
     <string name="notification_action_next">Seguinte</string>
-    <string name="no">Non</string>
     <string name="skip_media_segment">Saltar</string>
 </resources>

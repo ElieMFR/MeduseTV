@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pref_download_location">下載位置</string>
-    <string name="pref_category_downloads">下載</string>
     <string name="external_player_system_default_description">讓系統自動選擇，某些播放器可能不完全相容。</string>
     <string name="external_player_system_default">系統預設</string>
     <string name="external_player_vlc_player_description">免費且開源的跨平臺多媒體播放器，可播放大多數的多媒體檔案。</string>
@@ -12,16 +10,12 @@
     <string name="external_player_mx_player_free">MX 播放器 (免費版)</string>
     <string name="external_player_mx_player_free_description">強大的影片播放器，支援進階的硬體加速及字幕。</string>
     <string name="external_player_mpv">MPV 播放器</string>
-    <string name="pref_exoplayer_allow_brightness_volume_gesture">亮度及音量調整手勢</string>
     <string name="video_player_external_description">像是 MX Player 和 VLC 的外部影片播放器</string>
     <string name="video_player_native_description">基於 ExoPlayer，支援更多的影片格式和編碼，且與系統更契合</string>
     <string name="video_player_external">外部播放器</string>
-    <string name="video_player_web">網頁播放器</string>
     <string name="pref_video_player_type_title">影片播放器類型</string>
     <string name="pref_category_video_player">影片播放器</string>
-    <string name="pref_category_music_player">音樂播放器</string>
     <string name="activity_name_settings">Jellyfin 設定</string>
-    <string name="external_player_invalid_play_method">無效的播放方式。</string>
     <string name="playback_info_and_x_more">...還有 %d 個</string>
     <string name="playback_info_play_method">播放方式：%s</string>
     <string name="menu_item_none">無</string>
@@ -32,14 +26,6 @@
     <string name="notification_action_play">播放</string>
     <string name="notification_action_rewind">倒帶</string>
     <string name="notification_action_previous">上一首</string>
-    <string name="music_notification_channel_description">用於控制音樂播放</string>
-    <string name="music_notification_channel">Jellyfin 音樂播放器</string>
-    <string name="download_no_storage_permission">因沒有儲存權限而無法下載檔案</string>
-    <string name="downloading">下載中</string>
-    <string name="mobile_data_and_roaming">行動數據或漫遊</string>
-    <string name="mobile_data">行動數據</string>
-    <string name="wifi_only">僅使用 Wifi</string>
-    <string name="network_message">您要允許使用行動數據或漫遊網路下載嗎？您的網路提供商可能會收取費用。您可以稍後在設定中更改此選項。</string>
     <string name="available_servers_title">可用的伺服器</string>
     <string name="choose_server_button_text">選擇伺服器</string>
     <string name="connect_button_text">連接</string>
@@ -49,23 +35,16 @@
         <item quantity="other">嘗試了輸入%d種可能後，都失敗了。</item>
     </plurals>
     <string name="external_player_not_supported_yet">您選取的外部播放器尚未支援播放追蹤。請聯絡開發者以增加對其的支援。</string>
-    <string name="pref_music_notification_always_dismissible_title">可滑動關閉的播放器通知</string>
     <string name="external_player_app">外部播放器</string>
-    <string name="pref_exoplayer_remember_brightness">記住顯示亮度</string>
-    <string name="video_player_web_description">Web UI中預設的HTML影片播放器</string>
     <string name="video_player_integrated">內建的播放器</string>
-    <string name="pref_music_notification_always_dismissible_summary_on">此通知就算在播放媒體時也可以關閉</string>
-    <string name="pref_music_notification_always_dismissible_summary_off">只有在暫停播放時才能關閉此通知</string>
     <string name="external_player_unknown_error">在外部播放器發生未知錯誤。 播放追蹤已停用。</string>
     <string name="external_player_invalid_player">尚未選取有效的外部播放器。已停用播放追蹤。</string>
     <string name="playback_info_stream_unknown_title">未知的標題</string>
     <string name="playback_info_audio_streams">音訊串流</string>
     <string name="playback_info_video_streams">影片串流</string>
-    <string name="playback_info_transcoding">轉檔進度：%b</string>
     <string name="player_error_unsupported_content">媒體無法在此裝置上播放</string>
     <string name="player_error_network_failure">無法從伺服器載入媒體資訊</string>
     <string name="player_error_invalid_play_options">無法解析播放資訊</string>
-    <string name="network_title">允許的網路類型</string>
     <string name="connection_error_unsupported_version_or_product">不受支援的版本或產品</string>
     <string name="connection_error_unable_to_reach_sever">無法連線至伺服器</string>
     <string name="connection_error_cannot_connect">無法建立連線。
@@ -83,7 +62,6 @@
     <string name="dialog_web_view_not_supported">不支援WebView</string>
     <string name="button_use_different_server">使用不同的伺服器</string>
     <string name="menu_item_auto">自動</string>
-    <string name="pref_exoplayer_start_landscape_video_in_landscape">在播放橫向影片時進入橫向模式</string>
     <string name="player_error_unspecific_exception">播放器發生了錯誤</string>
     <string name="menu_item_hardware_decoding">硬體解碼</string>
     <string name="menu_item_software_decoding">軟體解碼</string>
@@ -91,26 +69,7 @@
     <string name="pref_exoplayer_direct_play_ass_summary">防止轉碼並僅顯示具有基本樣式的字幕。 如果啟用，進階字幕樣式將無法使用。</string>
     <string name="pref_subtitle_style">自定義字幕樣式</string>
     <string name="pref_subtitle_style_summary">您可以在Android設定中更改字幕樣式</string>
-    <string name="wifi_only_summary">媒體將僅通過WiFi下載。</string>
-    <string name="mobile_data_summary">媒體將通過WiFi和移動網絡下載。</string>
-    <string name="mobile_data_and_roaming_summary">媒體將通過WiFi、移動網絡和漫遊服務下載。</string>
     <string name="external_player_mpvkt_description">一款基於 mpv-android 的媒體播放器，旨在提供比原始版本更好的使用者介面。</string>
-    <string name="view_downloads">查看下載</string>
-    <string name="downloads">下載</string>
-    <string name="download_notifications_description">下載通知</string>
-    <string name="failed_information">無法取得媒體資訊</string>
-    <string name="failed_network_method_check">請檢查您允許的下載方式</string>
-    <string name="yes">是</string>
-    <string name="thumbnail_desc">縮圖</string>
-    <string name="downloading_desc">正在下載%1$d個標題</string>
-    <string name="downloaded">%1$s已下載</string>
-    <string name="pref_exoplayer_allow_press_speed_up_summary">長按螢幕可暫時加快播放速度</string>
-    <string name="pref_exoplayer_allow_press_speed_up">按住即可加速</string>
-    <string name="failed_thumbnail">下載縮圖失敗</string>
-    <string name="store_videos_in_internal_storage">將影片儲存到內部儲存空間</string>
-    <string name="stored_videos_in_internal_storage_desc">電影和電視節目等影片將儲存到應用程式的內部儲存空間，並允許從應用程式內部存取。</string>
-    <string name="tv_show_desc">%1$s - S%2$dE%3$d</string>
     <string name="skip_media_segment">跳過</string>
     <string name="external_player_mpvkt">mpvKt 播放器</string>
-    <string name="no">否</string>
 </resources>

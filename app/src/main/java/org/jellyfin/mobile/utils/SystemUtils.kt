@@ -1,18 +1,13 @@
 package org.jellyfin.mobile.utils
 
-import android.app.Activity
 import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.provider.Settings
-import android.provider.Settings.System.ACCELEROMETER_ROTATION
 import androidx.core.content.getSystemService
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.settings.ExternalPlayerPackage
-
-fun Activity.isAutoRotateOn() = Settings.System.getInt(contentResolver, ACCELEROMETER_ROTATION, 0) == 1
 
 fun PackageManager.isPackageInstalled(@ExternalPlayerPackage packageName: String) = try {
     packageName.isNotEmpty() && getApplicationInfo(packageName, 0).enabled

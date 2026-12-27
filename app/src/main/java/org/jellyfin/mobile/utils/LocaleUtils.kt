@@ -52,6 +52,5 @@ private fun Context.setLocale(localeString: String?): Boolean {
     return true
 }
 
-@Suppress("DEPRECATION")
 private val Configuration.primaryLocale: Locale
-    get() = if (AndroidVersion.isAtLeastN) locales[0] else locale
+    get() = locales[0]

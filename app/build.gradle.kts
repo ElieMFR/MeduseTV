@@ -43,7 +43,6 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionName = project.getVersionName()
         versionCode = tvVersionCode(versionName!!)
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         // Version TV : les box Android TV sont en ARM, les bibliothèques pour processeurs de PC sont inutiles
         ndk {
@@ -91,11 +90,9 @@ android {
     productFlavors {
         register("libre") {
             dimension = "variant"
-            buildConfigField("boolean", "IS_PROPRIETARY", "false")
         }
         register("proprietary") {
             dimension = "variant"
-            buildConfigField("boolean", "IS_PROPRIETARY", "true")
             isDefault = true
         }
     }
@@ -185,7 +182,6 @@ dependencies {
     implementation(libs.bundles.coil)
 
     // Media
-    implementation(libs.androidx.media)
     implementation(libs.bundles.androidx.media3)
 
     // Room
@@ -201,7 +197,6 @@ dependencies {
     testRuntimeOnly(libs.junit.engine)
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.mockk)
-    androidTestImplementation(libs.bundles.androidx.test)
 
     // Formatting rules for detekt
     detektPlugins(libs.detekt.formatting)

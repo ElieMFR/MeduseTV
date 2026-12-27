@@ -334,30 +334,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         tools:text="Sous-titres : Français" />
 
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/lock_screen_button"
-        android:layout_width="@dimen/player_button_size"
-        android:layout_height="@dimen/player_button_size"
-        android:background="@drawable/player_button_background"
-        android:padding="@dimen/player_button_padding"
-        android:src="@drawable/ic_screen_lock_white_24dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:tint="@color/player_button_content" />
-
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/fullscreen_switcher"
-        android:layout_width="@dimen/player_button_size"
-        android:layout_height="@dimen/player_button_size"
-        android:background="@drawable/player_button_background"
-        android:padding="@dimen/player_button_padding"
-        android:src="@drawable/ic_fullscreen_enter_white_32dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:tint="@color/player_button_content" />
-
     <FrameLayout
         android:id="@+id/trickplay_container"
         android:layout_width="wrap_content"

@@ -315,11 +315,9 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                     }
                 }
             }
-            if (AndroidVersion.isAtLeastN) {
-                setPositiveButton(R.string.dialog_button_open_settings) { _, _ ->
-                    requireContext().openWebViewSettings()
-                    requireActivity().finishAfterTransition()
-                }
+            setPositiveButton(R.string.dialog_button_open_settings) { _, _ ->
+                requireContext().openWebViewSettings()
+                requireActivity().finishAfterTransition()
             }
             setNeutralButton(R.string.dialog_button_ignore) { _, _ ->
                 appPreferences.ignoreWebViewChecks = true

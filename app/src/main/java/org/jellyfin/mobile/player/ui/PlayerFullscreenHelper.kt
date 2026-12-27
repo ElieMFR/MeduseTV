@@ -35,8 +35,4 @@ class PlayerFullscreenHelper(private val window: Window) {
     fun disableFullscreen() {
         windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
     }
-
-    fun toggleFullscreen() {
-        if (isFullscreen) disableFullscreen() else enableFullscreen()
-    }
 }
