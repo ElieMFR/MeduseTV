@@ -7,15 +7,15 @@ import org.jellyfin.mobile.player.PlayerViewModel
 @SuppressLint("MissingOnPlayFromSearch")
 class PlayerMediaSessionCallback(private val viewModel: PlayerViewModel) : MediaSession.Callback() {
     override fun onPlay() {
-        viewModel.play()
+        viewModel.userPlay()
     }
 
     override fun onPause() {
-        viewModel.pause()
+        viewModel.userPause()
     }
 
     override fun onSeekTo(pos: Long) {
-        viewModel.playerOrNull?.seekTo(pos)
+        viewModel.userSeekTo(pos)
     }
 
     override fun onRewind() {

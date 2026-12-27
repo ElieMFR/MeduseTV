@@ -13,6 +13,9 @@ class WebappFunctionChannel {
 
     fun call(action: String) = internalChannel.trySend(action).isSuccess
 
+    /** Attend que la page soit prête à recevoir : rien ne se perd quand plusieurs appels se suivent. */
+    suspend fun send(action: String) = internalChannel.send(action)
+
     // Web component helpers
     fun callPlaybackManagerAction(action: String) = call("$PLAYBACK_MANAGER.$action();")
     fun setVolume(volume: Int) = call(

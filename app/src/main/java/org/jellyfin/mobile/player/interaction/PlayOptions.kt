@@ -23,6 +23,8 @@ data class PlayOptions(
     val startPosition: Duration?,
     val audioStreamIndex: Int?,
     val subtitleStreamIndex: Int?,
+    /** TV build: lecture en groupe (SyncPlay), numéro donné par la page. Null hors groupe. */
+    val syncPlayId: Int? = null,
 ) : Parcelable {
     companion object {
         fun fromJson(json: String): PlayOptions? = try {
@@ -34,6 +36,7 @@ data class PlayOptions(
                 startPosition = (jsonObject["startPositionTicks"]?.jsonPrimitive?.longOrNull?.takeIf { it > 0 })?.ticks,
                 audioStreamIndex = jsonObject["audioStreamIndex"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
                 subtitleStreamIndex = jsonObject["subtitleStreamIndex"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
+                syncPlayId = jsonObject["syncPlayId"]?.jsonPrimitive?.intOrNull,
             )
         } catch (e: Exception) {
             Timber.e(e, "Failed to parse playback options: %s", json)

@@ -56,6 +56,11 @@ class NativePlayer(
     }
 
     @JavascriptInterface
+    fun setPlaybackRate(rate: Float) {
+        playerEventChannel.trySend(PlayerEvent.SetPlaybackRate(rate))
+    }
+
+    @JavascriptInterface
     fun setVolume(volume: Int) {
         playerEventChannel.trySend(PlayerEvent.SetVolume(volume))
     }

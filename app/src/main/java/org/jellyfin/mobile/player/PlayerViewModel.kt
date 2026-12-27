@@ -74,6 +74,7 @@ import org.jellyfin.mobile.utils.getVolumeLevelPercent
 import org.jellyfin.mobile.utils.getVolumeRange
 import org.jellyfin.mobile.utils.logTracks
 import org.jellyfin.mobile.utils.seekToOffset
+import org.jellyfin.mobile.webapp.WebappFunctionChannel
 import org.jellyfin.mobile.utils.setPlaybackState
 import org.jellyfin.mobile.utils.toMediaMetadata
 import org.jellyfin.sdk.api.client.ApiClient
@@ -205,6 +206,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     val playerOrNull: ExoPlayer? get() = _player.value
 
     private val playerEventChannel: Channel<PlayerEvent> by inject(named(PLAYER_EVENT_CHANNEL))
+    private val webappFunctionChannel: WebappFunctionChannel by inject()
+
+    // TV build: null hors d'un groupe SyncPlay, rien ne change alors
+    private var syncPlay: SyncPlayBridge? = null
+
+    /** TV build: le lecteur vu par les commandes de l'utilisateur ; en groupe, elles passent par la page. */
+    val userPlayer: Player? get() = playerOrNull?.let { player -> syncPlay?.wrap(player) ?: player }
 
     private val _serverMessage = MutableLiveData<ServerMessage?>()
 
@@ -276,19 +284,18 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             }
         }
 
-        // TV build: the server addresses its messages to the session of this player, so the player listens itself
-        viewModelScope.launch {
-            apiClient.webSocket.subscribe(GeneralCommandMessage::class)
-                .catch { Timber.w(it, "Server messages unavailable") }
-                .collect { ServerMessage.from(it.data)?.let { message -> _serverMessage.value = message } }
-        }
-
         // Subscribe to player events from webapp
+        // Ordres restés sans lecteur pour les recevoir : ils ne concernent pas celui-ci
+        do {
+            val stale = playerEventChannel.tryReceive()
+        } while (stale.isSuccess)
         viewModelScope.launch {
             for (event in playerEventChannel) {
                 when (event) {
-                    PlayerEvent.Pause -> mediaSessionCallback.onPause()
-                    PlayerEvent.Resume -> mediaSessionCallback.onPlay()
+                    // Ordres de la page : appliqués ici, sans repasser par elle
+                    PlayerEvent.Pause -> pause()
+                    PlayerEvent.Resume -> play()
+                    is PlayerEvent.SetPlaybackRate -> setPlaybackSpeed(event.rate)
                     PlayerEvent.Stop, PlayerEvent.Destroy -> mediaSessionCallback.onStop()
                     is PlayerEvent.Seek -> playerOrNull?.seekTo(event.duration.inWholeMilliseconds)
                     is PlayerEvent.SetVolume -> {
@@ -297,6 +304,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * TV build: à appeler avant de charger la vidéo. En groupe le lecteur parle à la page et n'ouvre pas sa propre
+     * liaison avec le serveur, qui recevrait à sa place les ordres du groupe.
+     */
+    fun startSession(syncPlayId: Int?) {
+        if (syncPlayId != null) {
+            syncPlay = SyncPlayBridge(webappFunctionChannel, syncPlayId)
+            return
+        }
+        // The server addresses its messages to the session of this player, so the player listens itself
+        viewModelScope.launch {
+            apiClient.webSocket.subscribe(GeneralCommandMessage::class)
+                .catch { Timber.w(it, "Server messages unavailable") }
+                .collect { ServerMessage.from(it.data)?.let { message -> _serverMessage.value = message } }
         }
     }
 
@@ -376,6 +400,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
      */
     private fun releasePlayer() {
         endServerWait()
+        syncPlay?.close(playerOrNull?.currentPosition ?: 0)
         notificationHelper.dismissNotification()
         mediaSession.isActive = false
         mediaSession.release()
@@ -389,6 +414,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     fun load(jellyfinMediaSource: JellyfinMediaSource, exoMediaSource: MediaSource, playWhenReady: Boolean) {
         val player = playerOrNull ?: return
 
+        // Ici et non à la création : le lecteur recréé (décodeur) est repris à son chargement
+        syncPlay?.attach(player)
         player.setMediaSource(exoMediaSource)
         player.prepare()
 
@@ -723,6 +750,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     private fun addSkipAction(mediaSegment: MediaSegmentDto) {
+        // TV build: en groupe, un saut automatique local décalerait cet appareil des autres
+        if (syncPlay != null) return
         val player = playerOrNull ?: return
 
         player
@@ -746,6 +775,18 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         playerOrNull?.pause()
     }
 
+    fun userPlay() {
+        userPlayer?.play()
+    }
+
+    fun userPause() {
+        userPlayer?.pause()
+    }
+
+    fun userSeekTo(positionMs: Long) {
+        userPlayer?.seekTo(positionMs)
+    }
+
     val skipBackMs: Long get() = displayPreferences.skipBackLength
     val skipForwardMs: Long get() = displayPreferences.skipForwardLength
 
@@ -761,11 +802,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     suspend fun loadUnseenNotifications(): Int? = apiClient.unseenNotifications()
 
     fun rewind() {
-        playerOrNull?.seekToOffset(displayPreferences.skipBackLength.unaryMinus())
+        userPlayer?.seekToOffset(displayPreferences.skipBackLength.unaryMinus())
     }
 
     fun fastForward() {
-        playerOrNull?.seekToOffset(displayPreferences.skipForwardLength)
+        userPlayer?.seekToOffset(displayPreferences.skipForwardLength)
     }
 
     private fun getCurrentChapterStartPosition(chapters: List<ChapterInfo>, playbackPosition: Duration): Duration? {
@@ -794,7 +835,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             skipToPrevious()
         } else {
             val seekToPosition = getCurrentChapterStartPosition(chapters, playbackPosition) ?: return
-            playerOrNull?.seekTo(seekToPosition.inWholeMilliseconds)
+            userSeekTo(seekToPosition.inWholeMilliseconds)
         }
     }
 
@@ -806,7 +847,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         if (playbackPosition == Duration.INFINITE) {
             skipToNext()
         } else {
-            playerOrNull?.seekTo(playbackPosition.inWholeMilliseconds)
+            userSeekTo(playbackPosition.inWholeMilliseconds)
         }
     }
 
@@ -818,7 +859,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         val player = playerOrNull ?: return
         // TV build: « précédent » change tout de suite de chaîne ou de programme
         val zaps = queueManager.zapKind != null && queueManager.hasPrevious()
+        val group = syncPlay
         when {
+            group != null && (zaps || player.currentPosition <= Constants.MAX_SKIP_TO_PREV_MS) -> group.previous()
             // Skip to previous element
             zaps || player.currentPosition <= Constants.MAX_SKIP_TO_PREV_MS -> viewModelScope.launch {
                 pause()
@@ -833,12 +876,16 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 }
             }
             // Rewind to start of track if not at the start already
-            else -> player.seekTo(0)
+            else -> userSeekTo(0)
         }
     }
 
     /** TV build: play an episode chosen in the list, the position of the one being left is saved first. */
     fun playEpisode(episode: BaseItemDto, season: List<BaseItemDto>) {
+        syncPlay?.let { group ->
+            group.playEpisodes(season.map { it.id }.dropWhile { it != episode.id })
+            return
+        }
         viewModelScope.launch {
             val left = mediaSourceOrNull
             val state = getStateAndPause() ?: return@launch
@@ -857,6 +904,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         when {
             // TV build: « suivant » demandé tout à la fin : la vidéo quittée se termine pendant le chargement
             queueManager.switchingItem -> Unit
+            // En groupe, la page demande la suite ou ferme le lecteur
+            syncPlay != null && !isLiveChannel(queueManager.getCurrentMediaSourceOrNull()?.item) -> Unit
             // Une chaîne ne se finit pas : son flux s'est arrêté, le lecteur reste et le dit
             isLiveChannel(queueManager.getCurrentMediaSourceOrNull()?.item) -> onChannelLost()
             _askStillWatching.value == true -> Unit
@@ -903,6 +952,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     fun skipToNext() {
+        syncPlay?.let { group ->
+            group.next()
+            return
+        }
         viewModelScope.launch {
             val left = mediaSourceOrNull
             val position = playerOrNull?.currentPosition ?: return@launch
@@ -911,9 +964,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     fun skipMediaSegment(mediaSegmentDto: MediaSegmentDto?) {
-        val player = playerOrNull ?: return
         val mediaSegment = mediaSegmentDto ?: return
-        player.seekTo(mediaSegment.end.inWholeMilliseconds + 1)
+        userSeekTo(mediaSegment.end.inWholeMilliseconds + 1)
     }
 
     fun getStateAndPause(): PlayState? {

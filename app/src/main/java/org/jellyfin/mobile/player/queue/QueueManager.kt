@@ -105,6 +105,7 @@ class QueueManager(
         preferences: PlayerWebPreferences? = null,
         chosenBitrate: Int? = null,
     ): PlayerException? {
+        viewModel.startSession(playOptions.syncPlayId)
         currentQueue = playOptions.ids
         currentQueueIndex = playOptions.startIndex
         zapKind = null
@@ -131,7 +132,12 @@ class QueueManager(
             itemId = itemId,
             mediaSourceId = playOptions.mediaSourceId,
             maxStreamingBitrate = maxStreamingBitrate,
-            startTime = resumePosition(playOptions.startPosition),
+            // TV build: en groupe la position est celle du groupe, sans recul de reprise
+            startTime = if (playOptions.syncPlayId == null) {
+                resumePosition(playOptions.startPosition)
+            } else {
+                playOptions.startPosition
+            },
             audioStreamIndex = playOptions.audioStreamIndex,
             subtitleStreamIndex = playOptions.subtitleStreamIndex,
             playWhenReady = true,

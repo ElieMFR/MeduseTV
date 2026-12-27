@@ -52,7 +52,8 @@ val applicationModule = module {
     single { OkHttpClient() }
     single { ImageLoader(androidApplication()) }
     single { RemoteVolumeProvider(get()) }
-    single(named(PLAYER_EVENT_CHANNEL)) { Channel<PlayerEvent>() }
+    // TV build: avec réserve, sinon de deux ordres à la suite (reprise puis saut en groupe) le second se perd
+    single(named(PLAYER_EVENT_CHANNEL)) { Channel<PlayerEvent>(Channel.BUFFERED) }
 
     // Controllers
     single { ApiClientController(get(), get(), get(), get(), get()) }

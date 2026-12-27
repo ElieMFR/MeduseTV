@@ -32,8 +32,8 @@ class PlayerNotificationHelper(private val viewModel: PlayerViewModel) {
     private val notificationActionReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Constants.ACTION_PLAY -> viewModel.play()
-                Constants.ACTION_PAUSE -> viewModel.pause()
+                Constants.ACTION_PLAY -> viewModel.userPlay()
+                Constants.ACTION_PAUSE -> viewModel.userPause()
                 Constants.ACTION_REWIND -> viewModel.rewind()
                 Constants.ACTION_FAST_FORWARD -> viewModel.fastForward()
                 Constants.ACTION_PREVIOUS -> viewModel.skipToPrevious()

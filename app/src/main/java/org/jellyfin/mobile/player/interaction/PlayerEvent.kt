@@ -9,4 +9,5 @@ sealed class PlayerEvent {
     object Destroy : PlayerEvent()
     data class Seek(val duration: Duration) : PlayerEvent()
     data class SetVolume(val volume: Int) : PlayerEvent()
+    data class SetPlaybackRate(val rate: Float) : PlayerEvent()
 }

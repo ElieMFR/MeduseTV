@@ -101,7 +101,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
         // Observe ViewModel
         viewModel.player.observe(this) { player ->
-            playerView.player = player
+            // En groupe, les boutons et la barre de lecture passent par la page
+            playerView.player = viewModel.userPlayer
             // Automatically close fragment
             if (player == null) {
                 parentFragmentManager.popBackStack()
@@ -643,7 +644,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     // TV build: OK met en pause (ou relance) du premier coup, et montre les commandes
     private fun togglePause(event: KeyEvent) {
         if (event.repeatCount > 0) return
-        if (viewModel.playerOrNull?.playWhenReady == true) viewModel.pause() else viewModel.play()
+        if (viewModel.playerOrNull?.playWhenReady == true) viewModel.userPause() else viewModel.userPlay()
         playerMenus?.showControls()
     }
 
