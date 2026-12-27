@@ -71,7 +71,7 @@ class TrackSelectionTest {
                         com.google.common.collect.ImmutableList.copyOf(ids.map(::group))
                 }
             },
-            selector,
+            { selector },
         )
 
     @Test

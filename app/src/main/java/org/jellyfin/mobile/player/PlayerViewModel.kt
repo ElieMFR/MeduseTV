@@ -123,8 +123,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     val notificationHelper: PlayerNotificationHelper by lazy { PlayerNotificationHelper(this) }
 
     // Media source handling
-    private val trackSelector = DefaultTrackSelector(getApplication())
-    val trackSelectionHelper = TrackSelectionHelper(this, trackSelector)
+    // Un sélecteur par lecteur : media3 refuse d'en réutiliser un, et l'appli plantait au changement de décodeur
+    private var trackSelector = DefaultTrackSelector(getApplication())
+    val trackSelectionHelper = TrackSelectionHelper(this) { trackSelector }
     val queueManager = QueueManager(this)
     val mediaSourceOrNull: JellyfinMediaSource?
         get() = queueManager.getCurrentMediaSourceOrNull()
@@ -339,6 +340,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
                 filteredDecoderList
             }
         }
+        trackSelector = DefaultTrackSelector(getApplication())
         _player.value = ExoPlayer.Builder(getApplication(), renderersFactory, get()).apply {
             setUsePlatformDiagnostics(false)
             setTrackSelector(trackSelector)

@@ -13,7 +13,7 @@ import org.jellyfin.sdk.model.api.SubtitleDeliveryMethod
 
 class TrackSelectionHelper(
     private val viewModel: PlayerViewModel,
-    private val trackSelector: DefaultTrackSelector,
+    private val currentSelector: () -> DefaultTrackSelector,
 ) {
     private val mediaSourceOrNull: JellyfinMediaSource?
         get() = viewModel.mediaSourceOrNull
@@ -82,7 +82,7 @@ class TrackSelectionHelper(
         }
         val audioGroup = sortedTrackGroups.getOrNull(embeddedStreamIndex) ?: return false
 
-        return trackSelector.selectTrackByTypeAndGroup(C.TRACK_TYPE_AUDIO, audioGroup.mediaTrackGroup)
+        return currentSelector().selectTrackByTypeAndGroup(C.TRACK_TYPE_AUDIO, audioGroup.mediaTrackGroup)
     }
 
     /**
@@ -132,7 +132,7 @@ class TrackSelectionHelper(
         // Apply selection in player
         if (subtitleStream == null) {
             // If no subtitle is selected, simply clear the selection and disable the subtitle renderer
-            trackSelector.clearSelectionAndDisableRendererByType(C.TRACK_TYPE_TEXT)
+            currentSelector().clearSelectionAndDisableRendererByType(C.TRACK_TYPE_TEXT)
             return true
         }
 
@@ -149,7 +149,7 @@ class TrackSelectionHelper(
                 val embeddedStreamIndex = mediaSource.getEmbeddedStreamIndex(subtitleStream)
                 val subtitleGroup = player.currentTracks.groups.getOrNull(embeddedStreamIndex) ?: return false
 
-                return trackSelector.selectTrackByTypeAndGroup(C.TRACK_TYPE_TEXT, subtitleGroup.mediaTrackGroup)
+                return currentSelector().selectTrackByTypeAndGroup(C.TRACK_TYPE_TEXT, subtitleGroup.mediaTrackGroup)
             }
 
             SubtitleDeliveryMethod.EXTERNAL -> {
@@ -160,7 +160,7 @@ class TrackSelectionHelper(
                     if (originalFormatPrefixIndex < 0) continue
                     val originalFormatId = formatId.substring(originalFormatPrefixIndex)
                     if (originalFormatId == "${ExternalSubtitleStream.ID_PREFIX}${subtitleStream.index}") {
-                        return trackSelector.selectTrackByTypeAndGroup(C.TRACK_TYPE_TEXT, group.mediaTrackGroup)
+                        return currentSelector().selectTrackByTypeAndGroup(C.TRACK_TYPE_TEXT, group.mediaTrackGroup)
                     }
                 }
                 return false
