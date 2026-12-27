@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_button_close_app">యాప్‌ను మూసివేయండి</string>
+    <string name="connect_to_server_title">సర్వర్‌కి కనెక్ట్ చేయండి</string>
+    <string name="notification_action_previous">మునుపటి</string>
+    <string name="playback_info_play_method">ప్లే పద్ధతి: %s</string>
+    <string name="menu_item_auto">దానంతట అదే</string>
+    <string name="pref_category_video_player">వీడియో ప్లేయర్</string>
+    <string name="dialog_web_view_not_supported">వెబ్‌వ్యూ మద్దతు లేదు</string>
+    <string name="dialog_web_view_not_supported_message">వెబ్ వీక్షణలకు ఈ పరికరం మద్దతు లేదు.
+\nఅనుకూలమైన వెబ్‌వ్యూ అమలును ఇన్‌స్టాల్ చేయండి లేదా మద్దతు ఉన్న పరికరానికి మారండి.</string>
+    <string name="dialog_web_view_outdated">వెబ్‌వ్యూ పాతపడింది</string>
+    <string name="dialog_web_view_outdated_message">మీ పరికరం ఉపయోగించే వెబ్‌వ్యూ అమలు పాతది.
+\nదయచేసి దీన్ని అనుకూల సంస్కరణకు నవీకరించండి.</string>
+    <string name="dialog_button_check_for_updates">తాజాకరణలకోసం ప్రయత్నించండి</string>
+    <string name="dialog_button_open_settings">సెట్టింగ్‌లను తెరవండి</string>
+    <string name="dialog_button_ignore">పాటించుకోకు</string>
+    <string name="toast_reopen_after_change">మార్పులు చేసిన తర్వాత దయచేసి యాప్‌ని మళ్లీ తెరవండి</string>
+    <string name="host_input_hint">హోస్ట్</string>
+    <string name="connection_error_cannot_connect">కనెక్షన్ ఏర్పాటు చేయడం సాధ్యం కాదు.
+\nదయచేసి హోస్ట్ పేరు మరియు మీ నెట్‌వర్క్ కనెక్షన్‌ని తనిఖీ చేయండి.</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">ఇన్‌పుట్ కోసం %d అభ్యర్థిని ప్రయత్నించారు, విజయవంతం కాలేదు.</item>
+        <item quantity="other">ఇన్‌పుట్ కోసం %d అభ్యర్థులను ప్రయత్నించారు, విజయవంతం కాలేదు.</item>
+    </plurals>
+    <string name="connection_error_unable_to_reach_sever">సర్వర్‌ని చేరుకోవడం సాధ్యపడలేదు</string>
+    <string name="connection_error_unsupported_version_or_product">మద్దతు లేని వెర్షన్ లేదా ఉత్పత్తి</string>
+    <string name="connect_button_text">కనెక్ట్ చేయండి</string>
+    <string name="choose_server_button_text">సర్వర్‌ని ఎంచుకోండి</string>
+    <string name="available_servers_title">అందుబాటులో ఉన్న సర్వర్లు</string>
+    <string name="notification_action_rewind">రివైండ్ చేయండి</string>
+    <string name="notification_action_play">play చేయండి</string>
+    <string name="notification_action_pause">విరామం</string>
+    <string name="notification_action_fast_forward">ఫాస్ట్ ఫార్వార్డ్</string>
+    <string name="notification_action_next">తదుపరి</string>
+    <string name="notification_action_stop">ఆపు</string>
+    <string name="player_error_invalid_play_options">ప్లేబ్యాక్ సమాచారాన్ని పరిష్కరించడం సాధ్యం కాలేదు</string>
+    <string name="player_error_network_failure">సర్వర్ నుండి మీడియా సమాచారాన్ని లోడ్ చేయడం సాధ్యపడలేదు</string>
+    <string name="player_error_unsupported_content">ఈ పరికరం ద్వారా మీడియా ప్లే చేయబడదు</string>
+    <string name="playback_info_video_streams">వీడియో స్ట్రీమ్‌లు</string>
+    <string name="playback_info_audio_streams">ఆడియో స్ట్రీమ్‌లు</string>
+    <string name="playback_info_stream_unknown_title">తెలియని శీర్షిక</string>
+    <string name="playback_info_and_x_more">…మరియు మరో %d</string>
+    <string name="menu_item_none">ఏదీ లేదు</string>
+    <string name="activity_name_settings">Jellyfin సెట్టింగులు</string>
+    <string name="pref_exoplayer_direct_play_ass">డైరెక్ట్ ప్లేలో SSA/ASS ఉపశీర్షికలను అనుమతించండి</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">ట్రాన్స్‌కోడింగ్‌ను నిరోధించండి మరియు ప్రాథమిక స్టైలింగ్‌తో మాత్రమే ఉపశీర్షికలను చూపండి. ప్రారంభించబడితే అధునాతన ఉపశీర్షిక స్టైలింగ్ అందుబాటులో ఉండదు.</string>
+    <string name="button_use_different_server">వేరే సర్వర్‌ని ఉపయోగించండి</string>
+    <string name="player_error_unspecific_exception">ప్లేయర్ లో ఎదో తప్పు జరిగింది</string>
+</resources>

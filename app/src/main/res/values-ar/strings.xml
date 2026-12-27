@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="connection_error_prefix">
+        <item quantity="zero">حاولت %d مرشح للإدخال، بدون نجاح.</item>
+        <item quantity="one">حاولت %d مرشح للإدخال، بدون نجاح.</item>
+        <item quantity="two">حاولت %d مرشحان للإدخال ، بدون نجاح.</item>
+        <item quantity="few">حاولت %d مرشحين للإدخال ، بدون نجاح.</item>
+        <item quantity="many">حاولت %d مرشحاً للإدخال ، بدون نجاح.</item>
+        <item quantity="other">حاولت %d مرشحاً للإدخال ، بدون نجاح.</item>
+    </plurals>
+    <string name="playback_info_audio_streams">بث الصوت</string>
+    <string name="playback_info_video_streams">بث الفيديو</string>
+    <string name="dialog_web_view_not_supported">الWebView غير مدعوم</string>
+    <string name="pref_category_video_player">مشغل الفيديو</string>
+    <string name="activity_name_settings">إعدادات Jellyfin</string>
+    <string name="playback_info_and_x_more">...و %d المزيد</string>
+    <string name="playback_info_play_method">أسلوب التشغيل: %s</string>
+    <string name="menu_item_none">لا شيء</string>
+    <string name="player_error_unsupported_content">لا يمكن تشغيل الوسائط بهذا الجهاز</string>
+    <string name="player_error_network_failure">تعذر تحميل معلومات الوسائط من الخادم</string>
+    <string name="player_error_invalid_play_options">تعذر حل معلومات التشغيل</string>
+    <string name="notification_action_stop">إيقاف</string>
+    <string name="notification_action_next">التالي</string>
+    <string name="notification_action_fast_forward">تقديم سريع</string>
+    <string name="notification_action_pause">إيقاف التشغيل</string>
+    <string name="notification_action_play">لعب</string>
+    <string name="notification_action_rewind">الإرجاع</string>
+    <string name="notification_action_previous">السابق</string>
+    <string name="available_servers_title">الخوادم المتاحة</string>
+    <string name="choose_server_button_text">إختيار الخادم</string>
+    <string name="connect_button_text">اتصال</string>
+    <string name="connection_error_unsupported_version_or_product">إصدار أو منتج غير مدعوم</string>
+    <string name="connection_error_unable_to_reach_sever">تعذر الوصول إلى الخادم</string>
+    <string name="connection_error_cannot_connect">لا يمكن إنشاء الاتصال.
+\nيرجى التحقق من عنوان المضيف وإتصال الشبكة.</string>
+    <string name="host_input_hint">المضيف</string>
+    <string name="connect_to_server_title">إتصل بالخادم</string>
+    <string name="toast_reopen_after_change">يرجى إعادة فتح التطبيق بعد إجراء التغييرات</string>
+    <string name="dialog_button_ignore">تجاهل</string>
+    <string name="dialog_button_open_settings">فتح الإعدادات</string>
+    <string name="dialog_button_close_app">أغلق التطبيق</string>
+    <string name="dialog_button_check_for_updates">البحث عن تحديثات</string>
+    <string name="dialog_web_view_outdated_message">تطبيق WebView الذي يستخدمه جهازك قديم.
+\nيرجى تحديثه إلى إصدار متوافق.</string>
+    <string name="dialog_web_view_outdated">اصدار الWebView قديم</string>
+    <string name="dialog_web_view_not_supported_message">WebViews غير مدعومه على هذا الجهاز. \nقم بتثبيت تطبيق WebView متوافق أو قم بالتبديل إلى جهاز مدعوم.</string>
+    <string name="playback_info_stream_unknown_title">عنوان غير معروف</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">منع تحويل الشفرة وإظهار الترجمات مع النمط الأساسي فقط. لن يكون نمط الترجمة المتقدم متاحًا إذا تم تمكينه.</string>
+    <string name="pref_exoplayer_direct_play_ass">السماح بترجمات SSA / ASS في التشغيل المباشر</string>
+    <string name="menu_item_auto">تلقاءي</string>
+    <string name="button_use_different_server">استخدم خادم آخر</string>
+    <string name="player_error_unspecific_exception">حدث خطأ مع المشغل</string>
+    <string name="menu_item_hardware_decoding">يفك الترميز باستخدام كرت الشاشة</string>
+    <string name="menu_item_software_decoding">يفك الترميز باستخدام المعالج</string>
+    <string name="pref_subtitle_style">تعديل كيفية ظهور الترجمة</string>
+    <string name="pref_subtitle_style_summary">بإمكان تغيير إعدادات كيفية ظهور الترجمة في إعدادات الـ Android</string>
+    <string name="skip_media_segment">تخطي</string>
+    <string name="special_episode">متميز</string>
+    <string name="pref_exoplayer_network_buffer">حجم مخزن التشغيل المؤقت</string>
+    <string name="network_buffer_auto">تلقائي</string>
+    <string name="network_buffer_auto_description">حجم التخزين المؤقت الافتراضي، مناسب لمعظم حالات التشغيل</string>
+    <string name="network_buffer_large">حجم تخزين مؤقت كبير للشبكة</string>
+    <string name="network_buffer_large_description">قد يساعد حجم التخزين المؤقت الأكبر في تحسين التشغيل عند استخدام اتصال متوسط أو غير مستقر</string>
+    <string name="network_buffer_extra_large">ضخم</string>
+    <string name="network_buffer_extra_large_description">أقصى حجم للتخزين المؤقت، مخصص للاتصالات البطيئة أو عبر الأقمار الصناعية</string>
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_web_view_not_supported_message">इस डिवाइस पर WebViews समर्थित नहीं हैं।
+\nसंगत WebView कार्यान्वयन स्थापित करें या समर्थित डिवाइस पर स्विच करें।</string>
+    <string name="dialog_web_view_not_supported">WebView समर्थित नहीं है</string>
+    <string name="dialog_web_view_outdated">WebView पुराना हो गया</string>
+    <string name="dialog_web_view_outdated_message">आपके डिवाइस द्वारा उपयोग किया जाने वाला WebView कार्यान्वयन पुराना हो चुका है।
+\nकृपया इसे संगत संस्करण में अपडेट करें।</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">इनपुट के लिए %d उम्मीदवार को प्रयास किया, लेकिन सफलता नहीं मिली।</item>
+        <item quantity="other">इनपुट के लिए %d उम्मीदवारों को प्रयास किया, लेकिन सफलता नहीं मिली।</item>
+    </plurals>
+    <string name="toast_reopen_after_change">कृपया परिवर्तन करने के बाद ऐप को दोबारा खोलें</string>
+    <string name="connection_error_cannot_connect">कनेक्शन स्थापित नहीं किया जा सका।
+\nकृपया होस्टनाम और अपना नेटवर्क कनेक्शन जांचें।</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">ट्रांसकोडिंग रोकें और केवल मूल स्टाइलिंग के साथ उपशीर्षक दिखाएं। सक्षम होने पर एडवांस्ड उपशीर्षक स्टाइलिंग उपलब्ध नहीं होगी।</string>
+    <string name="dialog_button_close_app">ऐप बंद करें</string>
+    <string name="dialog_button_open_settings">सेटिंग खोलें</string>
+    <string name="dialog_button_check_for_updates">अपडेट की जांच करें</string>
+    <string name="dialog_button_ignore">अनदेखा करें</string>
+    <string name="connect_to_server_title">सर्वर से जोड़ें</string>
+    <string name="host_input_hint">होस्ट</string>
+    <string name="connection_error_unable_to_reach_sever">सर्वर तक पहुंचने में असमर्थ</string>
+    <string name="connection_error_unsupported_version_or_product">असमर्थित संस्करण या उत्पाद</string>
+    <string name="connect_button_text">कनेक्ट</string>
+    <string name="choose_server_button_text">सर्वर चुनें</string>
+    <string name="available_servers_title">उपलब्ध सर्वर</string>
+    <string name="button_use_different_server">किसी अन्य सर्वर का उपयोग करें</string>
+    <string name="notification_action_previous">पिछला</string>
+    <string name="notification_action_rewind">रिवाइंड</string>
+    <string name="notification_action_play">चलाएं</string>
+    <string name="notification_action_pause">रोकें</string>
+    <string name="notification_action_fast_forward">तेजी से आगे बढ़ाएं</string>
+    <string name="notification_action_next">अगला</string>
+    <string name="notification_action_stop">बंद करें</string>
+    <string name="player_error_invalid_play_options">प्लेबैक जानकारी हल करने में असमर्थ</string>
+    <string name="player_error_network_failure">सर्वर से मीडिया जानकारी लोड करने में असमर्थ</string>
+    <string name="player_error_unsupported_content">इस डिवाइस द्वारा मीडिया चलाया नहीं जा सकता</string>
+    <string name="player_error_unspecific_exception">प्लेयर में कुछ गड़बड़ हुई</string>
+    <string name="playback_info_play_method">चलाने का तरीका: %s</string>
+    <string name="playback_info_video_streams">वीडियो स्ट्रीम</string>
+    <string name="playback_info_audio_streams">ऑडियो स्ट्रीम</string>
+    <string name="playback_info_stream_unknown_title">अज्ञात शीर्षक</string>
+    <string name="playback_info_and_x_more">...और %d अधिक</string>
+    <string name="menu_item_none">कुछ नहीं</string>
+    <string name="menu_item_auto">ऑटो</string>
+    <string name="menu_item_hardware_decoding">हार्डवेयर डिकोडिंग</string>
+    <string name="menu_item_software_decoding">सॉफ्टवेयर डिकोडिंग</string>
+    <string name="activity_name_settings">जेलिफ़िन की सेटिंग</string>
+    <string name="pref_category_video_player">वीडियो प्लेयर</string>
+    <string name="pref_exoplayer_direct_play_ass">Direct Play में SSA/ASS उपशीर्षक की अनुमति दें</string>
+    <string name="pref_subtitle_style">उपशीर्षक स्टाइल कस्टमाइज करें</string>
+    <string name="pref_subtitle_style_summary">आप एंड्रॉयड सेटिंग में उपशीर्षक स्टाइल बदल सकते हैं</string>
+    <string name="skip_media_segment">स्किप</string>
+    <string name="pref_exoplayer_network_buffer">प्लेबैक बफ़र की लंबाई</string>
+    <string name="network_buffer_auto">स्वतः</string>
+    <string name="network_buffer_auto_description">पूर्वनिर्धारित बफ़र, ज़्यादातर प्लेबैक सिनेरियो के लिए सही है</string>
+    <string name="network_buffer_large">बड़ा</string>
+    <string name="network_buffer_large_description">बड़ा बफ़र, मध्यम या परिवर्तनशील कनेक्शन में मदद कर सकता है</string>
+    <string name="network_buffer_extra_large">बहुत बड़ा</string>
+    <string name="network_buffer_extra_large_description">अधिकतम बफर, धीमे या सैटेलाइट कनेक्शन के लिए</string>
+    <string name="special_episode">विशेष</string>
+</resources>

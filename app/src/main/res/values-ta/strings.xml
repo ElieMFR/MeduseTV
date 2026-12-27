@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">வீடியோ பிளேயர்</string>
+    <string name="activity_name_settings">ஜெல்லிஃபின் அமைப்புகள்</string>
+    <string name="menu_item_none">எதுவுமில்லை</string>
+    <string name="connect_button_text">இணை</string>
+    <string name="host_input_hint">ஹோஸ்ட்</string>
+    <string name="connect_to_server_title">சேவையகத்துடன் இணைக்கவும்</string>
+    <string name="playback_info_and_x_more">… மேலும் %d</string>
+    <string name="playback_info_audio_streams">ஆடியோ ஸ்ட்ரீம்கள்</string>
+    <string name="playback_info_video_streams">வீடியோ ஸ்ட்ரீம்கள்</string>
+    <string name="playback_info_play_method">வாசிக்கும் முறை: %s</string>
+    <string name="connection_error_cannot_connect">இணைப்பை நிறுவ முடியாது.
+\nஹோஸ்ட்பெயர் மற்றும் உங்கள் பிணைய இணைப்பை சரிபார்க்கவும்.</string>
+    <string name="notification_action_stop">நிறுத்து</string>
+    <string name="notification_action_next">அடுத்து</string>
+    <string name="notification_action_fast_forward">வேகமாக முன்னோக்கி</string>
+    <string name="notification_action_pause">இடைநிறுத்தம்</string>
+    <string name="notification_action_play">இயக்கு</string>
+    <string name="notification_action_rewind">முன்னாடி</string>
+    <string name="notification_action_previous">முந்தையது</string>
+    <string name="available_servers_title">பெறக்கூடிய சேவையகங்கள்</string>
+    <string name="choose_server_button_text">சேவையகத்தைத் தேர்வுசெய்க</string>
+    <string name="dialog_button_close_app">பயன்பாட்டை மூடு</string>
+    <string name="dialog_button_check_for_updates">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
+    <string name="dialog_web_view_outdated_message">உங்கள் சாதனத்தால் பயன்படுத்தப்படும் WebView செயல்படுத்தல் காலாவதியானது.
+\nஇணக்கமான பதிப்பிற்கு புதுப்பிக்கவும்.</string>
+    <string name="dialog_web_view_outdated">WebView காலாவதியானது</string>
+    <string name="dialog_web_view_not_supported_message">WebViews இந்த சாதனத்தால் ஆதரிக்கப்படவில்லை.
+\nஇணக்கமான WebView செயலாக்கத்தை நிறுவவும் அல்லது ஆதரிக்கப்படும் சாதனத்திற்கு மாறவும்.</string>
+    <string name="dialog_web_view_not_supported">WebView ஆதரிக்கப்படவில்லை</string>
+    <string name="player_error_unsupported_content">இந்த சாதனத்தால் மீடியாவை இயக்க முடியாது</string>
+    <string name="player_error_network_failure">சேவையகத்திலிருந்து ஊடக தகவலை ஏற்ற முடியவில்லை</string>
+    <string name="player_error_invalid_play_options">பின்னணி தகவலை தீர்க்க முடியவில்லை</string>
+    <string name="connection_error_unsupported_version_or_product">ஆதரிக்கப்படாத பதிப்பு அல்லது தயாரிப்பு</string>
+    <string name="connection_error_unable_to_reach_sever">சேவையகத்தை அடைய முடியவில்லை</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">உள்ளீடு செய்ய %d வேட்பாளரை முயற்சித்தேன், வெற்றி இல்லாமல்.</item>
+        <item quantity="other">உள்ளீடு செய்ய %d வேட்பாளர்களை முயற்சித்தது, வெற்றி இல்லாமல்.</item>
+    </plurals>
+    <string name="toast_reopen_after_change">மாற்றங்கள் செய்யப்பட்ட பிறகு பயன்பாட்டை மீண்டும் திறக்கவும்</string>
+    <string name="dialog_button_ignore">புறக்கணிக்கவும்</string>
+    <string name="dialog_button_open_settings">அமைப்புகளைத் திறக்கவும்</string>
+    <string name="playback_info_stream_unknown_title">தெரியாத தலைப்பு</string>
+    <string name="pref_subtitle_style">வசன நடையைத் தனிப்பயனாக்கு</string>
+    <string name="pref_subtitle_style_summary">ஆண்ட்ராய்டு அமைப்புகளில் வசன நடையை மாற்றலாம்</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">டிரான்ஸ்கோடிங்கைத் தடுக்கவும் மற்றும் அடிப்படை ஸ்டைலிங் மூலம் வசனங்களைக் காட்டவும். இயக்கப்பட்டால், மேம்பட்ட வசன ஸ்டைலிங் கிடைக்காது.</string>
+    <string name="menu_item_auto">தானாக</string>
+    <string name="button_use_different_server">வேறு சேவையகத்தைப் பயன்படுத்தவும்</string>
+    <string name="player_error_unspecific_exception">பிளேயர் இல் ஏதோ தவறாகிவிட்டது</string>
+    <string name="menu_item_hardware_decoding">வன்பொருள் டிகோடிங்</string>
+    <string name="menu_item_software_decoding">மென்பொருள் டிகோடிங்</string>
+    <string name="pref_exoplayer_direct_play_ass">நேரடி இயக்கத்தில் SSA/ASS வசனங்களை அனுமதிக்கவும்</string>
+    <string name="skip_media_segment">தவிர்</string>
+    <string name="special_episode">சிறப்பு</string>
+</resources>

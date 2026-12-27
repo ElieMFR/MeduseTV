@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_button_text">Ühenda</string>
+    <string name="connect_to_server_title">Ühendu serveriga</string>
+    <string name="menu_item_hardware_decoding">Riistvaraline dekodeerimine</string>
+    <string name="menu_item_software_decoding">Tarkvaraline dekodeerimine</string>
+    <string name="notification_action_stop">Peata</string>
+    <string name="notification_action_pause">Paus</string>
+    <string name="notification_action_next">Järgmine</string>
+    <string name="notification_action_play">Esita</string>
+    <string name="notification_action_previous">Eelmine</string>
+    <string name="dialog_button_open_settings">Ava sätted</string>
+    <string name="dialog_button_close_app">Sulge rakendus</string>
+    <string name="host_input_hint">Peremeesmasin</string>
+    <string name="connection_error_cannot_connect">Ühendumine nurjus.
+\nKontrolli masinanime ja oma võrguühendust.</string>
+    <string name="choose_server_button_text">Vali server</string>
+    <string name="notification_action_rewind">Keri tagasi</string>
+    <string name="notification_action_fast_forward">Keri edasi</string>
+    <string name="playback_info_play_method">Esitusviis: %s</string>
+    <string name="playback_info_video_streams">Videovood</string>
+    <string name="playback_info_audio_streams">Helivood</string>
+    <string name="menu_item_none">Puudub</string>
+    <string name="menu_item_auto">Automaatne</string>
+    <string name="activity_name_settings">Jellyfini sätted</string>
+    <string name="pref_category_video_player">Videopleier</string>
+    <string name="pref_subtitle_style">Kohanda subtiitrite stiili</string>
+    <string name="available_servers_title">Saadaolevad serverid</string>
+    <string name="button_use_different_server">Kasuta teist serverit</string>
+    <string name="playback_info_and_x_more">...ja %d veel</string>
+    <string name="dialog_web_view_not_supported">WebView ei ole toetatud</string>
+    <string name="dialog_button_check_for_updates">Kontrolli uuendusi</string>
+    <string name="dialog_web_view_outdated_message">Installitud WebView on liiga vana.
+\nUuenda WebView ühilduvale versioonile.</string>
+    <string name="dialog_button_ignore">Ignoreeri</string>
+    <string name="pref_subtitle_style_summary">Sa saad muuta subtiirite stiili Android-i seadetes</string>
+    <string name="dialog_web_view_not_supported_message">See seade ei toeta WebView-d. \nPaigalda ühilduv WebView või kasuta toetatud seadet.</string>
+    <string name="dialog_web_view_outdated">Vananenud WebView</string>
+    <string name="toast_reopen_after_change">Ava rakendus uuesti, et muudatused saaksid rakendada</string>
+    <string name="connection_error_unsupported_version_or_product">Mitte ühilduv versioon või toode</string>
+    <string name="player_error_unspecific_exception">Midagi läks valesti mängijaga</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">%d kandidaati prooviti sisestada, kuid see ei õnnestunud.</item>
+        <item quantity="other">Prooviti sisestada %d kandidaati, kuid edutult.</item>
+    </plurals>
+    <string name="pref_exoplayer_direct_play_ass_summary">Väldi ümberkodeerimist ja kuva subtiitreid ainult põhistiilis. Kui see on lubatud, pole subtiitrite täpsem kohandamine võimalik.</string>
+    <string name="connection_error_unable_to_reach_sever">Serveriga ei saa ühendust</string>
+    <string name="player_error_invalid_play_options">Taasesituse teavet ei saa lahendada</string>
+    <string name="player_error_network_failure">Meediateavet ei saa serverist laadida</string>
+    <string name="player_error_unsupported_content">Selle seadmega ei saa meediat esitada</string>
+    <string name="playback_info_stream_unknown_title">Tundmatu pealkiri</string>
+    <string name="pref_exoplayer_direct_play_ass">Luba SSA/ASS subtiitrid otseesituses</string>
+    <string name="skip_media_segment">Jäta vahele</string>
+    <string name="special_episode">Eriepisood</string>
+</resources>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">Видео плеър</string>
+    <string name="activity_name_settings">Настройки</string>
+    <string name="playback_info_and_x_more">...и още %d</string>
+    <string name="playback_info_audio_streams">Аудио потоци</string>
+    <string name="playback_info_video_streams">Видео потоци</string>
+    <string name="playback_info_play_method">Метод на възпроизвеждане:%s</string>
+    <string name="menu_item_none">Нито един</string>
+    <string name="connect_button_text">Свързване</string>
+    <string name="connection_error_cannot_connect">Връзката не може да бъде осъществена. \nМоля,проверете името на хоста и вашата връзка с мрежата.</string>
+    <string name="host_input_hint">Хост</string>
+    <string name="connect_to_server_title">Свързване към сървър</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Опитах %d кандидат за въвеждане, без успех.</item>
+        <item quantity="other">Опитах %d кандидати за въвеждане, без успех.</item>
+    </plurals>
+    <string name="playback_info_stream_unknown_title">Неизвестно заглавие</string>
+    <string name="player_error_unsupported_content">Медията не може да се възпроизвежда от това устройство</string>
+    <string name="player_error_network_failure">Не може да се зареди медийна информация от сървъра</string>
+    <string name="player_error_invalid_play_options">Не може да се получи информация за възпроизвеждане</string>
+    <string name="notification_action_stop">Спри</string>
+    <string name="notification_action_next">Следващ</string>
+    <string name="notification_action_fast_forward">Превъртане напред</string>
+    <string name="notification_action_pause">Пауза</string>
+    <string name="notification_action_play">Възпроизвеждане</string>
+    <string name="notification_action_rewind">Превъртане назад</string>
+    <string name="notification_action_previous">Предишни</string>
+    <string name="available_servers_title">Налични сървъри</string>
+    <string name="choose_server_button_text">Изберете сървър</string>
+    <string name="connection_error_unsupported_version_or_product">Неподдържана версия или продукт</string>
+    <string name="connection_error_unable_to_reach_sever">Не може да се осъществи връзка със сървъра</string>
+    <string name="toast_reopen_after_change">Моля, рестартирайте приложението след като промените бъдат направени</string>
+    <string name="dialog_button_ignore">Игнорирай</string>
+    <string name="dialog_button_close_app">Затворете приложението</string>
+    <string name="dialog_button_open_settings">Отворете настройките</string>
+    <string name="dialog_button_check_for_updates">Провери за актуализации</string>
+    <string name="dialog_web_view_outdated_message">Реализацията на WebView, използвана от вашето устройство, е остаряла.
+\nМоля, актуализирайте го до съвместима версия.</string>
+    <string name="dialog_web_view_outdated">WebView е остарял</string>
+    <string name="dialog_web_view_not_supported_message">WebView не се поддържа от това устройство.
+\nИнсталирайте съвместима реализация на WebView или превключете към поддържано устройство.</string>
+    <string name="dialog_web_view_not_supported">WebView не се поддържа</string>
+    <string name="pref_subtitle_style">Персонализиране на стила на субтитрите</string>
+    <string name="button_use_different_server">Използвай друг сървър</string>
+    <string name="player_error_unspecific_exception">Нещо се обърка с плейъра</string>
+    <string name="menu_item_auto">Автоматично</string>
+    <string name="menu_item_hardware_decoding">Хардуерно декодиране</string>
+    <string name="menu_item_software_decoding">Софтуерно декодиране</string>
+    <string name="pref_exoplayer_direct_play_ass">Позволяване на SSA/ASS субтитри при директно възпроизвеждане</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Предотвратяване на транскодирането и показване на субтитри само с основен стил. Разширеният стил на субтитрите няма да е наличен, ако е активирано.</string>
+    <string name="pref_subtitle_style_summary">Можете да промените стила на субтитрите в настройките на Android</string>
+    <string name="skip_media_segment">Пропусни</string>
+    <string name="special_episode">Специален</string>
+    <string name="pref_exoplayer_network_buffer">Размер на буфера за възпроизвеждане</string>
+    <string name="network_buffer_auto">Автоматично</string>
+    <string name="network_buffer_auto_description">Буфер по подразбиране, подходящ за повечето методи на възпроизвеждане</string>
+    <string name="network_buffer_large">Голям</string>
+    <string name="network_buffer_large_description">По-голям буфер,може да помогне при умерени или променливи връзки.</string>
+    <string name="network_buffer_extra_large">Много голям</string>
+    <string name="network_buffer_extra_large_description">Максимален буфер, предназначен за бавни или сателитни връзки</string>
+</resources>

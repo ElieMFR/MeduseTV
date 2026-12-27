@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_action_stop">עצור</string>
+    <string name="host_input_hint">מארח</string>
+    <string name="connect_button_text">התחבר</string>
+    <string name="dialog_button_close_app">סגור אפליקציה</string>
+    <string name="dialog_button_open_settings">פתח הגדרות</string>
+    <string name="choose_server_button_text">בחר שרת</string>
+    <string name="notification_action_previous">הקודם</string>
+    <string name="notification_action_fast_forward">הרץ-קדימה</string>
+    <string name="menu_item_none">ללא</string>
+    <string name="pref_category_video_player">נגן וידיאו</string>
+    <string name="dialog_web_view_not_supported">WebView לא נתמך</string>
+    <string name="dialog_button_ignore">התעלם</string>
+    <string name="available_servers_title">שרתים זמינים</string>
+    <string name="dialog_web_view_not_supported_message">WebView לא מתמך במכשיר זה. 
+\nהתקן גרסה תואמת או החלף למכשיר נתמך.</string>
+    <string name="toast_reopen_after_change">אנא פתח מחדש את האפליקציה לאחר ביצוע שינויים</string>
+    <string name="notification_action_rewind">החזר לאחור</string>
+    <string name="notification_action_next">הבא</string>
+    <string name="menu_item_auto">אוטומטי</string>
+    <string name="activity_name_settings">הגדרות Jellyfin</string>
+    <string name="dialog_web_view_outdated">WebView מיושן</string>
+    <string name="connect_to_server_title">התחבר לשרת</string>
+    <string name="notification_action_play">נגן</string>
+    <string name="player_error_unsupported_content">לא ניתן לנגן מדיה ממכשיר זה</string>
+    <string name="dialog_web_view_outdated_message">גרסת ה WebView המשומשת במכשירך מיושנת. 
+\nאנא עשכן לגרסה תואמת.</string>
+    <string name="connection_error_unable_to_reach_sever">לא ניתן לגשת לשרת</string>
+    <string name="dialog_button_check_for_updates">בדוק עדכונים</string>
+    <string name="connection_error_unsupported_version_or_product">גרסה או מוצר לא נתמכים</string>
+    <string name="notification_action_pause">השהה</string>
+    <string name="playback_info_stream_unknown_title">כותרת לא ידועה</string>
+    <string name="player_error_unspecific_exception">משהו השתבש עם הנגן</string>
+    <string name="button_use_different_server">השתמש בשרת אחר</string>
+    <string name="playback_info_play_method">שיטת ניגון: %s</string>
+    <string name="playback_info_video_streams">שידור וידאו</string>
+    <string name="playback_info_audio_streams">שידור שמע</string>
+    <string name="connection_error_cannot_connect">אין יכולת ליצור חיבור.
+\nבדוק בבקשה את שם המארח ואת החיבור לרשת.</string>
+    <string name="player_error_network_failure">לא ניתן לטעון מידע על המדיה מהשרת</string>
+    <string name="playback_info_and_x_more">...ועוד %d</string>
+    <string name="menu_item_hardware_decoding">פענוח על ידי חומרה</string>
+    <string name="menu_item_software_decoding">פענוח על ידי תוכנה</string>
+    <string name="pref_exoplayer_direct_play_ass">אפשר שימוש בכתוביות מסוג SSA/ASS בניגון ישיר</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">מנע המרת קידוד והצג כתוביות עם עיצוב בסיסי בלבד. עיצוב כתוביות מתקדם לא יהיה זמין אם מופעל.</string>
+    <string name="pref_subtitle_style_summary">ניתן לשנות את סגנון הכתוביות בהגדרות Android</string>
+    <string name="player_error_invalid_play_options">לא ניתן להשיג מידע ניגון</string>
+    <string name="pref_subtitle_style">להתאים אישית סגנון כתוביות</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">מועמד אחד לקלט נוסה ללא הצלחה.</item>
+        <item quantity="two">שני מועמדים לקלט נוסו ללא הצלחה.</item>
+        <item quantity="many">כמה מועמדים לקלט נוסו ללא הצלחה.</item>
+        <item quantity="other">%d מועמדים לקלט נוסו ללא הצלחה.</item>
+    </plurals>
+    <string name="skip_media_segment">דלג</string>
+    <string name="special_episode">ספיישל</string>
+    <string name="pref_exoplayer_network_buffer">גודל באפר לניגון</string>
+    <string name="network_buffer_auto">אוטומטי</string>
+    <string name="network_buffer_auto_description">גודל באפר ברירת מחדל, מתאים עבור רוב התרחישים</string>
+    <string name="network_buffer_large">גדול</string>
+    <string name="network_buffer_large_description">באפר גדול, עשוי לעזור בחיבורים יציבים למחצה</string>
+    <string name="network_buffer_extra_large">גדול במיוחד</string>
+    <string name="network_buffer_extra_large_description">גודל באפר מקסימלי, מיועד לחיבורים איטיים או לוויניים</string>
+</resources>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">Video player nativo</string>
+    <string name="activity_name_settings">Impostazioni Jellyfin</string>
+    <string name="connect_button_text">Connetti</string>
+    <string name="host_input_hint">Host</string>
+    <string name="connect_to_server_title">Connetti al Server</string>
+    <string name="playback_info_audio_streams">Flusso audio</string>
+    <string name="playback_info_video_streams">Flussi video</string>
+    <string name="menu_item_none">Nessuna</string>
+    <string name="playback_info_and_x_more">... e altri %d</string>
+    <string name="playback_info_play_method">Metodo di riproduzione: %s</string>
+    <string name="connection_error_cannot_connect">La connessione non può essere stabilita.
+\nControlla l\'hostname e la tua connessione di rete.</string>
+    <string name="notification_action_stop">Interrompi</string>
+    <string name="notification_action_next">Prossimo</string>
+    <string name="notification_action_pause">Pausa</string>
+    <string name="notification_action_play">Riproduci</string>
+    <string name="notification_action_previous">Precedente</string>
+    <string name="notification_action_fast_forward">Avanza</string>
+    <string name="notification_action_rewind">Riavvolgi</string>
+    <string name="available_servers_title">Server disponibili</string>
+    <string name="choose_server_button_text">Scegli il server</string>
+    <string name="dialog_button_close_app">Chiudi l\'app</string>
+    <string name="dialog_button_check_for_updates">Controlla gli aggiornamenti</string>
+    <string name="dialog_web_view_outdated_message">L\'implementazione di WebView utilizzata dal tuo dispositivo è obsoleta. \nAggiornala ad una versione compatibile.</string>
+    <string name="dialog_web_view_outdated">WebView obsoleta</string>
+    <string name="dialog_web_view_not_supported_message">WebView non supportata da questo device. \nInstalla un\'implementazione compatibile con WebView oppure utilizza un dispositivo compatibile.</string>
+    <string name="dialog_web_view_not_supported">WebView non supportata</string>
+    <string name="player_error_unsupported_content">Contenuto non riproducibile da questo dispositivo</string>
+    <string name="player_error_network_failure">Impossibile ottenere le informazioni multimediali dal server</string>
+    <string name="player_error_invalid_play_options">Impossibile elaborare le informazioni di riproduzione</string>
+    <string name="connection_error_unsupported_version_or_product">Versione o prodotto non supportati</string>
+    <string name="connection_error_unable_to_reach_sever">Impossibile contattare il server</string>
+    <string name="toast_reopen_after_change">Si prega di riaprire l\'app dopo aver apportato le modifiche</string>
+    <string name="dialog_button_ignore">Ignora</string>
+    <string name="dialog_button_open_settings">Impostazioni</string>
+    <string name="playback_info_stream_unknown_title">Titolo sconosciuto</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Provato %d candidato per la connessione, ma senza successo.</item>
+        <item quantity="many">Provati %d candidati per la connessione, ma senza successo.</item>
+        <item quantity="other">Provati %d candidati per la connessione, ma senza successo.</item>
+    </plurals>
+    <string name="pref_exoplayer_direct_play_ass">Permetti i sottotitoli SSA/ASS durante la Riproduzione Diretta</string>
+    <string name="menu_item_auto">Automatico</string>
+    <string name="player_error_unspecific_exception">Qualcosa è andato storto con il lettore</string>
+    <string name="button_use_different_server">Usa un altro server</string>
+    <string name="menu_item_hardware_decoding">Decodifica Hardware</string>
+    <string name="menu_item_software_decoding">Decodifica Software</string>
+    <string name="pref_subtitle_style_summary">È possibile modificare lo stile dei sottotitoli nelle impostazioni di Android</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Impedisci la transcodifica e mostra i sottotitoli solo con lo stile di base. Lo stile avanzato dei sottotitoli non sarà disponibile se abilitato.</string>
+    <string name="pref_subtitle_style">Personalizza lo stile dei sottotitoli</string>
+    <string name="skip_media_segment">Salta</string>
+    <string name="special_episode">Speciale</string>
+    <string name="network_buffer_large">Grande</string>
+    <string name="network_buffer_extra_large">Molto grande</string>
+    <string name="pref_exoplayer_network_buffer">Dimensione buffer di riproduzione</string>
+    <string name="network_buffer_auto">Auto</string>
+    <string name="network_buffer_auto_description">Buffer di default, adatto per la maggior parte dei tipi di riproduzione</string>
+    <string name="network_buffer_large_description">Buffer più grande, potrebbe aiutare su connessioni moderate o variabili</string>
+    <string name="network_buffer_extra_large_description">Buffer massimo, inteso per connessioni lente o satellitari</string>
+</resources>

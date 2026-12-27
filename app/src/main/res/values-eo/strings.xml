@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_name_settings">Parametroj de Jellyfin</string>
+    <string name="playback_info_stream_unknown_title">Nekonata titolo</string>
+    <string name="choose_server_button_text">Elektu servilon</string>
+    <string name="dialog_button_ignore">Ignoru</string>
+    <string name="dialog_button_open_settings">Malfermu parametrojn</string>
+    <string name="dialog_button_close_app">Fermu apon</string>
+    <string name="connect_to_server_title">Konekti al Servilo</string>
+    <string name="dialog_button_check_for_updates">Kontrolu por ĝisdatigoj</string>
+    <string name="menu_item_none">Nenio</string>
+    <string name="notification_action_stop">Halti</string>
+    <string name="notification_action_next">Sekva</string>
+    <string name="notification_action_fast_forward">Rapida antaŭen</string>
+    <string name="notification_action_pause">Paŭzo</string>
+    <string name="notification_action_play">Ludi</string>
+    <string name="notification_action_rewind">Rebobenu</string>
+    <string name="notification_action_previous">Antaŭa</string>
+    <string name="connect_button_text">Konektu</string>
+    <string name="host_input_hint">Gastigo</string>
+    <string name="dialog_web_view_not_supported_message">WebViews ne estas subtenataj de ĉi tiu aparato.
+\nInstalu kongruan WebView-efektivigon aŭ ŝanĝu al subtenata aparato.</string>
+    <string name="dialog_web_view_outdated_message">La efektivigo de WebView uzata de via aparato estas neĝisdata.
+\nĜisdatigi ĝin al kongrua versio.</string>
+    <string name="connection_error_cannot_connect">Konekto ne povas esti establita.
+\nKontrolu la gastignomon kaj vian retkonekton.</string>
+    <string name="toast_reopen_after_change">Remalfermi la apon post kiam ŝanĝoj estas faritaj</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Provis %d kandidaton por enigo, sen sukceso.</item>
+        <item quantity="other">Provis %d kandidatojn por enigo, sen sukceso.</item>
+    </plurals>
+    <string name="player_error_unsupported_content">Plurmedio ne povas esti ludita per ĉi tiu aparato</string>
+    <string name="player_error_network_failure">Ne eblas elŝuti plurmediajn informojn de servilo</string>
+    <string name="player_error_invalid_play_options">Ne eblas preni ludadajn informojn</string>
+    <string name="connection_error_unsupported_version_or_product">Nesubtenata versio aŭ produkto</string>
+    <string name="connection_error_unable_to_reach_sever">Ne eblas atingi servilon</string>
+    <string name="playback_info_and_x_more">…kaj %d pli</string>
+    <string name="playback_info_play_method">Ludmetodo: %s</string>
+    <string name="dialog_web_view_not_supported">WebView ne subtenata</string>
+    <string name="pref_category_video_player">Videoludilo</string>
+    <string name="playback_info_audio_streams">Aŭdaj elsendfuoj</string>
+    <string name="playback_info_video_streams">Videaj elsendfuoj</string>
+    <string name="available_servers_title">Disponeblaj serviloj</string>
+    <string name="dialog_web_view_outdated">WebView neĝisdata</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">Video reproduktor</string>
+    <string name="activity_name_settings">Jellyfin Postavke</string>
+    <string name="playback_info_and_x_more">...i %d više</string>
+    <string name="playback_info_audio_streams">Audio zapisi</string>
+    <string name="playback_info_video_streams">Video zapisi</string>
+    <string name="playback_info_play_method">Metoda pokretanja: %s</string>
+    <string name="menu_item_none">Ništa</string>
+    <string name="notification_action_stop">Zaustavi</string>
+    <string name="notification_action_next">Sljedeći</string>
+    <string name="notification_action_fast_forward">Premotaj unaprijed</string>
+    <string name="notification_action_pause">Pauziraj</string>
+    <string name="notification_action_play">Pokreni</string>
+    <string name="notification_action_rewind">Premotaj</string>
+    <string name="notification_action_previous">Prethodni</string>
+    <string name="available_servers_title">Dostupni poslužitelji</string>
+    <string name="choose_server_button_text">Odaberi poslužitelj</string>
+    <string name="connect_button_text">Spoji se</string>
+    <string name="connection_error_cannot_connect">Nije moguće ostvariti vezu.
+\nMolimo vas provjerite ime poslužitelja i vašu mrežnu vezu.</string>
+    <string name="host_input_hint">Poslužitelj</string>
+    <string name="connect_to_server_title">Spoji se na poslužitelj</string>
+    <string name="dialog_web_view_outdated_message">Implementacija WebViewa koju koristi vaš uređaj je zastarjela.
+\nAžurirajte ga na odgovarajuću verziju.</string>
+    <string name="dialog_web_view_outdated">Zastarjeli WebView</string>
+    <string name="dialog_web_view_not_supported_message">Ovaj uređaj ne podržava WebViews. \nInstaliraj odgovarajuću WebView implementaciju ili koristi podržani uređaj.</string>
+    <string name="dialog_web_view_not_supported">WebView nepodržan</string>
+    <string name="playback_info_stream_unknown_title">Nepoznat naslov</string>
+    <string name="player_error_network_failure">Nije moguće učitati informacije o medijskim sadržajima s poslužitelja</string>
+    <string name="player_error_unsupported_content">Ovaj uređaj ne može reproducirati medijske sadržaje</string>
+    <string name="player_error_invalid_play_options">Nije moguće odrediti informacije o reprodukciji</string>
+    <string name="connection_error_unsupported_version_or_product">Nepodržana verzija ili proizvod</string>
+    <string name="connection_error_unable_to_reach_sever">Nije moguće pristupiti poslužitelju</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Pokušan %d kandidat za unos, bez uspjeha.</item>
+        <item quantity="few">Pokušano %d kandidata za unos, bez uspjeha.</item>
+        <item quantity="other">Pokušano %d kandidata za unos, bez uspjeha.</item>
+    </plurals>
+    <string name="toast_reopen_after_change">Ponovno otvorite aplikaciju nakon što se izvrše promjene</string>
+    <string name="dialog_button_ignore">Zanemari</string>
+    <string name="dialog_button_open_settings">Otvori postavke</string>
+    <string name="dialog_button_close_app">Zatvori aplikaciju</string>
+    <string name="dialog_button_check_for_updates">Provjeri nadogradnje</string>
+    <string name="pref_subtitle_style">Prilagodi stil titlova</string>
+    <string name="menu_item_auto">Automatski</string>
+    <string name="pref_exoplayer_direct_play_ass">Dopusti SSA/ASS titlove u direktnoj reprodukciji</string>
+    <string name="player_error_unspecific_exception">Nešto je pošlo po krivu s reproduktorom</string>
+    <string name="button_use_different_server">Koristi drugi poslužitelj</string>
+    <string name="menu_item_hardware_decoding">Hardversko Dekodiranje</string>
+    <string name="menu_item_software_decoding">Softversko Dekodiranje</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Nemoj dopusiti transkodiranje i prikaži titlove samo s jednostavnim stiliziranjem. Napredno stiliziranje titlova neće biti dostupno ukoliko je ova opcija uključena.</string>
+    <string name="pref_subtitle_style_summary">Možete promijeniti stil titlova u Androidovim postavkama</string>
+    <string name="skip_media_segment">Preskoči</string>
+</resources>

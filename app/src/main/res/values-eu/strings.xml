@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">Bideo-erreproduzitzailea</string>
+    <string name="activity_name_settings">Jellyfinen ezarpenak</string>
+    <string name="playback_info_and_x_more">... eta %d gehiago</string>
+    <string name="playback_info_stream_unknown_title">Titulu ezezaguna</string>
+    <string name="playback_info_audio_streams">Audio-streaminga</string>
+    <string name="playback_info_video_streams">Bideo-streaminga</string>
+    <string name="playback_info_play_method">Erreprodukzio-metodoa: %s</string>
+    <string name="menu_item_none">Bat ere ez</string>
+    <string name="player_error_unsupported_content">Baliabideak ezin dira gailu honetatik erreproduzitu</string>
+    <string name="player_error_network_failure">Ezin da hedabideen informazioa zerbitzaritik kargatu</string>
+    <string name="player_error_invalid_play_options">Ezin da erreprodukzio-informazioa lortu</string>
+    <string name="notification_action_stop">Gelditu</string>
+    <string name="notification_action_next">Hurrengoa</string>
+    <string name="notification_action_fast_forward">Aurrera</string>
+    <string name="notification_action_pause">Etenaldia</string>
+    <string name="notification_action_play">Erreproduzitu</string>
+    <string name="notification_action_rewind">Atzera egin</string>
+    <string name="notification_action_previous">Aurrekoa</string>
+    <string name="available_servers_title">Zerbitzari erabilgarriak</string>
+    <string name="choose_server_button_text">Hautatu zerbitzaria</string>
+    <string name="connect_button_text">Konektatu</string>
+    <string name="connection_error_unsupported_version_or_product">Euskarririk gabeko produktua edo bertsioa</string>
+    <string name="connection_error_unable_to_reach_sever">Ezin da zerbitzarira sartu</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Sartzeko %d hautagaiaren saiakera, arrakastarik gabe.</item>
+        <item quantity="other">Sartzeko %d hautagaien saiakera, arrakastarik gabe.</item>
+    </plurals>
+    <string name="connection_error_cannot_connect">Konexioa ezin izan zen ezarri.
+\nMesedez, egiaztatu ostalari izena eta sarerako konexioa.</string>
+    <string name="host_input_hint">Host</string>
+    <string name="connect_to_server_title">Zerbitzariarekin konektatu</string>
+    <string name="toast_reopen_after_change">Berriro ireki aplikazioa aldaketak egin ondoren</string>
+    <string name="dialog_button_ignore">Ez ikusiarena egin</string>
+    <string name="dialog_button_open_settings">Ezarpenak ireki</string>
+    <string name="dialog_button_close_app">Aplikazioa itxi</string>
+    <string name="dialog_button_check_for_updates">Eguneraketak bilatu</string>
+    <string name="dialog_web_view_outdated_message">Zure gailuak erabiltzen duen WebViewren inplementazioa ez dago eguneratuta.
+\nBertsio bateragarri batera eguneratu.</string>
+    <string name="dialog_web_view_outdated">WebView deseguneratua</string>
+    <string name="dialog_web_view_not_supported_message">WebView ez dago euskarri honetan.
+\nInstalatu WebViewren inplementazio bateragarri bat edo aldatu gailu bateragarri batera.</string>
+    <string name="dialog_web_view_not_supported">WebView ezin da jasan</string>
+    <string name="menu_item_auto">Automatikoa</string>
+    <string name="pref_exoplayer_direct_play_ass">Onartu SSA/ASS azpitituluak zuzeneko erreprodukzioan</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Transkodetzea saihesten du eta oinarrizko estiloko azpitituluak bakarrik erakusten ditu. Azpititulu aurreratuaren estiloa ez da erabilgarri egongo gaituta badago.</string>
+    <string name="button_use_different_server">Erabili beste zerbitzari bat</string>
+    <string name="player_error_unspecific_exception">Zerbait gaizki joan da erreproduzitzailearekin</string>
+    <string name="skip_media_segment">Saltatu</string>
+    <string name="menu_item_hardware_decoding">Hardwarearen deskodetzea</string>
+    <string name="menu_item_software_decoding">Softwarearen deskodetzea</string>
+    <string name="pref_subtitle_style">Pertsonalizatu azpitituluen estiloa</string>
+    <string name="pref_subtitle_style_summary">Azpitituluen estiloa alda dezakezu Android ezarpenetan</string>
+    <string name="special_episode">Berezia</string>
+    <string name="pref_exoplayer_network_buffer">Erreprodukzio-bufferraren tamaina</string>
+    <string name="network_buffer_auto">Auto</string>
+    <string name="network_buffer_auto_description">Lehenetsitako bufferra, erreprodukzio-egoera gehienetarako pentsatuta</string>
+    <string name="network_buffer_large">Handia</string>
+    <string name="network_buffer_large_description">Buffer handia, konexio moderatu edo aldakorretan lagun dezake</string>
+    <string name="network_buffer_extra_large">Extra handia</string>
+    <string name="network_buffer_extra_large_description">Buffer maximoa, konexio motel edo sateliteetarako pentsatua</string>
+</resources>

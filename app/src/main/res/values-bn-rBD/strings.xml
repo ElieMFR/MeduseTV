@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_button_ignore">উপেক্ষা করুন</string>
+    <string name="player_error_unspecific_exception">প্লেয়ারের কিছু ত্রুটি দেখা দিয়েছে</string>
+    <string name="button_use_different_server">অন্য একটি সার্ভার ব্যবহার করুন</string>
+    <string name="player_error_network_failure">সার্ভার থেকে মিডিয়া তথ্য লোড করা যায় নি</string>
+    <string name="menu_item_auto">অটো</string>
+    <string name="pref_exoplayer_direct_play_ass">ডিরেক্ট প্লেতে SSA/ASS সাবটাইটেলের অনুমতি দিন</string>
+    <string name="dialog_web_view_not_supported">ওয়েবভিউ সমর্থিত নয়</string>
+    <string name="playback_info_and_x_more">...এবং %d আরো</string>
+    <string name="host_input_hint">হোস্ট</string>
+    <string name="dialog_web_view_not_supported_message">এই ডিভাইস ওয়েবভিউগুলো সমর্থন করে না।
+\nএকটি উপযুক্ত ওয়েবভিউ ইনস্টল করুন অথবা অন্য একটি সমর্থিত ডিভাইস ব্যবহার করুন।</string>
+    <string name="dialog_web_view_outdated_message">আপনার ডিভাইস একটি পুরানো ওয়েবভিউ ব্যবহার করছে।
+\nঅনুগ্রহ করে একটি উপযুক্ত ভার্সনে আপডেট করুন।</string>
+    <string name="dialog_button_check_for_updates">আপডেট চেক করুন</string>
+    <string name="dialog_button_open_settings">সেটিংস এ যান</string>
+    <string name="toast_reopen_after_change">পরিবর্তন করার পর অ্যাপটি পুনরায় চালু করুন</string>
+    <string name="connection_error_cannot_connect">সংযোগ স্থাপন করা যাচ্ছে না।
+\nঅনুগ্রহ করে হোস্টনেম এবং আপনার নেটওয়ার্ক চেক করুন।</string>
+    <string name="notification_action_previous">পূর্বের</string>
+    <string name="notification_action_next">পরবর্তী</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">ইনপুটের জন্য %d মানটি চেষ্টা করা হয়েছে কিন্তু সফল হয়নি।</item>
+        <item quantity="other">ইনপুটের জন্য %d মানগুলো চেষ্টা করা হয়েছে কিন্তু সফল হয়নি।</item>
+    </plurals>
+    <string name="connection_error_unable_to_reach_sever">সার্ভারের সাথে যোগাযোগ ব্যর্থ</string>
+    <string name="connection_error_unsupported_version_or_product">অসমর্থিত ভার্সন অথবা প্রোডাক্ট</string>
+    <string name="choose_server_button_text">সার্ভার নির্বাচন করুন</string>
+    <string name="connect_button_text">কানেক্ট</string>
+    <string name="available_servers_title">এভেইলএবল সার্ভারসমূহ</string>
+    <string name="connect_to_server_title">সার্ভারের সাথে কানেক্ট করুন</string>
+    <string name="notification_action_stop">থামান</string>
+    <string name="playback_info_play_method">প্লে করার পদ্ধতিঃ %s</string>
+    <string name="playback_info_audio_streams">অডিও স্ট্রিম</string>
+    <string name="dialog_button_close_app">অ্যাপ ক্লোজ করুন</string>
+    <string name="notification_action_rewind">পুনরায়</string>
+    <string name="notification_action_play">প্লে</string>
+    <string name="notification_action_fast_forward">ফাস্ট-ফরোয়ার্ড</string>
+    <string name="menu_item_none">কিছুনা</string>
+    <string name="player_error_invalid_play_options">প্লেব্যাক তথ্য সমাধান করা যায় নি</string>
+    <string name="player_error_unsupported_content">এই ডিভাইস মিডিয়া প্লে করতে অক্ষম</string>
+    <string name="playback_info_video_streams">ভিডিও স্ট্রিম</string>
+    <string name="playback_info_stream_unknown_title">অজানা টাইটেল</string>
+    <string name="menu_item_hardware_decoding">হার্ডওয়্যার ডিকোডিং</string>
+    <string name="notification_action_pause">বিরতি</string>
+    <string name="menu_item_software_decoding">সফটওয়্যার ডিকোডিং</string>
+    <string name="dialog_web_view_outdated">পুরানো ওয়েবভিউ</string>
+    <string name="activity_name_settings">Jellyfin সেটিংস</string>
+    <string name="pref_category_video_player">ভিডিও প্লেয়ার</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">ট্রান্সকোডিং বাদ দিয়ে শুধুমাত্র বেসিক স্টাইলিং সহ সাবটাইটেল দেখান। চালু করা হলে উন্নত সাবটাইটেল স্টাইলিং এবেইলএবল হবে না।</string>
+    <string name="pref_subtitle_style">সাবটাইটেল স্টাইল কাস্টমাইজ করুন</string>
+    <string name="pref_subtitle_style_summary">আপনি অ্যান্ড্রয়েড সেটিংসে সাবটাইটেল স্টাইল পরিবর্তন করতে পারবেন</string>
+    <string name="skip_media_segment">এড়িয়ে যান</string>
+</resources>

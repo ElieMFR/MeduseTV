@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_name_settings">Jellyfinin asetukset</string>
+    <string name="host_input_hint">Isäntä</string>
+    <string name="connect_button_text">Yhdistä</string>
+    <string name="connect_to_server_title">Yhdistä palvelimeen</string>
+    <string name="playback_info_and_x_more">…ja %d lisää</string>
+    <string name="playback_info_audio_streams">Äänen suoratoistovirrat</string>
+    <string name="playback_info_video_streams">Videon suoratoistovirrat</string>
+    <string name="playback_info_play_method">Toistotapa: %s</string>
+    <string name="menu_item_none">Ei mitään</string>
+    <string name="notification_action_stop">Lopeta</string>
+    <string name="notification_action_fast_forward">Siirry eteenpäin</string>
+    <string name="notification_action_rewind">Siirry takaisinpäin</string>
+    <string name="notification_action_previous">Edellinen</string>
+    <string name="available_servers_title">Käytettävissä olevat palvelimet</string>
+    <string name="connection_error_cannot_connect">Yhteyden muodostus ei onnistu. 
+\nTarkista isäntäpalvelimen osoite ja verkkoyhteytesi.</string>
+    <string name="notification_action_next">Seuraava</string>
+    <string name="notification_action_play">Toista</string>
+    <string name="notification_action_pause">Pysäytä</string>
+    <string name="choose_server_button_text">Valitse palvelin</string>
+    <string name="pref_category_video_player">Videosoitin</string>
+    <string name="dialog_button_close_app">Sulje sovellus</string>
+    <string name="dialog_button_check_for_updates">Tarkista päivitykset</string>
+    <string name="dialog_web_view_outdated">WebView vanhentunut</string>
+    <string name="dialog_web_view_not_supported">WebView ei ole tuettu</string>
+    <string name="playback_info_stream_unknown_title">Tuntematon otsikko</string>
+    <string name="player_error_unsupported_content">Tiedostoa ei voida toistaa tällä laitteella</string>
+    <string name="player_error_network_failure">Mediatietoja ei voitu ladata palvelimelta</string>
+    <string name="player_error_invalid_play_options">Toistotietojen haku ei onnistunut</string>
+    <string name="connection_error_unsupported_version_or_product">Versiota tai laitetta ei tueta</string>
+    <string name="connection_error_unable_to_reach_sever">Palvelimeen ei saatu yhteyttä</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Kokeiltiin %d tuloksetta.</item>
+        <item quantity="other">Kokeiltiin %d tuloksetta.</item>
+    </plurals>
+    <string name="toast_reopen_after_change">Käynnistä sovellus uudelleen muutosten jälkeen</string>
+    <string name="dialog_button_ignore">Hylkää</string>
+    <string name="dialog_button_open_settings">Avaa asetukset</string>
+    <string name="dialog_web_view_outdated_message">Laitteesi WebView-toteutus on vanhentunut.
+\nPäivitä yhteensopivaan versioon.</string>
+    <string name="dialog_web_view_not_supported_message">WebViews ei ole tuettu tällä laitteella.
+\nAsenna yhteensopiva WebView-sovellus tai käytä tuettua laitetta.</string>
+    <string name="menu_item_auto">Automaattinen</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Estä transkoodaus ja näytä tekstitykset ilman erityisiä tyyliasetuksia. Tekstitysten lisäasetukset eivät toimi asetuksen kanssa.</string>
+    <string name="pref_exoplayer_direct_play_ass">Salli SSA-/ASS-tekstitykset toistettaessa ilman muuntoa</string>
+    <string name="player_error_unspecific_exception">Jotain soittimessa meni pieleen</string>
+    <string name="menu_item_hardware_decoding">Laitteistopurkaminen</string>
+    <string name="menu_item_software_decoding">Ohjelmistopurkaminen</string>
+    <string name="pref_subtitle_style">Mukauta tekstityksen tyyliä</string>
+    <string name="pref_subtitle_style_summary">Voit muuttaa tekstityksen tyyliä Androidin asetuksista</string>
+    <string name="button_use_different_server">Käytä eri palvelinta</string>
+    <string name="skip_media_segment">Ohita</string>
+    <string name="special_episode">Erikoisjakso</string>
+</resources>

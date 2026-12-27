@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_button_text">连接</string>
+    <string name="host_input_hint">主机</string>
+    <string name="connect_to_server_title">连接到服务器</string>
+    <string name="notification_action_play">播放</string>
+    <string name="notification_action_pause">暂停</string>
+    <string name="notification_action_fast_forward">快进</string>
+    <string name="connection_error_cannot_connect">无法建立连接。 
+\n请检查主机名和你的网络连接。</string>
+    <string name="pref_category_video_player">视频播放器</string>
+    <string name="activity_name_settings">Jellyfin设置</string>
+    <string name="playback_info_and_x_more">....还有 %d 个</string>
+    <string name="playback_info_audio_streams">音频流</string>
+    <string name="playback_info_video_streams">视频流</string>
+    <string name="playback_info_play_method">播放方式： %s</string>
+    <string name="menu_item_none">无</string>
+    <string name="notification_action_stop">停止</string>
+    <string name="notification_action_next">下一个</string>
+    <string name="notification_action_rewind">倒放</string>
+    <string name="notification_action_previous">上一个</string>
+    <string name="available_servers_title">现有服务器</string>
+    <string name="choose_server_button_text">选择服务器</string>
+    <string name="dialog_button_close_app">关闭应用</string>
+    <string name="dialog_button_check_for_updates">检查更新</string>
+    <string name="dialog_web_view_outdated_message">该设备使用的WebView实现已过时。
+\n请更新至兼容的版本。</string>
+    <string name="dialog_web_view_outdated">该设备使用的WebView实现已过时,请更新至兼容的版本</string>
+    <string name="dialog_web_view_not_supported_message">该设备不支持WebView。
+\n安装兼容的WebView实现或切换至受支持的设备。</string>
+    <string name="dialog_web_view_not_supported">不支持WebView</string>
+    <string name="connection_error_unsupported_version_or_product">不支持的版本或产品</string>
+    <string name="connection_error_unable_to_reach_sever">无法访问服务器</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="other">尝试%d个候选输入，但未成功。</item>
+    </plurals>
+    <string name="player_error_unsupported_content">该媒体无法在本设备上播放</string>
+    <string name="player_error_network_failure">无法从服务器加载媒体信息</string>
+    <string name="player_error_invalid_play_options">无法解析播放信息</string>
+    <string name="toast_reopen_after_change">进行更改后，请重新打开应用</string>
+    <string name="dialog_button_ignore">忽略</string>
+    <string name="dialog_button_open_settings">打开设置</string>
+    <string name="playback_info_stream_unknown_title">未知标题</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">防止转码并仅显示具有基本样式的字幕。 如果启用，高级字幕样式将不可用。</string>
+    <string name="pref_exoplayer_direct_play_ass">允许直接播放 SSA/ASS字幕</string>
+    <string name="menu_item_auto">自动</string>
+    <string name="player_error_unspecific_exception">播放器出了点问题</string>
+    <string name="pref_subtitle_style">自定义字幕样式</string>
+    <string name="pref_subtitle_style_summary">您可以在 Android 设置中更改字幕样式</string>
+    <string name="menu_item_hardware_decoding">硬件解码</string>
+    <string name="menu_item_software_decoding">软件解码</string>
+    <string name="button_use_different_server">使用其它服务器</string>
+    <string name="skip_media_segment">跳过</string>
+    <string name="special_episode">特别篇</string>
+    <string name="pref_exoplayer_network_buffer">播放缓冲区大小</string>
+    <string name="network_buffer_auto">自动</string>
+    <string name="network_buffer_auto_description">默认缓冲区，适用于大多数播放场景</string>
+    <string name="network_buffer_large">大</string>
+    <string name="network_buffer_large_description">较大的缓冲区，可能有助于改善一般或不稳定的网络连接</string>
+    <string name="network_buffer_extra_large">特大</string>
+    <string name="network_buffer_extra_large_description">最大缓冲区，适用于慢速连接或卫星连接</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">影片播放器</string>
+    <string name="activity_name_settings">Jellyfin 設定</string>
+    <string name="playback_info_and_x_more">...還有 %d 個</string>
+    <string name="playback_info_play_method">播放方式：%s</string>
+    <string name="menu_item_none">無</string>
+    <string name="notification_action_stop">停止</string>
+    <string name="notification_action_next">下一首</string>
+    <string name="notification_action_fast_forward">快進</string>
+    <string name="notification_action_pause">暫停</string>
+    <string name="notification_action_play">播放</string>
+    <string name="notification_action_rewind">倒帶</string>
+    <string name="notification_action_previous">上一首</string>
+    <string name="available_servers_title">可用的伺服器</string>
+    <string name="choose_server_button_text">選擇伺服器</string>
+    <string name="connect_button_text">連接</string>
+    <string name="host_input_hint">主機</string>
+    <string name="connect_to_server_title">連接至伺服器</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="other">嘗試了輸入%d種可能後，都失敗了。</item>
+    </plurals>
+    <string name="playback_info_stream_unknown_title">未知的標題</string>
+    <string name="playback_info_audio_streams">音訊串流</string>
+    <string name="playback_info_video_streams">影片串流</string>
+    <string name="player_error_unsupported_content">媒體無法在此裝置上播放</string>
+    <string name="player_error_network_failure">無法從伺服器載入媒體資訊</string>
+    <string name="player_error_invalid_play_options">無法解析播放資訊</string>
+    <string name="connection_error_unsupported_version_or_product">不受支援的版本或產品</string>
+    <string name="connection_error_unable_to_reach_sever">無法連線至伺服器</string>
+    <string name="connection_error_cannot_connect">無法建立連線。
+\n請檢查主機名稱及網路連線。</string>
+    <string name="toast_reopen_after_change">請在變更後重新開啟應用程式</string>
+    <string name="dialog_button_ignore">忽略</string>
+    <string name="dialog_button_open_settings">開啟設定</string>
+    <string name="dialog_button_close_app">關閉應用程式</string>
+    <string name="dialog_button_check_for_updates">檢查更新</string>
+    <string name="dialog_web_view_outdated_message">您裝置上的WebView工具已過時。
+\n請更新至相容的版本。</string>
+    <string name="dialog_web_view_outdated">過時的WebView</string>
+    <string name="dialog_web_view_not_supported_message">此裝置不支援WebViews。
+\n請安裝相容WebView的工具或切換至支援WebViews的裝置。</string>
+    <string name="dialog_web_view_not_supported">不支援WebView</string>
+    <string name="button_use_different_server">使用不同的伺服器</string>
+    <string name="menu_item_auto">自動</string>
+    <string name="player_error_unspecific_exception">播放器發生了錯誤</string>
+    <string name="menu_item_hardware_decoding">硬體解碼</string>
+    <string name="menu_item_software_decoding">軟體解碼</string>
+    <string name="pref_exoplayer_direct_play_ass">在使用direct play時允許使用 SSA/ASS字幕</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">防止轉碼並僅顯示具有基本樣式的字幕。 如果啟用，進階字幕樣式將無法使用。</string>
+    <string name="pref_subtitle_style">自定義字幕樣式</string>
+    <string name="pref_subtitle_style_summary">您可以在Android設定中更改字幕樣式</string>
+    <string name="skip_media_segment">跳過</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_web_view_outdated">ವೆಬ್‌ವೀಕ್ಷಣೆ ಹಳೆಯದು</string>
+    <string name="dialog_web_view_not_supported_message">ಈ ಸಾಧನವು ವೆಬ್‌ವೀಕ್ಷಣೆಗಳನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.
+\nಹೊಂದಾಣಿಕೆಯ ವೆಬ್‌ವೀಕ್ಷಣೆ ಅನುಷ್ಠಾನವನ್ನು ಸ್ಥಾಪಿಸಿ ಅಥವಾ ಬೆಂಬಲಿತ ಸಾಧನಕ್ಕೆ ಬದಲಾಯಿಸಿ.</string>
+    <string name="dialog_web_view_not_supported">ವೆಬ್‌ವೀಕ್ಷಣೆ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ</string>
+    <string name="dialog_button_ignore">ನಿರ್ಲಕ್ಷಿಸಿ</string>
+    <string name="dialog_web_view_outdated_message">ನಿಮ್ಮ ಸಾಧನದಿಂದ ಬಳಸಲಾದ ವೆಬ್ ವೀಕ್ಷಣೆ ಅನುಷ್ಠಾನವು ಹಳೆಯದಾಗಿದೆ.
+\nದಯವಿಟ್ಟು ಅದನ್ನು ಹೊಂದಾಣಿಕೆಯ ಆವೃತ್ತಿಗೆ ನವೀಕರಿಸಿ.</string>
+    <string name="dialog_button_open_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="toast_reopen_after_change">ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡಿದ ನಂತರ ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಪುನಃ ತೆರೆಯಿರಿ</string>
+    <string name="connection_error_cannot_connect">ಸಂಪರ್ಕವನ್ನು ಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.
+\nದಯವಿಟ್ಟು ಹೋಸ್ಟ್ ಹೆಸರು ಮತ್ತು ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="host_input_hint">ಹೊಸ್ಟ್</string>
+    <string name="connect_to_server_title">ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ</string>
+    <string name="dialog_button_check_for_updates">ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="dialog_button_close_app">ಅಪ್ಲಿಕೇಶನ್ ಮುಚ್ಚಿ</string>
+    <string name="player_error_invalid_play_options">ಪ್ಲೇಬ್ಯಾಕ್ ಮಾಹಿತಿಯನ್ನು ಪರಿಹರಿಸಲಾಗುತ್ತಿಲ್ಲ</string>
+    <string name="player_error_unsupported_content">ಈ ಸಾಧನದಿಂದ ಮೀಡಿಯಾವನ್ನು ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
+    <string name="notification_action_previous">ಹಿಂದಿನದು</string>
+    <string name="notification_action_next">ಮುಂದಿನದು</string>
+    <string name="connect_button_text">ಸಂಪರ್ಕಿಸಿ</string>
+    <string name="notification_action_fast_forward">ಫಾಸ್ಟ್-ಫಾರ್ವರ್ಡ್</string>
+    <string name="notification_action_stop">ನಿಲ್ಲಿಸು</string>
+    <string name="playback_info_play_method">ಪ್ಲೇ ವಿಧಾನ: %s</string>
+    <string name="choose_server_button_text">ಸರ್ವರ್ ಆಯ್ಕೆ ಮಾಡಿ</string>
+    <string name="available_servers_title">ಲಭ್ಯವಿರುವ ಸರ್ವರ್ಗಳು</string>
+    <string name="notification_action_pause">ವಿರಾಮ</string>
+    <string name="playback_info_video_streams">ವೀಡಿಯೋ ಸ್ಟ್ರೀಂಗಳು</string>
+    <string name="notification_action_rewind">ರಿವೈಂಡ್</string>
+    <string name="notification_action_play">ಪ್ಲೇ</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">%d ಅಭ್ಯರ್ಥಿಯನ್ನು ಪ್ರಯತ್ನಿಸಿದೆ, ಆದರೆ ಯಶಸ್ವಿಯಾಗಿಲ್ಲ.</item>
+        <item quantity="other">%d ಅಭ್ಯರ್ಥಿಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿದೆ, ಆದರೆ ಯಶಸ್ವಿಯಾಗಿಲ್ಲ.</item>
+    </plurals>
+    <string name="connection_error_unable_to_reach_sever">ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</string>
+    <string name="connection_error_unsupported_version_or_product">ಬೆಂಬಲವಿಲ್ಲದ ಆವೃತ್ತಿ ಅಥವಾ ಉತ್ಪನ್ನ</string>
+    <string name="button_use_different_server">ಬೇರೆ ಸರ್ವರ್ ಬಳಸಿ</string>
+    <string name="player_error_network_failure">ಸರ್ವರ್‌ನಿಂದ ಮೀಡಿಯಾ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</string>
+    <string name="player_error_unspecific_exception">ಪ್ಲೇಯರ್ನಲ್ಲಿ ದೋಷ ಉಂಟಾಗಿದೆ</string>
+</resources>

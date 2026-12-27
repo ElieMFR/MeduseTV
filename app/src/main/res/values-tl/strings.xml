@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_web_view_not_supported_message">Ang device na ito ay di supportado ang WebViews.
+\nMag install ng nakakaayong implementasyon ng WebViews o dikaya\'y lumipat sa isang supportadong device.</string>
+    <string name="dialog_web_view_outdated">Obsolitong WebView</string>
+    <string name="dialog_web_view_outdated_message">Ang ginagamit na Webview implementasyon ng iyong device ay obsolito na.
+\nPakiusap at e-update ito sa nakakaayong bersiyon.</string>
+    <string name="dialog_button_check_for_updates">Mag tsek ng mga updates</string>
+    <string name="dialog_button_close_app">Isara ang app</string>
+    <string name="dialog_button_open_settings">Buksan ang settings</string>
+    <string name="dialog_button_ignore">Balewalain</string>
+    <string name="connect_to_server_title">Komunekta sa Server</string>
+    <string name="dialog_web_view_not_supported">Hindi man supportado ng WebView</string>
+    <string name="button_use_different_server">Gumamit na iba na Server</string>
+    <string name="toast_reopen_after_change">Ipa bukas ulit ang app pagkatapos na merong bago na pinalit</string>
+    <string name="host_input_hint">Host</string>
+    <string name="connection_error_cannot_connect">Hindi man maka connectado.
+\nPaki Check Yung hostname at yung network connection mo.</string>
+    <string name="connection_error_unable_to_reach_sever">Hindi man maka connect sa Host</string>
+    <string name="connection_error_unsupported_version_or_product">Hindi Supportado na version or bagay(product)</string>
+    <string name="connect_button_text">Kumonekta</string>
+    <string name="choose_server_button_text">Pumili nang Server</string>
+    <string name="available_servers_title">Magagamit na Servers</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dialog_button_open_settings">Адкрыйце налады</string>
+    <string name="toast_reopen_after_change">Калі ласка, зноў адкрыйце праграму пасля ўнясення змяненняў</string>
+    <string name="dialog_button_check_for_updates">Праверце наяўнасць абнаўленняў</string>
+    <string name="connection_error_unable_to_reach_sever">Немагчыма звязацца з серверам</string>
+    <string name="connection_error_unsupported_version_or_product">Версія або прадукт не падтрымліваецца</string>
+    <string name="choose_server_button_text">Выбраць сервер</string>
+    <string name="button_use_different_server">Выкарыстоўвайце іншы сервер</string>
+    <string name="notification_action_next">Далей</string>
+    <string name="pref_subtitle_style">Дапасаваць стыль субцітраў</string>
+    <string name="playback_info_stream_unknown_title">Невядомая назва</string>
+    <string name="playback_info_play_method">Спосаб прайгравання: %s</string>
+    <string name="playback_info_audio_streams">Аўдыяпатокі</string>
+    <string name="menu_item_none">Няма</string>
+    <string name="menu_item_hardware_decoding">Апаратнае дэкадаванне</string>
+    <string name="dialog_web_view_not_supported">WebView не падтрымліваецца</string>
+    <string name="dialog_web_view_not_supported_message">WebViews не падтрымліваюцца гэтай прыладай.
+\nУсталюйце сумяшчальную рэалізацыю WebView або пераключыцеся на прыладу, якая падтрымліваецца.</string>
+    <string name="dialog_web_view_outdated_message">Рэалізацыя WebView, якая выкарыстоўваецца вашай прыладай, састарэла.
+\nКалі ласка, абнавіце яго да сумяшчальнай версіі.</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">Спрабаваў %d кандыдат для ўводу, але беспаспяхова.</item>
+        <item quantity="few">Спрабаваў %d кандыдатаў для ўводу, але беспаспяхова.</item>
+        <item quantity="many">Спрабаваў %d кандыдатаў для ўводу, але беспаспяхова.</item>
+        <item quantity="other">Спрабаваў %d кандыдатаў для ўводу, але беспаспяхова.</item>
+    </plurals>
+    <string name="connection_error_cannot_connect">Немагчыма ўсталяваць злучэнне. \nПраверце назву хоста і падлучэнне да сеткі.</string>
+    <string name="notification_action_rewind">Перамотаць назад</string>
+    <string name="player_error_invalid_play_options">Немагчыма атрымаць інфармацыю аб прайграванні</string>
+    <string name="player_error_unsupported_content">Медыя не можа прайгравацца на гэтай прыладзе</string>
+    <string name="dialog_web_view_outdated">WebView састарэў</string>
+    <string name="dialog_button_ignore">Ігнараваць</string>
+    <string name="dialog_button_close_app">Закрыць праграму</string>
+    <string name="connect_to_server_title">Падлучыцца да сервера</string>
+    <string name="host_input_hint">Хост</string>
+    <string name="connect_button_text">Падлучыцца</string>
+    <string name="available_servers_title">Даступныя серверы</string>
+    <string name="notification_action_previous">Папярэдні</string>
+    <string name="notification_action_play">Прайграць</string>
+    <string name="notification_action_pause">Паўза</string>
+    <string name="notification_action_stop">Стоп</string>
+    <string name="notification_action_fast_forward">Перамотка наперад</string>
+    <string name="player_error_network_failure">Немагчыма загрузіць медыя-інфармацыю з сервера</string>
+    <string name="player_error_unspecific_exception">Нешта пайшло не так з прайгравальнікам</string>
+    <string name="playback_info_video_streams">Відэа патокі</string>
+    <string name="playback_info_and_x_more">…і яшчэ %d</string>
+    <string name="menu_item_auto">Аўто</string>
+    <string name="menu_item_software_decoding">Праграмнае дэкадаванне</string>
+    <string name="pref_subtitle_style_summary">Вы можаце змяніць стыль субцітраў у наладах Android</string>
+    <string name="activity_name_settings">Налады Jellyfin</string>
+    <string name="pref_category_video_player">Відэа прайгравальнік</string>
+    <string name="pref_exoplayer_direct_play_ass">Дазволіць субцітры SSA/ASS у прамым прайграванні</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Забараніць перакадзіраванне і паказваць субцітры толькі з базавым стылем. Пашыраны стыль субцітраў не будзе даступны, калі ён уключаны.</string>
+    <string name="skip_media_segment">Прапусціць</string>
+    <string name="special_episode">Спецвыпускі</string>
+</resources>

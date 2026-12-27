@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_category_video_player">دستگاه پخش ویدئو</string>
+    <string name="activity_name_settings">تنظیمات Jellyfin</string>
+    <string name="playback_info_and_x_more">… و%d بیشتر</string>
+    <string name="playback_info_audio_streams">جریانهای صوتی</string>
+    <string name="playback_info_video_streams">جریان های ویدئویی</string>
+    <string name="playback_info_play_method">روش پخش:%s</string>
+    <string name="menu_item_none">هیچ یک</string>
+    <string name="player_error_unsupported_content">این دستگاه نمی تواند رسانه را پخش کند</string>
+    <string name="player_error_network_failure">بارگیری اطلاعات رسانه از سرور امکان پذیر نیست</string>
+    <string name="player_error_invalid_play_options">اطلاعات پخش قابل حل نیست</string>
+    <string name="notification_action_stop">متوقف کردن</string>
+    <string name="notification_action_next">بعدی</string>
+    <string name="notification_action_fast_forward">سریع به جلو</string>
+    <string name="notification_action_pause">مکث</string>
+    <string name="notification_action_play">پخش</string>
+    <string name="notification_action_rewind">باز پیچی</string>
+    <string name="notification_action_previous">قبلی</string>
+    <string name="available_servers_title">سرورهای موجود</string>
+    <string name="choose_server_button_text">سرور را انتخاب کنید</string>
+    <string name="connect_button_text">متصل شوید</string>
+    <string name="connection_error_unsupported_version_or_product">نسخه یا محصول پشتیبانی نشده</string>
+    <string name="connection_error_unable_to_reach_sever">دسترسی به سرور امکان پذیر نیست</string>
+    <plurals name="connection_error_prefix">
+        <item quantity="one">%d کاندیدای ورودی را امتحان کرد ، بدون موفقیت.</item>
+        <item quantity="other">%d داوطلب را برای ورود بدون موفقیت امتحان کرد.</item>
+    </plurals>
+    <string name="connection_error_cannot_connect">اتصال برقرار نیست.
+\nلطفاً نام میزبان و اتصال شبکه خود را بررسی کنید.</string>
+    <string name="host_input_hint">میزبان</string>
+    <string name="connect_to_server_title">اتصال به سرور</string>
+    <string name="toast_reopen_after_change">لطفاً پس از ایجاد تغییرات ، برنامه را دوباره باز کنید</string>
+    <string name="dialog_button_ignore">چشم پوشی</string>
+    <string name="dialog_button_open_settings">تنظیمات را باز کنید</string>
+    <string name="dialog_button_close_app">بستن برنامه</string>
+    <string name="dialog_button_check_for_updates">به روزرسانی ها را بررسی کنید</string>
+    <string name="dialog_web_view_outdated_message">اجرای WebView که توسط دستگاه شما استفاده می شود منسوخ شده است.
+\nلطفاً آن را به نسخه سازگار به روز کنید.</string>
+    <string name="dialog_web_view_outdated">WebView قدیمی است</string>
+    <string name="dialog_web_view_not_supported_message">WebViews توسط این دستگاه پشتیبانی نمی شود.
+\nیک پیاده سازی WebView سازگار نصب کنید یا به یک دستگاه پشتیبانی شده بروید.</string>
+    <string name="dialog_web_view_not_supported">WebView پشتیبانی نمی شود</string>
+    <string name="playback_info_stream_unknown_title">عنوان ناشناخته</string>
+    <string name="pref_subtitle_style">دلخواه سازی استایل زیرنویس</string>
+    <string name="pref_exoplayer_direct_play_ass">اجازه زیرنویس‌های SSA/ASS در پخش مستقیم</string>
+    <string name="menu_item_auto">خودکار</string>
+    <string name="menu_item_software_decoding">رمزگشایی نرم افزاری</string>
+    <string name="button_use_different_server">اتصال به سرور دیگر</string>
+    <string name="player_error_unspecific_exception">برای پخش کننده مشکلی پیش آمده</string>
+    <string name="menu_item_hardware_decoding">رمزگشایی سخت افزاری</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">جلوگیری از رمزگردانی و نمایش زیرنویس‌ها فقط با استایل ساده. اگر فغال باشد شیوه‌‎های پیشرفته زیرنویس غیر قابل استقاده هستند.</string>
+    <string name="pref_subtitle_style_summary">می‌توانید استایل زیرنویس را در تنظیمات اندروید تغییر دهید</string>
+</resources>
