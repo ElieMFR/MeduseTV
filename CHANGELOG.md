@@ -12,11 +12,13 @@
 ✨ new or improved · 🐛 fixed
 
 ### 1.6 · Moving to GitHub
-<sub>26 December 2026</sub>
+<sub>26 to 27 December 2026</sub>
 
 - ✨ Updates now come from GitHub
 - ✨ Search starts when you press Enter or Back on the keyboard
 - 🐛 Search also waits for Enter or Back when the keyboard opens by itself
+- 🐛 Changing the video decoder no longer closes the app
+- 🐛 Right audio track, Back button and server screens fixed
 
 ### 1.5 · Live TV, replay and search
 <sub>23 to 26 December 2026</sub>
@@ -73,11 +75,13 @@
 ✨ nouveau ou amélioré · 🐛 corrigé
 
 ### 1.6 · Passage sur GitHub
-<sub>26 décembre 2026</sub>
+<sub>du 26 au 27 décembre 2026</sub>
 
 - ✨ Les mises à jour viennent désormais de GitHub
 - ✨ La recherche part quand vous validez avec Entrée ou Retour
 - 🐛 La recherche attend aussi Entrée ou Retour quand le clavier s'ouvre tout seul
+- 🐛 Changer de décodeur vidéo ne ferme plus l'appli
+- 🐛 Bonne piste son, touche Retour et écrans de serveur corrigés
 
 ### 1.5 · Direct, replay et recherche
 <sub>du 23 au 26 décembre 2026</sub>
