@@ -86,7 +86,7 @@
         <item quantity="other">%d nouveautés non vues</item>
     </plurals>
     <string name="player_season">Saison %1$d</string>
-    <string name="player_episode_numbering">Saison %1$d, épisode %2$s</string>
+    <string name="player_episode_numbering">S%1$d:E%2$s</string>
     <string name="player_subtitle_forced">forcés</string>
     <string name="player_subtitle_hearing_impaired">malentendants</string>
     <string name="player_audio_default">par défaut</string>

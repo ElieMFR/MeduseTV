@@ -143,7 +143,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
         viewModel.queueManager.currentMediaSource.observe(this) { mediaSource ->
             // Update title and player menus
-            toolbar.title = mediaSource.getName(requireContext())
+            playerControlsBinding.playerTitle.text = mediaSource.getName(requireContext())
             playerControlsBinding.mediaInfoText.text = mediaSource.item?.let { item ->
                 mediaInfoLine(item.productionYear, rating = item.officialRating)
             }.orEmpty()

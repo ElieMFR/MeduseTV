@@ -67,7 +67,7 @@
         <item quantity="one">%d unseen notification</item>
         <item quantity="other">%d unseen notifications</item>
     </plurals>
-    <string name="player_episode_numbering">Season %1$d, episode %2$s</string>
+    <string name="player_episode_numbering">S%1$d:E%2$s</string>
     <string name="player_subtitle_forced">forced</string>
     <string name="player_subtitle_hearing_impaired">hearing impaired</string>
     <string name="player_audio_default">default</string>
