@@ -34,6 +34,7 @@ import org.jellyfin.mobile.utils.Constants.EXTRA_POSITION
 import org.jellyfin.mobile.utils.Constants.EXTRA_TITLE
 import org.jellyfin.mobile.webapp.RemotePlayerService
 import org.jellyfin.mobile.webapp.RemoteVolumeProvider
+import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
 import org.koin.core.component.KoinComponent
@@ -50,7 +51,9 @@ class NativeInterface(private val context: Context) : KoinComponent {
     @JavascriptInterface
     fun getDeviceInformation(): String? = try {
         val apiClient: ApiClient = get()
-        val deviceInfo = apiClient.deviceInfo
+        // The token of the web page was issued to this identifier, and its socket carries the token only: with the
+        // per-user one of the native client, the server answers on a socket that the page does not have (SyncPlay)
+        val deviceInfo = get<Jellyfin>().options.deviceInfo ?: apiClient.deviceInfo
         val clientInfo = apiClient.clientInfo
 
         buildJsonObject {
