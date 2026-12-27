@@ -50,7 +50,7 @@
             android:visibility="gone"
             tools:visibility="visible" />
 
-        <!-- TV build: en haut à droite, groupe SyncPlay, nouveautés NotifySync et heure, jamais sélectionnables -->
+        <!-- TV build: en haut à droite, groupe SyncPlay, nouveautés NotifySync et heure, seule la cloche se sélectionne -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -69,19 +69,21 @@
 
             <FrameLayout
                 android:id="@+id/notifications_bell"
-                android:layout_width="34dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="20dp"
-                android:focusable="false"
+                android:layout_width="@dimen/player_button_size"
+                android:layout_height="@dimen/player_button_size"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/player_button_background"
+                android:focusable="true"
                 android:visibility="gone"
                 tools:visibility="visible">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:layout_gravity="start|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_gravity="center"
+                    android:duplicateParentState="true"
                     android:importantForAccessibility="no"
+                    app:tint="@color/player_button_content"
                     app:srcCompat="@drawable/ic_notifications_white_24dp" />
 
                 <androidx.appcompat.widget.AppCompatTextView

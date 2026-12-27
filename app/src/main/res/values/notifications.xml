@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV build: panneau de la cloche, mêmes couleurs et proportions que le client web de NotifySync -->
+<resources>
+    <color name="player_notification_new">#E50914</color>
+    <color name="player_notification_upgrade">#1976D2</color>
+    <color name="player_notification_collection">#7E57C2</color>
+    <dimen name="player_notification_thumb_width">90dp</dimen>
+    <dimen name="player_notification_thumb_height">50dp</dimen>
+    <dimen name="player_notification_hero_height">130dp</dimen>
+    <dimen name="player_notification_bottom_margin">24dp</dimen>
+</resources>

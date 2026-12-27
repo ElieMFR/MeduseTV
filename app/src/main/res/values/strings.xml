@@ -118,4 +118,38 @@
     <string name="player_seek_pill_forward_live">+ %1$d s ››</string>
     <string name="player_seek_pill_back_live">‹‹ − %1$d s</string>
     <string name="player_group_description">Watching together</string>
+    <string name="player_notifications_title">What\'s New?</string>
+    <string name="player_notifications_loading">Loading…</string>
+    <string name="player_notifications_empty">You\'re all caught up!</string>
+    <string name="player_notifications_unavailable">Could not load the notifications</string>
+    <string name="player_notifications_clear_all">Clear list</string>
+    <string name="player_notifications_clear_category">Clear %1$s</string>
+    <string name="player_notifications_clear_favorites">Clear this tab</string>
+    <string name="player_notifications_dismiss">Dismiss</string>
+    <string name="player_notifications_new">NEW</string>
+    <string name="player_notifications_added">ADDED</string>
+    <string name="player_notifications_added_to">ADDED TO %1$s</string>
+    <string name="player_notifications_upgrade">UPD</string>
+    <string name="player_notifications_quality">Quality</string>
+    <string name="player_notifications_codec">Codec</string>
+    <string name="player_notifications_audio">Audio</string>
+    <string name="player_notifications_all">All</string>
+    <string name="player_notifications_movies">Movies</string>
+    <string name="player_notifications_series">Series</string>
+    <string name="player_notifications_music">Music</string>
+    <string name="player_notifications_other">Other</string>
+    <string name="player_notifications_favorites">Favorites</string>
+    <string name="player_notifications_today">Today</string>
+    <string name="player_notifications_week">This week</string>
+    <string name="player_notifications_older">Earlier</string>
+    <string name="player_notifications_episode_prefix">Ep.</string>
+    <string name="player_notifications_starred">%1$s ★</string>
+    <plurals name="player_notifications_episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <plurals name="player_notifications_tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
 </resources>

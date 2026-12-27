@@ -31,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.Player
 import androidx.media3.ui.PlayerControlView
 import androidx.media3.ui.PlayerView
+import coil3.ImageLoader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
@@ -86,6 +87,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private var playerMenus: PlayerMenus? = null
     private var seekPill: SeekPill? = null
     private var bell: PlayerBell? = null
+    private var notificationPanel: NotificationPanel? = null
+    private val imageLoader: ImageLoader by inject()
     private var liveBadge: View? = null
     private val liveProgram = LiveProgram()
     private var liveProgramJob: Job? = null
@@ -254,12 +257,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
         seekPill = SeekPill(playerBinding.seekPill)
         liveBadge = playerControlsBinding.liveBadge
-        bell = PlayerBell(
-            playerControlsBinding.notificationsBell,
-            playerControlsBinding.notificationsBadge,
-            viewLifecycleOwner.lifecycleScope,
-            viewModel::loadUnseenNotifications,
-        ).also { it.refresh(SystemClock.elapsedRealtime()) }
+        setUpBell()
 
         // Set controller timeout
         suppressControllerAutoHide(false)
@@ -286,6 +284,39 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerView.post { playerView.requestFocus() }
     }
 
+    /** TV build: OK sur la cloche ouvre les nouveautés, une ligne choisie quitte le lecteur pour la fiche. */
+    private fun setUpBell() {
+        bell = PlayerBell(
+            playerControlsBinding.notificationsBell,
+            playerControlsBinding.notificationsBadge,
+            viewLifecycleOwner.lifecycleScope,
+            viewModel::loadUnseenNotifications,
+        ).also { it.refresh(SystemClock.elapsedRealtime()) }
+        val host = NotificationPanelHost(
+            load = viewModel::loadNotifications,
+            send = viewModel::sendNotificationAction,
+            serverUrl = { viewModel.serverUrl },
+            onCount = { count -> bell?.show(count) },
+            onOpen = { itemId ->
+                viewModel.openDetails(itemId)
+                // Fermeture normale : la position est enregistrée comme avec le bouton retour
+                parentFragmentManager.popBackStack()
+            },
+            onDismiss = {
+                if (_playerBinding != null) {
+                    suppressControllerAutoHide(false)
+                    onPopupDismissed()
+                }
+            },
+        )
+        val panel = NotificationPanel(viewLifecycleOwner.lifecycleScope, imageLoader, host)
+        notificationPanel = panel
+        playerControlsBinding.notificationsBell.setOnClickListener { bellView ->
+            suppressControllerAutoHide(true)
+            panel.show(bellView)
+        }
+    }
+
     private fun setUpRemoteFocus() {
         // TV build: the current time is framed while the time bar holds the remote focus
         playerControlsBinding.exoProgress.setOnFocusChangeListener { _, focused ->
@@ -301,6 +332,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             id = R.id.player_back_button
             setBackgroundResource(R.drawable.player_button_background)
             imageTintList = ContextCompat.getColorStateList(context, R.color.player_button_content)
+            // La cloche est à sa droite
+            nextFocusRightId = R.id.notifications_bell
+            playerControlsBinding.notificationsBell.nextFocusLeftId = R.id.player_back_button
             val size = resources.getDimensionPixelSize(R.dimen.player_button_size)
             minimumWidth = size
             layoutParams = (layoutParams as Toolbar.LayoutParams).also { params ->
@@ -314,12 +348,17 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerView.viewTreeObserver.addOnGlobalFocusChangeListener(backArrowReturn)
     }
 
-    // TV build: from the back arrow, down goes back to the button the selection came from
+    // TV build: from the back arrow or the bell, down goes back to the button the selection came from
+    private var rowOriginId: Int? = null
     private val backArrowReturn = ViewTreeObserver.OnGlobalFocusChangeListener { from, to ->
-        if (to != null && to.parent === _playerControlsBinding?.toolbar) {
-            to.nextFocusDownId = focusBelowBackArrow(from?.id)
+        if (to != null && isTopBarButton(to)) {
+            if (from != null && !isTopBarButton(from)) rowOriginId = from.id
+            to.nextFocusDownId = focusBelowBackArrow(rowOriginId)
         }
     }
+
+    private fun isTopBarButton(view: View) =
+        view.id == R.id.notifications_bell || view.parent === _playerControlsBinding?.toolbar
 
     /**
      * TV build: time at which the video ends, or on a live channel the programme being shown,
@@ -713,6 +752,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         seekPill?.hide()
         seekPill = null
         bell = null
+        notificationPanel?.dismiss()
+        notificationPanel = null
         liveBadge = null
         playerMenus?.dismissMenu()
 

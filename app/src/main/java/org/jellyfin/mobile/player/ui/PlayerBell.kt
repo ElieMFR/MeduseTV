@@ -7,61 +7,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import org.jellyfin.mobile.R
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.HttpMethod
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.userApi
 import timber.log.Timber
 import java.time.DateTimeException
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 
 private const val REFRESH_INTERVAL_MS = 5 * 60_000L
-private const val BATCH_GAP_MS = 60 * 60_000L
 private const val MAX_SHOWN_COUNT = 9
-private const val COLLECTION_PREFIX = "col:"
-
-/** Une entrée de « /NotifySync/Data », réduite à ce qui sert au compte. */
-@Serializable
-private data class Notification(
-    @SerialName("Id") val id: String,
-    @SerialName("Category") val category: String = "",
-    @SerialName("Type") val type: String = "",
-    @SerialName("SeriesId") val seriesId: String? = null,
-    @SerialName("DateCreated") val dateCreated: String,
-    @SerialName("IsRead") val isRead: Boolean = false,
-    @SerialName("IsUpgrade") val isUpgrade: Boolean = false,
-    @SerialName("UpgradeKind") val upgradeKind: String? = null,
-    @SerialName("CardQuota") val cardQuota: Int? = null,
-    @SerialName("RealItemId") val realItemId: String? = null,
-) {
-    val createdMs: Long
-        get() {
-            val format = DateTimeFormatter.ISO_DATE_TIME
-            return when (val date = format.parseBest(dateCreated, OffsetDateTime::from, LocalDateTime::from)) {
-                is OffsetDateTime -> date.toInstant()
-                else -> (date as LocalDateTime).toInstant(ZoneOffset.UTC)
-            }.toEpochMilli()
-        }
-}
-
-private val json = Json { ignoreUnknownKeys = true }
-
-/**
- * Nombre affiché sur la cloche, calculé comme le client web de NotifySync (client.js) : des cartes,
- * pas des titres. Les épisodes d'une série arrivés ensemble n'en font qu'une, chaque catégorie est
- * limitée à son quota, et le doublon d'une collection ne compte pas.
- */
-fun unseenCount(data: String): Int {
-    val items = json.decodeFromString<List<Notification>>(data)
-    val cards = capPerCategory(groupIntoCards(items))
-    return withoutCollectionTwins(cards, items).count { card -> card.any { !it.isRead } }
-}
+private const val BULK_SIZE = 500
 
 /** Texte à côté de la cloche : vide sans nouveauté, null quand la cloche ne doit pas s'afficher (plugin absent). */
 fun bellText(count: Int?): String? = when {
@@ -71,62 +29,60 @@ fun bellText(count: Int?): String? = when {
     else -> count.toString()
 }
 
-private fun groupIntoCards(items: List<Notification>): List<List<Notification>> {
-    val (episodes, single) = items.partition {
-        (it.type == "Episode" || it.type == "Audio") && !it.seriesId.isNullOrEmpty()
+/** Les actions du panneau de la cloche web. */
+internal sealed interface NotificationAction {
+    data class MarkRead(val ids: List<String>) : NotificationAction
+    data class Dismiss(val ids: List<String>) : NotificationAction
+    data object ClearAll : NotificationAction
+
+    /** [ids] : les titres de l'onglet [filter], favoris compris. */
+    data class ClearCategory(val ids: List<String>, val filter: String) : NotificationAction
+}
+
+internal data class NotifyRequest(
+    val path: String,
+    val pathParameters: Map<String, String> = emptyMap(),
+    val query: Map<String, String> = emptyMap(),
+    val ids: List<String>? = null,
+    /** Son échec ne remet rien à l'écran : les titres sont déjà retirés (comme client.js). */
+    val optional: Boolean = false,
+)
+
+/** Les mêmes routes que client.js. */
+internal fun notifyRequests(action: NotificationAction, userId: String): List<NotifyRequest> {
+    val user = mapOf("userId" to userId)
+    fun bulk(ids: List<String>) = ids.chunked(BULK_SIZE).map {
+        NotifyRequest("/NotifySync/BulkDismiss/{userId}", pathParameters = user, ids = it)
     }
-    val grouped = episodes
-        .groupBy { it.category to it.seriesId }
-        .values
-        .flatMap { series ->
-            series
-                .sortedByDescending { it.createdMs }
-                .groupBy { if (it.isUpgrade) it.upgradeKind.orEmpty() else null }
-                .values
-                .flatMap(::splitByArrival)
+    return when (action) {
+        is NotificationAction.MarkRead -> listOf(NotifyRequest("/NotifySync/MarkRead", query = user, ids = action.ids))
+        is NotificationAction.Dismiss -> action.ids.singleOrNull()?.let { id ->
+            listOf(NotifyRequest("/NotifySync/Dismiss/{userId}/{itemId}", pathParameters = user + ("itemId" to id)))
+        } ?: bulk(action.ids)
+        NotificationAction.ClearAll -> listOf(NotifyRequest("/NotifySync/Clear/{userId}", pathParameters = user))
+        is NotificationAction.ClearCategory -> {
+            val tab = if (action.filter == FILTER_FAVORITES) "favorites" to "true" else "category" to action.filter
+            bulk(action.ids) + NotifyRequest(
+                "/NotifySync/ClearCategory/{userId}",
+                pathParameters = user,
+                query = mapOf(tab),
+                optional = true,
+            )
         }
-    return (single.map(::listOf) + grouped).sortedByDescending { it.first().createdMs }
-}
-
-/** Un écart de plus d'une heure entre deux arrivées commence une nouvelle carte. */
-private fun splitByArrival(newestFirst: List<Notification>): List<List<Notification>> {
-    val batches = mutableListOf<MutableList<Notification>>()
-    for (item in newestFirst) {
-        val batch = batches.lastOrNull()?.takeIf { it.last().createdMs - item.createdMs <= BATCH_GAP_MS }
-        if (batch == null) batches.add(mutableListOf(item)) else batch.add(item)
-    }
-    return batches
-}
-
-private fun capPerCategory(cards: List<List<Notification>>): List<List<Notification>> {
-    val quota = cards.firstOrNull()?.first()?.cardQuota?.takeIf { it > 0 } ?: return cards
-    val shown = mutableMapOf<String, Int>()
-    return cards.filter { card ->
-        val position = shown.merge(card.first().category, 1, Int::plus) ?: 1
-        position <= quota
     }
 }
 
-private fun withoutCollectionTwins(
-    cards: List<List<Notification>>,
-    items: List<Notification>,
-): List<List<Notification>> {
-    fun normalize(id: String) = id.replace("-", "").lowercase()
-    fun isCollection(card: List<Notification>) = card.any { it.id.startsWith(COLLECTION_PREFIX) }
+/** Le corps attendu par le plugin : un tableau d'identifiants. */
+internal fun idsBody(ids: List<String>) = JsonArray(ids.map(::JsonPrimitive))
 
-    val realIds = items
-        .filter { it.id.startsWith(COLLECTION_PREFIX) && !it.realItemId.isNullOrEmpty() }
-        .associate { it.id to normalize(it.realItemId.orEmpty()) }
-    val inLibraryCards = cards.filterNot(::isCollection).flatten().map { normalize(it.id) }.toSet()
-    return cards.filterNot { card -> isCollection(card) && card.all { realIds[it.id] in inLibraryCards } }
-}
+private suspend fun ApiClient.currentUserId(): String = userApi.getCurrentUser().content.id.toString()
 
-/** Nouveautés non vues de l'utilisateur connecté, null sans le plugin ou en cas d'erreur. Ne marque rien comme vu. */
-suspend fun ApiClient.unseenNotifications(): Int? = try {
+/** Nouveautés de l'utilisateur connecté, null sans le plugin ou en cas d'erreur. Ne marque rien comme vu. */
+internal suspend fun ApiClient.notifications(): List<Notification>? = try {
     withContext(Dispatchers.IO) {
-        val userId = userApi.getCurrentUser().content.id
+        val userId = currentUserId()
         val response = request(pathTemplate = "/NotifySync/Data", queryParameters = mapOf("userId" to userId))
-        unseenCount(response.body.decodeToString())
+        parseNotifications(response.body.decodeToString()).onEach { it.createdMs }
     }
 } catch (e: ApiClientException) {
     Timber.d(e, "NotifySync notifications unavailable")
@@ -140,7 +96,31 @@ suspend fun ApiClient.unseenNotifications(): Int? = try {
     null
 }
 
-/** TV build: cloche à côté du titre, affichée avec lui, jamais sélectionnable. */
+/** False quand le serveur refuse ou ne répond pas. */
+internal suspend fun ApiClient.send(action: NotificationAction): Boolean = try {
+    withContext(Dispatchers.IO) {
+        notifyRequests(action, currentUserId()).forEach { call ->
+            try {
+                request(
+                    method = HttpMethod.POST,
+                    pathTemplate = call.path,
+                    pathParameters = call.pathParameters,
+                    queryParameters = call.query,
+                    requestBody = call.ids?.let(::idsBody),
+                )
+            } catch (e: ApiClientException) {
+                if (!call.optional) throw e
+                Timber.w(e, "NotifySync tab not cleared")
+            }
+        }
+    }
+    true
+} catch (e: ApiClientException) {
+    Timber.w(e, "NotifySync action failed")
+    false
+}
+
+/** TV build: cloche à côté du titre, affichée avec lui, OK ouvre la liste des nouveautés. */
 class PlayerBell(
     private val view: View,
     private val badge: TextView,
@@ -156,9 +136,11 @@ class PlayerBell(
         scope.launch { show(load()) }
     }
 
-    private fun show(count: Int?) {
+    /** Le compte connu par la liste ouverte, sans redemander au serveur. */
+    fun show(count: Int?) {
         val text = bellText(count)
-        view.isVisible = text != null
+        // La cloche qui tient la sélection ne disparaît pas sur une erreur passagère
+        view.isVisible = text != null || view.hasFocus()
         if (count == null || text == null) return
         badge.text = text
         badge.isVisible = text.isNotEmpty()

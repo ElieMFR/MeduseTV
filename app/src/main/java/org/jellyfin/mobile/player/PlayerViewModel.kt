@@ -61,7 +61,12 @@ import org.jellyfin.mobile.player.ui.DisplayPreferences
 import org.jellyfin.mobile.player.ui.PlayState
 import org.jellyfin.mobile.player.ui.isLiveChannel
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
-import org.jellyfin.mobile.player.ui.unseenNotifications
+import org.jellyfin.mobile.player.ui.Notification
+import org.jellyfin.mobile.player.ui.NotificationAction
+import org.jellyfin.mobile.player.ui.detailsScript
+import org.jellyfin.mobile.player.ui.notifications
+import org.jellyfin.mobile.player.ui.send
+import org.jellyfin.mobile.player.ui.unseenCount
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS
 import org.jellyfin.mobile.utils.applyDefaultAudioAttributes
@@ -802,7 +807,18 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     }
 
     /** TV build: the number on the NotifySync bell, null without the plugin or on error. */
-    suspend fun loadUnseenNotifications(): Int? = apiClient.unseenNotifications()
+    internal suspend fun loadNotifications(): List<Notification>? = apiClient.notifications()
+
+    suspend fun loadUnseenNotifications(): Int? = loadNotifications()?.let(::unseenCount)
+
+    internal suspend fun sendNotificationAction(action: NotificationAction): Boolean = apiClient.send(action)
+
+    val serverUrl: String get() = apiClient.baseUrl.orEmpty()
+
+    /** TV build: la page, derrière le lecteur, va sur la fiche du titre sans le lire. */
+    fun openDetails(itemId: String) {
+        detailsScript(itemId)?.let(webappFunctionChannel::call)
+    }
 
     fun rewind() {
         userPlayer?.seekToOffset(displayPreferences.skipBackLength.unaryMinus())
