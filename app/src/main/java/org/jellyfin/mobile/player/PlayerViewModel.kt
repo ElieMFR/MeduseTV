@@ -304,6 +304,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         addListener(loadErrorListener)
     }
 
+    private fun bufferBytes(networkBuffer: String) = targetBufferBytes(networkBuffer, Runtime.getRuntime().maxMemory())
+
     /**
      * Setup a new [ExoPlayer] for video playback, register callbacks and set attributes
      */
@@ -312,9 +314,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         val loadControl = when (appPreferences.exoPlayerNetworkBuffer) {
             Constants.NETWORK_BUFFER_LARGE -> DefaultLoadControl.Builder()
                 .setBufferDurationsMs(50_000, 120_000, 2_500, 5_000)
+                .setTargetBufferBytes(bufferBytes(Constants.NETWORK_BUFFER_LARGE))
                 .build()
             Constants.NETWORK_BUFFER_EXTRA_LARGE -> DefaultLoadControl.Builder()
                 .setBufferDurationsMs(80_000, 240_000, 5_000, 10_000)
+                .setTargetBufferBytes(bufferBytes(Constants.NETWORK_BUFFER_EXTRA_LARGE))
                 .build()
             else -> DefaultLoadControl()
         }
@@ -1119,4 +1123,24 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     fun setPlayerMenuHelper(menuHelper: PlayerMenuHelper) {
         playerMenuHelper = menuHelper
     }
+}
+
+private const val MEBIBYTE = 1024 * 1024
+private const val LARGE_BUFFER_BYTES = 192L * MEBIBYTE
+private const val EXTRA_LARGE_BUFFER_BYTES = 256L * MEBIBYTE
+
+/**
+ * Mémoire accordée aux tampons « Large » et « Très large » : sans elle Media3 s'arrête à sa valeur habituelle (environ
+ * 138 Mo pour une vidéo) bien avant la durée demandée. Jamais plus de la moitié de la mémoire de l'appli ; si cette
+ * moitié n'apporte rien de plus, [C.LENGTH_UNSET] laisse faire Media3.
+ */
+internal fun targetBufferBytes(networkBuffer: String, maxMemory: Long): Int {
+    val wanted = when (networkBuffer) {
+        Constants.NETWORK_BUFFER_LARGE -> LARGE_BUFFER_BYTES
+        Constants.NETWORK_BUFFER_EXTRA_LARGE -> EXTRA_LARGE_BUFFER_BYTES
+        else -> return C.LENGTH_UNSET
+    }
+    val target = minOf(wanted, maxMemory / 2).toInt()
+    val media3Default = DefaultLoadControl.DEFAULT_VIDEO_BUFFER_SIZE + DefaultLoadControl.DEFAULT_AUDIO_BUFFER_SIZE
+    return if (target > media3Default) target else C.LENGTH_UNSET
 }
