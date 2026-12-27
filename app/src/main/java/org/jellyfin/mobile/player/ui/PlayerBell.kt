@@ -62,7 +62,13 @@ fun unseenCount(data: String): Int {
     return withoutCollectionTwins(cards, items).count { card -> card.any { !it.isRead } }
 }
 
-fun bellText(count: Int): String = if (count > MAX_SHOWN_COUNT) "$MAX_SHOWN_COUNT+" else count.toString()
+/** Texte à côté de la cloche : vide sans nouveauté, null quand la cloche ne doit pas s'afficher (plugin absent). */
+fun bellText(count: Int?): String? = when {
+    count == null -> null
+    count <= 0 -> ""
+    count > MAX_SHOWN_COUNT -> "$MAX_SHOWN_COUNT+"
+    else -> count.toString()
+}
 
 private fun groupIntoCards(items: List<Notification>): List<List<Notification>> {
     val (episodes, single) = items.partition {
@@ -145,13 +151,14 @@ class PlayerBell(
     fun refresh(elapsedMs: Long) {
         if (lastRequestMs?.let { elapsedMs - it < REFRESH_INTERVAL_MS } == true) return
         lastRequestMs = elapsedMs
-        scope.launch { show(load() ?: 0) }
+        scope.launch { show(load()) }
     }
 
-    private fun show(count: Int) {
-        view.isVisible = count > 0
-        if (count <= 0) return
-        view.text = bellText(count)
+    private fun show(count: Int?) {
+        val text = bellText(count)
+        view.isVisible = text != null
+        if (count == null || text == null) return
+        view.text = text
         view.contentDescription = view.resources.getQuantityString(R.plurals.player_bell_description, count, count)
     }
 }

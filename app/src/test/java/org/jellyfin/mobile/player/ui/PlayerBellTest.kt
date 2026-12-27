@@ -46,4 +46,10 @@ class PlayerBellTest {
         bellText(9) shouldBe "9"
         bellText(10) shouldBe "9+"
     }
+
+    @Test
+    fun `la cloche reste affichée sans chiffre à zéro, et disparaît sans le plugin`() {
+        bellText(0) shouldBe ""
+        bellText(null) shouldBe null
+    }
 }
