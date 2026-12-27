@@ -46,6 +46,7 @@ Méduse TV brings your server's web interface to Android TV, driven with the rem
 *   **All with the remote**: menus, cards, search, calendar and player. No mouse, no phone.
 *   **Built-in player**: skip intro and credits (recap too, once turned on in the playback settings), next episode card, episode list by season, thumbnails while you move forward or back.
 *   **Sound and subtitles**: tracks listed by language name, and your choice is kept from one episode to the next.
+*   **Watch together**: SyncPlay with the built-in player.
 *   **Live TV and replay**: change channel or programme without leaving the player.
 *   **Resume where you were**: playback starts again a few seconds earlier, and the app asks if you are still watching after three episodes in a row without touching the remote.
 *   **Plugins per TV**: turn off the ones a modest TV does not need.
@@ -92,7 +93,6 @@ On the TV, open your profile, then **Client Settings**.
 | **The keyboard does not show in search** | Select the search field and press OK. |
 | **No update offered** | Close and reopen the app, or use **Check for updates** in the client settings. |
 | **The TV is slow** | Turn off some plugins under **Plugins on this TV**, in the client settings. |
-| **In a SyncPlay group, the player looks different** | Normal: group viewing goes through the web player. |
 
 ## 🔔 My other Jellyfin projects
 
@@ -137,6 +137,7 @@ Méduse TV amène l'interface web de votre serveur sur Android TV, à la téléc
 *   **Tout à la télécommande** : menus, vignettes, recherche, calendrier et lecteur. Ni souris, ni téléphone.
 *   **Lecteur intégré** : passer l'intro et le générique (le résumé aussi, une fois activé dans les réglages de lecture), carte de l'épisode suivant, liste des épisodes par saison, vignettes pendant qu'on avance ou recule.
 *   **Son et sous-titres** : pistes nommées par leur langue, et votre choix est gardé d'un épisode à l'autre.
+*   **À plusieurs** : SyncPlay avec le lecteur intégré.
 *   **Direct et replay** : changez de chaîne ou de programme sans quitter le lecteur.
 *   **Reprise au bon endroit** : la lecture repart quelques secondes avant, et l'appli demande si vous regardez toujours après trois épisodes d'affilée sans toucher à la télécommande.
 *   **Plugins par télé** : coupez ceux dont une télé modeste n'a pas besoin.
@@ -183,7 +184,6 @@ Sur la télé, ouvrez votre profil, puis **Paramètres du client**.
 | **Le clavier n'apparaît pas dans la recherche** | Sélectionner le champ de recherche et appuyer sur OK. |
 | **Aucune mise à jour proposée** | Fermer et rouvrir l'appli, ou **Rechercher des mises à jour** dans les paramètres du client. |
 | **La télé est lente** | Couper des plugins dans **Plugins sur cette TV**, dans les paramètres du client. |
-| **En groupe SyncPlay, le lecteur est différent** | Normal : le visionnage en groupe passe par le lecteur web. |
 
 ## 🔔 Mes autres projets Jellyfin
 
@@ -204,4 +204,4 @@ Rapports de bugs et demandes de fonctionnalités sont les bienvenus sur [GitHub]
 
 Publiée sous [licence GPL-2.0](./LICENSE.md).
 
-<!-- jf:texte version=1.6.3 -->
+<!-- jf:texte version=1.7.0 -->

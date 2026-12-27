@@ -11,6 +11,13 @@
 
 ✨ new or improved · 🐛 fixed
 
+### 1.7 · Watch together and notifications
+<sub>27 December 2026</sub>
+
+- ✨ SyncPlay works with the integrated player
+- ✨ NotifySync bell and list inside the player, with the time
+- 🐛 Live TV quality, time bar and channel change fixed
+
 ### 1.6 · Moving to GitHub
 <sub>26 to 27 December 2026</sub>
 
@@ -73,6 +80,13 @@
 ## 🇫🇷 Français
 
 ✨ nouveau ou amélioré · 🐛 corrigé
+
+### 1.7 · Visionnage à plusieurs et nouveautés
+<sub>27 décembre 2026</sub>
+
+- ✨ SyncPlay fonctionne avec le lecteur intégré
+- ✨ Cloche et liste NotifySync dans le lecteur, avec l'heure
+- 🐛 Qualité, barre de temps et changement de chaîne en direct corrigés
 
 ### 1.6 · Passage sur GitHub
 <sub>du 26 au 27 décembre 2026</sub>
