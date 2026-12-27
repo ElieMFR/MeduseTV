@@ -27,6 +27,15 @@ class MediaSourceResolver(
     private val userLibraryApi: UserLibraryApi = apiClient.userLibraryApi
 
     @Suppress("ReturnCount")
+    /** Gives back an opened live stream that is not played, the playback goes on if the server refuses. */
+    suspend fun closeLiveStream(liveStreamId: String) {
+        try {
+            withContext(Dispatchers.IO) { mediaInfoApi.closeLiveStream(liveStreamId) }
+        } catch (e: ApiClientException) {
+            Timber.w(e, "Failed to close the unused live stream")
+        }
+    }
+
     suspend fun resolveMediaSource(
         itemId: UUID,
         mediaSourceId: String? = null,

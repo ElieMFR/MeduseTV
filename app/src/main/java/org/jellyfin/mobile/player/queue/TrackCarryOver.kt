@@ -20,6 +20,7 @@ internal suspend fun resolveKeepingTracks(
     previous: RemoteJellyfinMediaSource?,
     remember: RememberTracks,
     known: suspend () -> MediaSourceInfo?,
+    release: suspend (liveStreamId: String) -> Unit = {},
     resolve: ResolveTracks,
 ): Result<RemoteJellyfinMediaSource> {
     if (previous == null) return resolve(null, null, null)
@@ -37,7 +38,11 @@ internal suspend fun resolveKeepingTracks(
     if (keptAudio == next.selectedAudioStreamIndex && keptSubtitle == next.selectedSubtitleStreamIndex) return first
 
     // If this second request fails, the video still plays with the tracks of the server
-    return resolve(next.sourceInfo.id, keptAudio, keptSubtitle).takeIf { it.isSuccess } ?: first
+    val second = resolve(next.sourceInfo.id, keptAudio, keptSubtitle)
+    if (second.isFailure) return first
+    // A live channel was opened by each request: the first opening is given back to the server
+    next.liveStreamId?.let { release(it) }
+    return second
 }
 
 /** The tracks of [source] are known: they are asked for at once. */

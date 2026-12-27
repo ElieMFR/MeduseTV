@@ -30,6 +30,7 @@ class TrackCarryOverTest {
             every { selectedSubtitleStream } returns chosen
             every { selectedSubtitleStreamIndex } returns (chosen?.index ?: -1)
             every { sourceInfo } returns mockk { every { id } returns "source" }
+            every { liveStreamId } returns liveStream
         }
 
     private fun requests(
@@ -49,6 +50,45 @@ class TrackCarryOverTest {
 
     // Les pistes lues d'avance sur la fiche de la vidéo, null quand on ne les a pas
     private var known: MediaSourceInfo? = null
+
+    // Identifiant du flux ouvert par la demande, pour une chaîne en direct seulement
+    private var liveStream: String? = null
+
+    @Test
+    fun `la seconde demande sur une chaîne rend le flux ouvert par la première`() {
+        liveStream = "flux-1"
+        val channel = video(listOf(japanese), listOf(english, french), english)
+        val previous = video(listOf(japanese), listOf(english, french), french)
+        val released = mutableListOf<String>()
+
+        runBlocking {
+            resolveKeepingTracks(previous, RememberTracks(true, true), { null }, { released += it }) { _, _, _ ->
+                Result.success(channel)
+            }
+        }
+
+        released shouldBe listOf("flux-1")
+    }
+
+    @Test
+    fun `le premier flux est gardé quand la seconde demande échoue`() {
+        liveStream = "flux-1"
+        val channel = video(listOf(japanese), listOf(english, french), english)
+        val previous = video(listOf(japanese), listOf(english, french), french)
+        val released = mutableListOf<String>()
+        var calls = 0
+
+        runBlocking {
+            resolveKeepingTracks(
+                previous,
+                RememberTracks(true, true),
+                { null },
+                { released += it },
+            ) { _, _, _ -> if (calls++ == 0) Result.success(channel) else Result.failure(IllegalStateException()) }
+        }
+
+        released shouldBe emptyList<String>()
+    }
 
     private val japanese = stream(1, "jpn")
     private val english = stream(2, "eng")

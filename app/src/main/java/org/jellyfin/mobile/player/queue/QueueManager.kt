@@ -178,7 +178,13 @@ class QueueManager(
         val result = if (keepTracksOf == null) {
             resolve(mediaSourceId, audioStreamIndex, subtitleStreamIndex)
         } else {
-            resolveKeepingTracks(keepTracksOf, viewModel.rememberTracks, { knownSource(itemId, keepTracksOf) }, resolve)
+            resolveKeepingTracks(
+                keepTracksOf,
+                viewModel.rememberTracks,
+                { knownSource(itemId, keepTracksOf) },
+                mediaSourceResolver::closeLiveStream,
+                resolve,
+            )
         }
         result.onSuccess { jellyfinMediaSource ->
             // Ensure transcoding of the current element is stopped

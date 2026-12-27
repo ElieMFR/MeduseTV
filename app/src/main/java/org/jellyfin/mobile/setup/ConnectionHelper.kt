@@ -28,29 +28,23 @@ class ConnectionHelper(
         Timber.i("Address candidates are $candidates")
 
         // Find servers and classify them into groups.
-        // BAD servers are collected in case we need an error message,
-        // GOOD are kept if there's no GREAT one.
+        // BAD servers are collected in case we need an error message.
         val badServers = mutableListOf<RecommendedServerInfo>()
-        val goodServers = mutableListOf<RecommendedServerInfo>()
-        val greatServer = withContext(Dispatchers.IO) {
+        val usableServers = mutableListOf<RecommendedServerInfo>()
+        withContext(Dispatchers.IO) {
             jellyfin.discovery.getRecommendedServers(candidates)
-        }.firstOrNull { recommendedServer ->
+        }.forEach { recommendedServer ->
             when (recommendedServer.score) {
-                RecommendedServerInfoScore.GREAT -> true
-                RecommendedServerInfoScore.GOOD -> {
-                    goodServers += recommendedServer
-                    false
-                }
+                RecommendedServerInfoScore.GREAT,
+                RecommendedServerInfoScore.GOOD,
+                -> usableServers += recommendedServer
                 RecommendedServerInfoScore.OK,
                 RecommendedServerInfoScore.BAD,
-                -> {
-                    badServers += recommendedServer
-                    false
-                }
+                -> badServers += recommendedServer
             }
         }
 
-        val server = greatServer ?: goodServers.firstOrNull()
+        val server = pickServer(enteredUrl, usableServers)
         if (server != null) {
             val systemInfo = requireNotNull(server.systemInfo)
             val serverVersion = systemInfo.getOrNull()?.version
@@ -101,4 +95,16 @@ class ConnectionHelper(
         jellyfin.discovery
             .discoverLocalServers(maxServers = LocalServerDiscovery.DISCOVERY_MAX_SERVERS)
             .flowOn(Dispatchers.IO)
+}
+
+/**
+ * TV build: an address typed without "http://" takes the encrypted one when both answer. Plain HTTP stays as before
+ * when it is the only one to answer, or when it was typed.
+ */
+internal fun pickServer(enteredUrl: String, usableServers: List<RecommendedServerInfo>): RecommendedServerInfo? {
+    val preferHttps = !enteredUrl.trim().startsWith("http://", ignoreCase = true)
+    return usableServers.minWithOrNull(
+        compareBy<RecommendedServerInfo> { preferHttps && !it.address.startsWith("https://", ignoreCase = true) }
+            .thenBy { it.score != RecommendedServerInfoScore.GREAT },
+    )
 }
