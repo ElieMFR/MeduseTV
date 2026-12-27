@@ -81,6 +81,8 @@
     <string name="player_error_invalid_play_options">Impossible de résoudre les informations de lecture</string>
     <string name="toast_reopen_after_change">Veuillez ouvrir l\'application à nouveau après avoir effectué des modifications</string>
     <string name="dialog_button_ignore">Ignorer</string>
+    <string name="toast_update_web_view">Mettez à jour Android System WebView</string>
+    <string name="no_server_found">Aucun serveur trouvé</string>
     <string name="dialog_button_open_settings">Ouvrir les paramètres</string>
     <string name="pref_exoplayer_remember_brightness">Se souvenir de la luminosité</string>
     <string name="video_player_integrated">Lecteur intégré</string>

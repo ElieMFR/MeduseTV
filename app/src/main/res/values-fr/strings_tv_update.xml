@@ -19,6 +19,7 @@
     <string name="tv_update_retry">Réessayer</string>
     <string name="tv_update_cancel">Annuler</string>
     <string name="tv_update_allow_install">Autorisez Méduse TV à installer des applications, puis relancez la mise à jour</string>
+    <string name="tv_update_checking">Recherche en cours…</string>
     <string name="tv_update_up_to_date">Méduse TV est à jour</string>
     <string name="tv_update_check_failed">Impossible de vérifier ou télécharger la mise à jour</string>
     <string name="tv_update_pref_title">Rechercher des mises à jour</string>

@@ -18,13 +18,18 @@
 package org.jellyfin.mobile.utils
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
 import android.webkit.CookieManager
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
+import org.jellyfin.mobile.R
 import timber.log.Timber
 
 fun Context.isWebViewSupported(): Boolean {
@@ -38,6 +43,18 @@ fun Context.isWebViewSupported(): Boolean {
     }
 
     return packageManager.hasSystemFeature(PackageManager.FEATURE_WEBVIEW)
+}
+
+/** Ouvre le réglage de la WebView. Des TV n'ont pas cet écran : dire alors quoi mettre à jour */
+fun Context.openWebViewSettings() {
+    val message = try {
+        startActivity(Intent(Settings.ACTION_WEBVIEW_SETTINGS))
+        R.string.toast_reopen_after_change
+    } catch (e: ActivityNotFoundException) {
+        Timber.e(e)
+        R.string.toast_update_web_view
+    }
+    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }
 
 fun WebView.isOutdated(): Boolean =

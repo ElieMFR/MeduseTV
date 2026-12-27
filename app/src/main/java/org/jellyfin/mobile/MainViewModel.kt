@@ -17,6 +17,9 @@ class MainViewModel(
     private val _serverState: MutableStateFlow<ServerState> = MutableStateFlow(ServerState.Pending)
     val serverState: StateFlow<ServerState> get() = _serverState
 
+    // Gardé quand resetServer() ouvre l'écran de connexion
+    private var savedServer: ServerEntity? = null
+
     init {
         viewModelScope.launch {
             refreshServer()
@@ -34,7 +37,20 @@ class MainViewModel(
 
     private suspend fun refreshServer() {
         val serverEntity = apiClientController.loadSavedServer()
+        savedServer = serverEntity
         _serverState.value = serverEntity?.let { entity -> ServerState.Available(entity) } ?: ServerState.Unset
+    }
+
+    /**
+     * Revient au serveur enregistré depuis l'écran de connexion.
+     *
+     * @return faux s'il n'y en a aucun
+     */
+    fun restoreServer(): Boolean {
+        val server = savedServer ?: return false
+        // Nouvel objet : l'état est peut-être resté « disponible », il faut le signaler de nouveau
+        _serverState.value = ServerState.Available(server)
+        return true
     }
 
     /**

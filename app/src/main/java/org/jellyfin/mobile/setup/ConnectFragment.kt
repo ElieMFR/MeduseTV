@@ -30,6 +30,9 @@ class ConnectFragment : Fragment(), BackPressInterceptor {
     // Tenu ici (et non dans l'écran) pour que la touche Retour de la télécommande puisse le modifier
     private var serverSelectionMode by mutableStateOf(ServerSelectionMode.ADDRESS)
 
+    private val encounteredConnectionError
+        get() = arguments?.getBoolean(Constants.FRAGMENT_CONNECT_EXTRA_ERROR) == true
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _viewBinding = FragmentComposeBinding.inflate(inflater, container, false)
         return composeView.apply { applyWindowInsetsAsMargins() }
@@ -40,8 +43,6 @@ class ConnectFragment : Fragment(), BackPressInterceptor {
 
         // Apply window insets
         ViewCompat.requestApplyInsets(composeView)
-
-        val encounteredConnectionError = arguments?.getBoolean(Constants.FRAGMENT_CONNECT_EXTRA_ERROR) == true
 
         composeView.setContent {
             AppTheme {
@@ -55,10 +56,14 @@ class ConnectFragment : Fragment(), BackPressInterceptor {
         }
     }
 
-    // Retour depuis la liste « Choisir un serveur » : retour à l'écran d'adresse, comme la flèche à l'écran
+    // Retour depuis la liste « Choisir un serveur » : retour à l'écran d'adresse, comme la flèche à l'écran.
+    // Depuis l'adresse, écran ouvert exprès : retour au serveur enregistré au lieu de quitter l'appli
     override fun onInterceptBackPressed(): Boolean {
-        val previous = serverSelectionMode.modeAfterBack() ?: return false
-        serverSelectionMode = previous
-        return true
+        val previous = serverSelectionMode.modeAfterBack()
+        if (previous != null) {
+            serverSelectionMode = previous
+            return true
+        }
+        return !encounteredConnectionError && mainViewModel.restoreServer()
     }
 }

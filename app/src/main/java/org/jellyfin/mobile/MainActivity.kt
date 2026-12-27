@@ -7,12 +7,10 @@ import android.content.ServiceConnection
 import android.graphics.Color
 import android.os.Bundle
 import android.os.IBinder
-import android.provider.Settings
 import android.view.KeyEvent
 import android.webkit.WebView
 import android.view.OrientationEventListener
 import android.view.View
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
@@ -37,6 +35,7 @@ import org.jellyfin.mobile.utils.PermissionRequestHelper
 import org.jellyfin.mobile.utils.SmartOrientationListener
 import org.jellyfin.mobile.utils.extensions.replaceFragment
 import org.jellyfin.mobile.utils.isWebViewSupported
+import org.jellyfin.mobile.utils.openWebViewSettings
 import org.jellyfin.mobile.utils.relayoutFromRoot
 import org.jellyfin.mobile.webapp.RemotePlayerService
 import org.jellyfin.mobile.webapp.WebViewFragment
@@ -118,8 +117,7 @@ class MainActivity : AppCompatActivity() {
                 setCancelable(false)
                 if (AndroidVersion.isAtLeastN) {
                     setNeutralButton(R.string.dialog_button_open_settings) { _, _ ->
-                        startActivity(Intent(Settings.ACTION_WEBVIEW_SETTINGS))
-                        Toast.makeText(context, R.string.toast_reopen_after_change, Toast.LENGTH_LONG).show()
+                        openWebViewSettings()
                         finishAfterTransition()
                     }
                 }

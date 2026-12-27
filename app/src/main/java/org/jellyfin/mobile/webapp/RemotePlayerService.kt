@@ -70,6 +70,9 @@ import org.koin.android.ext.android.inject
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.hours
 
+/** Côté maximal de la pochette de la notification, en pixels */
+private const val NOTIFICATION_ART_SIZE = 512
+
 class RemotePlayerService : Service(), CoroutineScope {
 
     private lateinit var job: Job
@@ -232,6 +235,7 @@ class RemotePlayerService : Service(), CoroutineScope {
             val bitmap = cachedBitmap ?: if (!imageUrl.isNullOrEmpty()) {
                 val request = ImageRequest.Builder(this@RemotePlayerService)
                     .data(imageUrl)
+                    .size(NOTIFICATION_ART_SIZE)
                     .allowHardware(false)
                     .build()
                 imageLoader.execute(request).image?.toBitmap()?.also { bitmap ->
@@ -500,6 +504,9 @@ class RemotePlayerService : Service(), CoroutineScope {
         mediaSession?.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_STOPPED, 0, 0f).build())
         mediaSession?.isActive = false
         stopWakelock()
+        // La pochette reste sinon en mémoire tant que le service est lié
+        largeItemIcon = null
+        currentItemId = null
         stopSelf()
     }
 

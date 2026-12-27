@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
+import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.jellyfin.mobile.utils.AndroidVersion
 import timber.log.Timber
 import java.io.File
@@ -52,10 +53,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         // Un build debug (0.0.0-dev.1) se croit toujours périmé : pas de proposition automatique,
         // la vérification manuelle des réglages reste utilisable pour l'essayer
         if (BuildConfig.DEBUG && !userInitiated) return
-        // Une seule vérification à la fois (démarrage puis retour au premier plan presque en même temps). Celle des
-        // réglages passe quand même : une vérification automatique peut attendre son prochain essai
-        if (checking && !userInitiated) return
-        checking = true
+        if (!startCheck(userInitiated)) return
         activity.lifecycleScope.launch {
             val release = try {
                 // Hors de chez soi, un essai sur deux pouvait échouer sans rien dire : réessayer. Depuis les
@@ -71,12 +69,38 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
                 return@launch
             } finally {
                 checking = false
+                if (userInitiated) checkingByUser = false
             }
             when {
-                release != null && release.versionCode > BuildConfig.VERSION_CODE -> showUpdateDialog(release)
+                release != null && release.versionCode > BuildConfig.VERSION_CODE -> offer(release, userInitiated)
                 userInitiated -> toast(R.string.tv_update_up_to_date)
             }
         }
+    }
+
+    /** @return faux si la vérification ne doit pas partir : une autre tourne déjà */
+    private fun startCheck(userInitiated: Boolean): Boolean {
+        // Une seule vérification à la fois (démarrage puis retour au premier plan presque en même temps). Celle des
+        // réglages passe quand même : une vérification automatique peut attendre son prochain essai
+        if (checking && !userInitiated) return false
+        if (userInitiated) {
+            // La réponse n'est pas immédiate : le dire, et ignorer les appuis suivants tant qu'elle tourne
+            if (checkingByUser) return false
+            checkingByUser = true
+            toast(R.string.tv_update_checking, Toast.LENGTH_SHORT)
+        }
+        checking = true
+        return true
+    }
+
+    /**
+     * La recherche a pu durer jusqu'à une vidéo : la proposition automatique ne s'ouvre pas par-dessus (la
+     * prochaine ouverture de l'appli la refera), celle demandée dans les réglages reste affichée
+     */
+    internal fun offer(release: Release, userInitiated: Boolean) {
+        val overVideo = !userInitiated &&
+            activity.supportFragmentManager.findFragmentById(R.id.fragment_container) is PlayerFragment
+        if (!overVideo) showUpdateDialog(release)
     }
 
     private fun fetchLatestRelease(): Release? {
@@ -202,7 +226,8 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         setRequestProperty("Accept", "application/json, application/octet-stream")
     }
 
-    private fun toast(message: Int) = Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+    private fun toast(message: Int, duration: Int = Toast.LENGTH_LONG) =
+        Toast.makeText(activity, message, duration).show()
 
     companion object {
         private const val TIMEOUT_MS = 15_000
@@ -234,6 +259,9 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
 
         /** Une vérification est en cours */
         private var checking = false
+
+        /** Une vérification demandée dans les réglages est en cours */
+        private var checkingByUser = false
 
         /** La fenêtre de mise à jour est à l'écran (remis à faux à sa fermeture) */
         internal var dialogOpen = false

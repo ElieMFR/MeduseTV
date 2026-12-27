@@ -84,6 +84,7 @@ fun ServerSelection(
     val keyboardController = LocalSoftwareKeyboardController.current
     var hostname by remember { mutableStateOf("") }
     val serverSuggestions = remember { mutableStateListOf<ServerSuggestion>() }
+    var discovering by remember { mutableStateOf(true) }
     var checkUrlState by remember<MutableState<CheckUrlState>> { mutableStateOf(CheckUrlState.Unchecked) }
     var externalError by remember { mutableStateOf(showExternalConnectionError) }
 
@@ -119,6 +120,7 @@ fun ServerSelection(
                 ),
             )
         }
+        discovering = false
     }
 
     fun onSubmit() {
@@ -179,6 +181,7 @@ fun ServerSelection(
                 )
                 ServerSelectionMode.AUTO_DISCOVERY -> ServerDiscoveryList(
                     serverSuggestions = serverSuggestions,
+                    discovering = discovering,
                     onGoBack = {
                         onServerSelectionModeChange(ServerSelectionMode.ADDRESS)
                     },
@@ -315,6 +318,7 @@ private fun AnimatedErrorText(
 @Composable
 private fun ServerDiscoveryList(
     serverSuggestions: SnapshotStateList<ServerSuggestion>,
+    discovering: Boolean,
     onGoBack: () -> Unit,
     onSelectServer: (String) -> Unit,
 ) {
@@ -331,11 +335,13 @@ private fun ServerDiscoveryList(
                     .padding(horizontal = 8.dp),
                 text = stringResource(R.string.available_servers_title),
             )
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .size(24.dp),
-            )
+            if (discovering) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .size(24.dp),
+                )
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         LazyColumn(
@@ -347,6 +353,14 @@ private fun ServerDiscoveryList(
                     shape = MaterialTheme.shapes.medium,
                 ),
         ) {
+            if (!discovering && serverSuggestions.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_server_found),
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
             items(serverSuggestions) { server ->
                 ServerDiscoveryItem(
                     serverSuggestion = server,

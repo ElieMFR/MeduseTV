@@ -28,7 +28,9 @@ class ApiClientController(
         appPreferences.currentServerId = withContext(Dispatchers.IO) {
             serverDao.getServerByHostname(hostname)?.id ?: serverDao.insert(hostname)
         }
-        apiClient.update(baseUrl = hostname)
+        // Une autre adresse : le jeton de l'ancien serveur ne doit pas y être envoyé
+        val accessToken = apiClient.accessToken.takeIf { apiClient.baseUrl == hostname }
+        apiClient.update(baseUrl = hostname, accessToken = accessToken)
     }
 
     suspend fun setupUser(serverId: Long, userId: UUID, accessToken: String) {

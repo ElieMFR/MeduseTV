@@ -19,6 +19,7 @@
     <string name="tv_update_retry">Try again</string>
     <string name="tv_update_cancel">Cancel</string>
     <string name="tv_update_allow_install">Allow Méduse TV to install apps, then start the update again</string>
+    <string name="tv_update_checking">Checking for updates…</string>
     <string name="tv_update_up_to_date">Méduse TV is up to date</string>
     <string name="tv_update_check_failed">Unable to check for or download the update</string>
     <string name="tv_update_pref_title">Check for updates</string>

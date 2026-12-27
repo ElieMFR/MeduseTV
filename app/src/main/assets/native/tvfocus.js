@@ -625,7 +625,8 @@
         if (e.key !== 'Enter') return;
         const opener = document.activeElement;
         if (!opener?.closest?.('.skinHeader') || opener.classList.contains('emby-tab-button')) return;
-        if (opener.matches(NOTIFYSYNC_OPENER)) return;
+        // Retour, Accueil, Recherche changent de page : inutile d'analyser toute la page pour un panneau
+        if (opener.matches(NOTIFYSYNC_OPENER + ', .headerBackButton, .headerHomeButton, .headerSearchButton')) return;
         const before = new Set(floatingBoxes());
         setTimeout(() => {
             const el = floatingBoxes().find((b) => !before.has(b) && b.querySelector(FOCUSABLE + ', .dropdown-item, .filter-pill'));
