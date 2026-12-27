@@ -18,7 +18,6 @@ import kotlinx.serialization.json.put
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.events.ActivityEvent
 import org.jellyfin.mobile.events.ActivityEventHandler
-import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder
 import org.jellyfin.mobile.player.deviceprofile.hasHardwareAv1Decoder
 import org.jellyfin.mobile.player.deviceprofile.webPlayerShouldSkipAv1
 import org.jellyfin.mobile.utils.Constants
@@ -46,7 +45,6 @@ import timber.log.Timber
 class NativeInterface(private val context: Context) : KoinComponent {
     private val activityEventHandler: ActivityEventHandler = get()
     private val remoteVolumeProvider: RemoteVolumeProvider by inject()
-    private val deviceProfileBuilder: DeviceProfileBuilder by inject()
 
     @SuppressLint("HardwareIds")
     @JavascriptInterface
@@ -68,9 +66,6 @@ class NativeInterface(private val context: Context) : KoinComponent {
     } catch (e: Exception) {
         null
     }
-
-    @JavascriptInterface
-    fun getCodecCapabilities(): String = deviceProfileBuilder.getWebCodecCapabilitiesJson()
 
     @JavascriptInterface
     fun shouldSkipWebAv1(): Boolean = webPlayerShouldSkipAv1(Build.VERSION.SDK_INT, ::hasHardwareAv1Decoder)

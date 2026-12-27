@@ -3,7 +3,6 @@
 package org.jellyfin.mobile.utils
 
 import android.content.Context
-import android.content.res.Resources
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
@@ -57,5 +56,3 @@ fun View.fadeIn() {
         withLayer()
     }
 }
-
-inline fun Resources.dip(px: Int) = (px * displayMetrics.density).toInt()

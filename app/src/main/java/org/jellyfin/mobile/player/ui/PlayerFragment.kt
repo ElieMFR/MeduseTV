@@ -57,7 +57,6 @@ import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.DEFAULT_CONTROLS_TIMEOUT_MS
 import org.jellyfin.mobile.utils.blockWebViewFocus
 import org.jellyfin.mobile.utils.extensions.getParcelableCompat
-import org.jellyfin.mobile.utils.extensions.isLandscape
 import org.jellyfin.mobile.utils.extensions.keepScreenOn
 import org.jellyfin.mobile.utils.toast
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -92,9 +91,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private var restoreWebViewFocus: () -> Unit = {}
 
     private lateinit var playerFullscreenHelper: PlayerFullscreenHelper
-
-    private val currentVideoStream: MediaStream?
-        get() = viewModel.mediaSourceOrNull?.selectedVideoStream
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,11 +137,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             requireContext().toast(safeMessage, Toast.LENGTH_LONG)
         }
         viewModel.queueManager.currentMediaSource.observe(this) { mediaSource ->
-            if (mediaSource.selectedVideoStream?.isLandscape == false) {
-                // For portrait videos, immediately enable fullscreen
-                playerFullscreenHelper.enableFullscreen()
-            }
-
             // Update title and player menus
             toolbar.title = mediaSource.getName(requireContext())
             playerControlsBinding.mediaInfoText.text = mediaSource.item?.let { item ->
@@ -358,30 +349,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onResume() {
         super.onResume()
 
-        // When returning from another app, fullscreen mode for landscape orientation has to be set again
-        if (isLandscape()) {
-            playerFullscreenHelper.enableFullscreen()
-        }
+        // When returning from another app, fullscreen mode has to be set again
+        playerFullscreenHelper.enableFullscreen()
 
         // If playback ended while the app was in the background, return to the main app
         if (viewModel.playerOrNull == null) {
             parentFragmentManager.popBackStack()
-        }
-    }
-
-    /**
-     * Handle current orientation and update fullscreen state
-     */
-    private fun updateFullscreenState(configuration: Configuration) {
-        when {
-            isLandscape(configuration) -> {
-                // Landscape orientation is always fullscreen
-                playerFullscreenHelper.enableFullscreen()
-            }
-            currentVideoStream?.isLandscape != false -> {
-                // Disable fullscreen for landscape video in portrait orientation
-                playerFullscreenHelper.disableFullscreen()
-            }
         }
     }
 
@@ -391,9 +364,6 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     fun suppressControllerAutoHide(suppress: Boolean) {
         playerView.controllerShowTimeoutMs = if (suppress) -1 else DEFAULT_CONTROLS_TIMEOUT_MS
     }
-
-    fun isLandscape(configuration: Configuration = resources.configuration) =
-        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     fun onPreviousChapter() = viewModel.previousChapter()
 
@@ -528,7 +498,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     fun onPopupDismissed() {
         if (!AndroidVersion.isAtLeastR) {
-            updateFullscreenState(resources.configuration)
+            playerFullscreenHelper.enableFullscreen()
         }
     }
 
@@ -686,7 +656,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         Handler(Looper.getMainLooper()).post {
             if (!isAdded) return@post
 
-            updateFullscreenState(newConfig)
+            playerFullscreenHelper.enableFullscreen()
         }
     }
 

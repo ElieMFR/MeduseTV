@@ -29,7 +29,6 @@ import org.jellyfin.mobile.setup.ConnectFragment
 import org.jellyfin.mobile.update.TvUpdateChecker
 import org.jellyfin.mobile.utils.BackPressInterceptor
 import org.jellyfin.mobile.utils.Constants
-import org.jellyfin.mobile.utils.PermissionRequestHelper
 import org.jellyfin.mobile.utils.extensions.replaceFragment
 import org.jellyfin.mobile.utils.isWebViewSupported
 import org.jellyfin.mobile.utils.openWebViewSettings
@@ -44,7 +43,6 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class MainActivity : AppCompatActivity() {
     private val activityEventHandler: ActivityEventHandler = get()
     val mainViewModel: MainViewModel by viewModel()
-    private val permissionRequestHelper: PermissionRequestHelper by inject()
 
     var serviceBinder: RemotePlayerService.ServiceBinder? = null
         private set
@@ -193,16 +191,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray,
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-
-        permissionRequestHelper.handleRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     // TV build: the built-in player handles some remote keys before Media3 does

@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.player.interaction
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -42,6 +43,8 @@ class PlayerNotificationHelper(private val viewModel: PlayerViewModel) {
         }
     }
 
+    // Notification liée à la session de lecture : Android 13 ne demande pas POST_NOTIFICATIONS pour elle
+    @SuppressLint("NotificationPermission")
     @Suppress("DEPRECATION", "CyclomaticComplexMethod", "LongMethod")
     fun postNotification() {
         val nm = notificationManager ?: return

@@ -67,7 +67,6 @@ android {
     }
 
     dependenciesInfo {
-        includeInBundle = false
         includeInApk = false
     }
 
@@ -88,18 +87,9 @@ android {
 
     flavorDimensions += "variant"
     productFlavors {
-        register("libre") {
-            dimension = "variant"
-        }
         register("proprietary") {
             dimension = "variant"
             isDefault = true
-        }
-    }
-
-    bundle {
-        language {
-            enableSplit = false
         }
     }
 
@@ -235,16 +225,6 @@ tasks {
                         "signing.key.alias et signing.key.password (propriétés ou variables KEYSTORE_FILE…)",
                 )
             }
-        }
-    }
-
-    register("versionTxt") {
-        doLast {
-            val path = layout.buildDirectory.file("version.txt").get().asFile
-
-            val versionString = "v${android.defaultConfig.versionName}=${android.defaultConfig.versionCode}"
-            println("Writing [$versionString] to $path")
-            path.writeText("$versionString\n")
         }
     }
 }

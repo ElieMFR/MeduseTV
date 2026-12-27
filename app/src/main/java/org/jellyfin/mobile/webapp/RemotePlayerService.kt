@@ -5,8 +5,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.bluetooth.BluetoothA2dp
-import android.bluetooth.BluetoothHeadset
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -95,34 +93,9 @@ class RemotePlayerService : Service(), CoroutineScope {
 
     private val receiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                AudioManager.ACTION_HEADSET_PLUG -> {
-                    val state = intent.getIntExtra("state", 0)
-                    // Pause playback when unplugging headphones
-                    if (state == 0) webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
-                }
-
-                // Casque ou enceinte sans fil déconnecté : ce signal ne demande aucune autorisation
-                AudioManager.ACTION_AUDIO_BECOMING_NOISY ->
-                    webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
-
-                BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED -> {
-                    val extras = intent.extras ?: return
-                    val state = extras.getInt(BluetoothA2dp.EXTRA_STATE)
-                    val previousState = extras.getInt(BluetoothA2dp.EXTRA_PREVIOUS_STATE)
-                    if ((state == BluetoothA2dp.STATE_DISCONNECTED || state == BluetoothA2dp.STATE_DISCONNECTING) && previousState == BluetoothA2dp.STATE_CONNECTED) {
-                        webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
-                    }
-                }
-
-                BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED -> {
-                    val extras = intent.extras ?: return
-                    val state = extras.getInt(BluetoothHeadset.EXTRA_STATE)
-                    val previousState = extras.getInt(BluetoothHeadset.EXTRA_PREVIOUS_STATE)
-                    if (state == BluetoothHeadset.STATE_AUDIO_DISCONNECTED && previousState == BluetoothHeadset.STATE_AUDIO_CONNECTED) {
-                        webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
-                    }
-                }
+            // Casque ou enceinte débranché : ce signal ne demande aucune autorisation
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+                webappFunctionChannel.callPlaybackManagerAction(PLAYBACK_MANAGER_COMMAND_PAUSE)
             }
         }
     }
@@ -136,16 +109,8 @@ class RemotePlayerService : Service(), CoroutineScope {
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "jellyfin:WakeLock")
         wakeLock.setReferenceCounted(false)
 
-        // Add intent filter to watch for headphone state
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_HEADSET_PLUG)
-            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-
-            // Bluetooth related filters - Android 11 and older only
-            addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
-            addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
-        }
-        registerReceiver(receiver, filter)
+        // Pause quand la sortie audio disparaît
+        registerReceiver(receiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
 
         // Create notification channel
         createMediaNotificationChannel(notificationManager)

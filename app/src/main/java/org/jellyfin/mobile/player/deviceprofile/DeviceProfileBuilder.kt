@@ -1,9 +1,6 @@
 package org.jellyfin.mobile.player.deviceprofile
 
 import android.media.MediaCodecList
-import android.media.MediaFormat
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder.Companion.AVAILABLE_AUDIO_CODECS
 import org.jellyfin.mobile.player.deviceprofile.DeviceProfileBuilder.Companion.AVAILABLE_VIDEO_CODECS
@@ -28,33 +25,25 @@ class DeviceProfileBuilder(
 ) {
     private val transcodingProfiles: List<TranscodingProfile>
 
-    // TV build: MediaCodecList is only enumerated when a profile needs it (native player, web codec info),
-    // never at app launch nor for the external player
+    // TV build: MediaCodecList is only enumerated when a profile needs it (native player),
+    // never at app launch
     private val codecSupport: AndroidCodecSupport by lazy { AndroidCodecSupport() }
 
     private class AndroidCodecSupport {
         val supportedVideoCodecs: Array<Array<String>>
         val supportedAudioCodecs: Array<Array<String>>
         val videoCodecsProfiles: Map<String, Set<String>>
-        val maxAvcRawLevel: Int
 
         init {
             // Load Android-supported codecs
             val videoCodecs: MutableMap<String, DeviceCodec.Video> = HashMap()
             val audioCodecs: MutableMap<String, DeviceCodec.Audio> = HashMap()
-            var maxAvcLevel = 0
             val androidCodecs = MediaCodecList(MediaCodecList.REGULAR_CODECS)
             for (codecInfo in androidCodecs.codecInfos) {
                 if (codecInfo.isEncoder) continue
 
                 for (mimeType in codecInfo.supportedTypes) {
                     val capabilities = codecInfo.getCapabilitiesForType(mimeType)
-
-                    if (mimeType == MediaFormat.MIMETYPE_VIDEO_AVC) {
-                        for (pl in capabilities.profileLevels) {
-                            if (pl.level > maxAvcLevel) maxAvcLevel = pl.level
-                        }
-                    }
 
                     val codec = DeviceCodec.from(capabilities) ?: continue
                     val name = codec.name
@@ -76,8 +65,6 @@ class DeviceProfileBuilder(
                     }
                 }
             }
-            maxAvcRawLevel = maxAvcLevel
-
             // Build map of supported codecs from device support and hardcoded data
             supportedVideoCodecs = Array(AVAILABLE_VIDEO_CODECS.size) { i ->
                 AVAILABLE_VIDEO_CODECS[i].filter { codec ->
@@ -244,14 +231,7 @@ class DeviceProfileBuilder(
         }
     }
 
-    fun getWebCodecCapabilitiesJson(): String = buildJsonObject {
-        val h264MaxLevel = CodecHelpers.getVideoLevel("h264", codecSupport.maxAvcRawLevel)?.toString()
-        put("h264MaxLevel", h264MaxLevel ?: DEFAULT_H264_MAX_LEVEL)
-    }.toString()
-
     companion object {
-        private const val DEFAULT_H264_MAX_LEVEL = "41"
-
         /**
          * List of container formats supported by ExoPlayer
          *

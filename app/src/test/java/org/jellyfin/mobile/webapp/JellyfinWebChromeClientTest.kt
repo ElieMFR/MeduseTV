@@ -3,6 +3,7 @@ package org.jellyfin.mobile.webapp
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.net.Uri
+import android.webkit.ValueCallback
 import android.webkit.WebView
 import io.kotest.matchers.shouldBe
 import io.mockk.every
@@ -19,7 +20,7 @@ import org.junit.jupiter.api.Test
  * `ActivityNotFoundException`. Le lien doit alors être ignoré, pas faire planter l'appli.
  */
 class JellyfinWebChromeClientTest {
-    private val client = JellyfinWebChromeClient(mockk())
+    private val client = JellyfinWebChromeClient()
 
     @BeforeEach
     fun setUp() {
@@ -47,6 +48,14 @@ class JellyfinWebChromeClientTest {
 
         client.openExternalUrl(context, "https://exemple.org/") shouldBe true
         verify(exactly = 1) { context.startActivity(any()) }
+    }
+
+    @Test
+    fun `la page qui demande un fichier recoit aucun fichier`() {
+        val reponse = mockk<ValueCallback<Array<Uri>>>(relaxed = true)
+
+        client.onShowFileChooser(mockk(), reponse, null) shouldBe true
+        verify(exactly = 1) { reponse.onReceiveValue(null) }
     }
 
     @Test

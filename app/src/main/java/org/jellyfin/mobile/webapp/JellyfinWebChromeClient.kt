@@ -18,9 +18,7 @@ import androidx.webkit.WebViewClientCompat
 import org.jellyfin.mobile.utils.isWebUrl
 import timber.log.Timber
 
-class JellyfinWebChromeClient(
-    private val fileChooserListener: FileChooserListener,
-) : WebChromeClient() {
+class JellyfinWebChromeClient : WebChromeClient() {
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
         val logLevel = when (consoleMessage.messageLevel()) {
             ConsoleMessage.MessageLevel.ERROR -> Log.ERROR
@@ -96,29 +94,13 @@ class JellyfinWebChromeClient(
         return true
     }
 
+    // Une TV n’a pas de fichier à envoyer : la page reçoit « aucun fichier » et ne reste pas en attente
     override fun onShowFileChooser(
         webView: WebView,
         filePathCallback: ValueCallback<Array<Uri>>,
         fileChooserParams: FileChooserParams?,
     ): Boolean {
-        if (fileChooserParams == null) {
-            filePathCallback.onReceiveValue(null)
-            return true
-        }
-
-        val intent = fileChooserParams.createIntent().apply {
-            // The file requests from jellyfin-web often use extensions, but Android only allows mime types
-            // the default mapping from most webview implementations is too limited so we remove them
-            // jellyfin-web validates chosen files to avoid wrong file types from being used
-            removeExtra(Intent.EXTRA_MIME_TYPES)
-            type = "*/*"
-        }
-
-        fileChooserListener.onShowFileChooser(intent, filePathCallback)
+        filePathCallback.onReceiveValue(null)
         return true
-    }
-
-    interface FileChooserListener {
-        fun onShowFileChooser(intent: Intent, filePathCallback: ValueCallback<Array<Uri>>)
     }
 }
