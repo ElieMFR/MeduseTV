@@ -19,15 +19,12 @@
     <string name="menu_item_software_decoding">Ritbúnaðaravkoting</string>
     <string name="skip_media_segment">Leyp um</string>
     <string name="activity_name_settings">Jellyfin-stillingar</string>
-    <string name="video_player_external">Ytri spælari</string>
     <string name="pref_exoplayer_network_buffer">Spælitippistødd</string>
     <string name="network_buffer_auto">Sjálvvirkandi</string>
     <string name="network_buffer_large">Stór</string>
     <string name="network_buffer_large_description">Størri tippi, ið kann verða gagnligur á toluligum ella skiftandi sambondum</string>
     <string name="network_buffer_extra_large">Eyka stórur</string>
     <string name="network_buffer_extra_large_description">Stórsti tippi, ætlaður seinum ella fylgisveinasambondum</string>
-    <string name="external_player_app">Ytri spælaraapp</string>
-    <string name="external_player_system_default">Kerviforsettur</string>
     <string name="pref_subtitle_style">Tillaga undirtekstastavsnið</string>
     <string name="dialog_web_view_not_supported">WebView er ikki ein møgulleiki</string>
     <string name="dialog_web_view_not_supported_message">WebViews eru ikki møgulligar á hesi eindini.\nInnlegg eina sínamillumvirkna WebView-verkseting ella skift til eina virkisføra eind.</string>
@@ -50,25 +47,14 @@
     <string name="menu_item_none">Einki</string>
     <string name="menu_item_auto">Sjálvvirkandi</string>
     <string name="pref_category_video_player">Kykmyndaspælari</string>
-    <string name="pref_video_player_type_title">Kykmyndaspælari</string>
     <string name="network_buffer_auto_description">Forsett tippi, hóskandi til flestu spæliumstøður</string>
     <string name="special_episode">Eyka</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">Royndi %d uppskot til ambætara uttan úrslit.</item>
         <item quantity="other">Royndi %d uppskot til ambætara uttan úrslit.</item>
     </plurals>
-    <string name="video_player_integrated">Innbygdur spælari</string>
     <string name="pref_subtitle_style_summary">Sniðið á undirtekstum kann tillagast í Android-stillingum</string>
-    <string name="external_player_not_supported_yet">Spælisporing er enn ikki ein møgulleiki við tí valda ytri spælaranum. Set teg í samband við mennararnar fyri at fáa virkisføri ment.</string>
-    <string name="external_player_unknown_error">Ókend villa kom fyri í ytra spælaranum. Spælisporing er óvirkt.</string>
-    <string name="video_player_external_description">Aðrar kykmyndaspælara-appir so sum MX Player og VLC</string>
     <string name="notification_action_pause">Pausa</string>
-    <string name="external_player_invalid_player">Spælisporing er óvirkt tí at valdi ytri spælarin ikki hevur virkisføri fyri tí.</string>
     <string name="pref_exoplayer_direct_play_ass">Loyv SSA/ASS undirtekstum undir beinleiðis spæling</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Hindrar umkoting og vísur undirtekstir uttan víðkað stavsnið. Er hetta virkja verður tillagað undirtekstastavsnið ikki brúkt.</string>
-    <string name="external_player_mpvkt_description">Ein margmiðlaspælari grundaður á mpv-android ið miðar eftir einum betri nýtslumarkamóti.</string>
-    <string name="video_player_native_description">Grundaður á ExoPlayer, hevur virkisføri fyri fleiri kykmyndasniðum og er meira innbygdur í stýrikervið</string>
-    <string name="external_player_mpv_description">Ein einfaldur, lítil og kravlítil ókeypis (og frælsur) kykmyndaspælari ið hevur virkisføri fyri fleiri ymisk margmiðlasnið.</string>
-    <string name="external_player_system_default_description">Lat spælaraval upp til kervið. Allir spælarar hava ikki líka gott sínamillumvirkni.</string>
-    <string name="external_player_mx_player_free_description">Dugnaligur kykmyndaspælari við víkaðari tólbúnaðarstyðjan og undirtekstavirkisføri.</string>
 </resources>

@@ -31,11 +31,18 @@ class SeekPill(private val view: TextView) {
     private var totalMs = 0L
     private val hideLater = Runnable { hide() }
 
-    fun show(stepMs: Long, targetMs: Long) {
+    /** @param targetMs position atteinte, null en direct où elle ne dit rien */
+    fun show(stepMs: Long, targetMs: Long?) {
         totalMs = accumulatedSeek(totalMs, stepMs)
         val forward = totalMs >= 0
-        val text = if (forward) R.string.player_seek_pill_forward else R.string.player_seek_pill_back
-        view.text = view.context.getString(text, (abs(totalMs) / MS_PER_SECOND).toInt(), formatPosition(targetMs))
+        val seconds = (abs(totalMs) / MS_PER_SECOND).toInt()
+        view.text = if (targetMs == null) {
+            val text = if (forward) R.string.player_seek_pill_forward_live else R.string.player_seek_pill_back_live
+            view.context.getString(text, seconds)
+        } else {
+            val text = if (forward) R.string.player_seek_pill_forward else R.string.player_seek_pill_back
+            view.context.getString(text, seconds, formatPosition(targetMs))
+        }
         view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).also { params ->
             params.gravity = Gravity.CENTER_VERTICAL or if (forward) Gravity.END else Gravity.START
         }

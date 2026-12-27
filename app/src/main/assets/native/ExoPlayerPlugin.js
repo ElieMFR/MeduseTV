@@ -54,8 +54,7 @@ export class ExoPlayerPlugin {
     }
 
     canPlayItem(item, playOptions) {
-        return this._nativePlayer.isEnabled() &&
-            playOptions.fullscreen &&
+        return playOptions.fullscreen &&
             !this.playbackManager.syncPlayEnabled;
     }
 

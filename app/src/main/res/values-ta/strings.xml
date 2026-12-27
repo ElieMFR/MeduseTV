@@ -19,26 +19,8 @@
     <string name="notification_action_play">இயக்கு</string>
     <string name="notification_action_rewind">முன்னாடி</string>
     <string name="notification_action_previous">முந்தையது</string>
-    <string name="external_player_unknown_error">வெளிப்புற பிளேயரில் தெரியாத பிழை. பின்னணி கண்காணிப்பு முடக்கப்பட்டது.</string>
-    <string name="external_player_invalid_player">செல்லுபடியாகும் வெளிப்புற பிளேயர் எதுவும் தேர்ந்தெடுக்கப்படவில்லை. பின்னணி கண்காணிப்பு முடக்கப்பட்டது.</string>
-    <string name="external_player_not_supported_yet">தேர்ந்தெடுக்கப்பட்ட வெளிப்புற பிளேயரில் பிளேபேக் கண்காணிப்பு இன்னும் ஆதரிக்கப்படவில்லை. அதற்கான ஆதரவைச் சேர்க்க முயற்சிக்க டெவலப்பர்களைத் தொடர்பு கொள்ளுங்கள்.</string>
-    <string name="video_player_external_description">MX பிளேயர் மற்றும் வி.எல்.சி போன்ற வெளிப்புற வீடியோ பின்னணி பயன்பாடுகள்</string>
-    <string name="video_player_native_description">ExoPlayer ஐ அடிப்படையாகக் கொண்டு, மேலும் வீடியோ வடிவங்கள் மற்றும் கோடெக்குகளை ஆதரிக்கிறது, மேலும் இது OS உடன் ஒருங்கிணைக்கப்படுகிறது</string>
-    <string name="video_player_external">வெளிப்புற பிளேயர்</string>
-    <string name="pref_video_player_type_title">வீடியோ பிளேயர் வகை</string>
     <string name="available_servers_title">பெறக்கூடிய சேவையகங்கள்</string>
     <string name="choose_server_button_text">சேவையகத்தைத் தேர்வுசெய்க</string>
-    <string name="external_player_system_default_description">பிளேயர் தேர்வை கணினி கையாளட்டும், சில வீரர்கள் முழுமையாக இணக்கமாக இருக்காது.</string>
-    <string name="external_player_system_default">கணினி இயல்புநிலை</string>
-    <string name="external_player_vlc_player_description">பெரும்பாலான மல்டிமீடியா கோப்புகளை இயக்கும் இலவச மற்றும் திறந்த மூல குறுக்கு-தளம் மல்டிமீடியா பிளேயர்.</string>
-    <string name="external_player_vlc_player">VLC பிளேயர்</string>
-    <string name="external_player_mx_player_pro_description">தடையற்ற வீடியோ அனுபவத்தை வழங்கும் MX பிளேயரின் கட்டண பதிப்பு.</string>
-    <string name="external_player_mx_player_pro">MX பிளேயர் புரோ</string>
-    <string name="external_player_mx_player_free_description">மேம்பட்ட வன்பொருள் முடுக்கம் மற்றும் வசன ஆதரவு கொண்ட சக்திவாய்ந்த வீடியோ பிளேயர்.</string>
-    <string name="external_player_mx_player_free">MX பிளேயர் இலவசம்</string>
-    <string name="external_player_mpv_description">எளிமையான, சிறிய மற்றும் குறைந்த எடை இல்லாத (சுதந்திரத்தைப் போல) வீடியோ பிளேயர். இது பலவகையான மீடியா கோப்பு வடிவங்களை ஆதரிக்கிறது.</string>
-    <string name="external_player_mpv">எம்.பி.வி பிளேயர்</string>
-    <string name="external_player_app">வெளிப்புற பிளேயர் பயன்பாடு</string>
     <string name="dialog_button_close_app">பயன்பாட்டை மூடு</string>
     <string name="dialog_button_check_for_updates">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="dialog_web_view_outdated_message">உங்கள் சாதனத்தால் பயன்படுத்தப்படும் WebView செயல்படுத்தல் காலாவதியானது.
@@ -59,7 +41,6 @@
     <string name="toast_reopen_after_change">மாற்றங்கள் செய்யப்பட்ட பிறகு பயன்பாட்டை மீண்டும் திறக்கவும்</string>
     <string name="dialog_button_ignore">புறக்கணிக்கவும்</string>
     <string name="dialog_button_open_settings">அமைப்புகளைத் திறக்கவும்</string>
-    <string name="video_player_integrated">ஒருங்கிணைந்த பிளேயர்</string>
     <string name="playback_info_stream_unknown_title">தெரியாத தலைப்பு</string>
     <string name="pref_subtitle_style">வசன நடையைத் தனிப்பயனாக்கு</string>
     <string name="pref_subtitle_style_summary">ஆண்ட்ராய்டு அமைப்புகளில் வசன நடையை மாற்றலாம்</string>
@@ -70,8 +51,6 @@
     <string name="menu_item_hardware_decoding">வன்பொருள் டிகோடிங்</string>
     <string name="menu_item_software_decoding">மென்பொருள் டிகோடிங்</string>
     <string name="pref_exoplayer_direct_play_ass">நேரடி இயக்கத்தில் SSA/ASS வசனங்களை அனுமதிக்கவும்</string>
-    <string name="external_player_mpvkt">mpvKt பிளேயர்</string>
-    <string name="external_player_mpvkt_description">அசலை விட சிறந்த பயனர் இடைமுகத்தை வழங்குவதை நோக்கமாகக் கொண்ட mpv-android அடிப்படையிலான மீடியா பிளேயர்.</string>
     <string name="skip_media_segment">தவிர்</string>
     <string name="special_episode">சிறப்பு</string>
 </resources>

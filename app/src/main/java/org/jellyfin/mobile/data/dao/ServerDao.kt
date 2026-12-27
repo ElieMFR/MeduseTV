@@ -17,6 +17,9 @@ interface ServerDao {
     @Query("SELECT * FROM $TABLE_NAME WHERE id = :id")
     fun getServer(id: Long): ServerEntity?
 
+    @Query("UPDATE $TABLE_NAME SET last_used_timestamp = :timestamp WHERE id = :id")
+    fun setLastUsed(id: Long, timestamp: Long)
+
     @Query("SELECT * FROM $TABLE_NAME ORDER BY last_used_timestamp DESC")
     fun getAllServers(): List<ServerEntity>
 

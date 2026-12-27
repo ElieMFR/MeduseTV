@@ -26,6 +26,8 @@ import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.utils.setPlaybackState
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.videosApi
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.koin.core.context.startKoin
@@ -44,7 +46,7 @@ class SwitchFailureTest {
     }
 
     /** File de trois éléments dont le serveur ne sait charger aucun. */
-    private fun queue(viewModel: PlayerViewModel): QueueManager {
+    private fun queue(viewModel: PlayerViewModel, kind: BaseItemKind = BaseItemKind.MOVIE): QueueManager {
         mockkStatic("org.jellyfin.sdk.api.client.extensions.ApiClientExtensionsKt")
         val apiClient = mockk<ApiClient>()
         every { apiClient.videosApi } returns mockk()
@@ -66,6 +68,7 @@ class SwitchFailureTest {
         val manager = QueueManager(viewModel)
         manager.serverRetryDelayMs = 1
         val source = mockk<RemoteJellyfinMediaSource>(relaxed = true)
+        every { source.item } returns mockk<BaseItemDto>(relaxed = true) { every { type } returns kind }
         val live = mockk<MutableLiveData<JellyfinMediaSource>>(relaxed = true) { every { value } returns source }
         set(manager, "_currentMediaSource", live)
         set(manager, "currentQueue", List(3) { UUID.randomUUID() })
@@ -75,14 +78,17 @@ class SwitchFailureTest {
     private fun set(target: Any, name: String, value: Any) =
         target.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(target, value)
 
-    private fun failingSwitch(state: Int): Pair<PlayerViewModel, ExoPlaybackException> {
+    private fun failingSwitch(
+        state: Int,
+        kind: BaseItemKind = BaseItemKind.MOVIE,
+    ): Pair<PlayerViewModel, ExoPlaybackException> {
         val error = mockk<ExoPlaybackException>()
         every { player.playbackState } returns state
         every { player.playerError } returns error
         val viewModel = mockk<PlayerViewModel>(relaxed = true)
         every { viewModel.playerOrNull } returns player
         every { viewModel.askStillWatching } returns mockk { every { value } returns false }
-        val manager = queue(viewModel)
+        val manager = queue(viewModel, kind)
         runBlocking { manager.next() }
         return viewModel to error
     }
@@ -111,9 +117,10 @@ class SwitchFailureTest {
 
     /** Lecteur dont la vidéo se termine, [switching] pendant qu'un autre élément se charge. */
     @Suppress("DEPRECATION")
-    private fun endVideo(switching: Boolean): PlayerViewModel {
+    private fun endVideo(switching: Boolean, kind: BaseItemKind = BaseItemKind.MOVIE): PlayerViewModel {
         val viewModel = mockk<PlayerViewModel>()
-        val manager = queue(viewModel)
+        val manager = queue(viewModel, kind)
+        every { viewModel.onChannelLost() } just runs
         set(manager, "switchingItem", switching)
         mockkStatic("androidx.lifecycle.ViewModelKt")
         every { viewModel.viewModelScope } returns CoroutineScope(Dispatchers.Unconfined)
@@ -149,6 +156,22 @@ class SwitchFailureTest {
         val viewModel = endVideo(switching = true)
 
         verify(exactly = 0) { viewModel["releasePlayer"]() }
+    }
+
+    @Test
+    fun `un flux en direct qui s'arrête garde le lecteur et le dit`() {
+        val viewModel = endVideo(switching = false, kind = BaseItemKind.TV_CHANNEL)
+
+        verify(exactly = 0) { viewModel["releasePlayer"]() }
+        verify(exactly = 1) { viewModel.onChannelLost() }
+    }
+
+    @Test
+    fun `une chaîne qui ne répond toujours pas laisse le choix, sans quitter`() {
+        val (viewModel, _) = failingSwitch(Player.STATE_ENDED, BaseItemKind.TV_CHANNEL)
+
+        verify(exactly = 1) { viewModel.onChannelLost() }
+        verify(exactly = 0) { viewModel.stopWatching() }
     }
 
     @Test

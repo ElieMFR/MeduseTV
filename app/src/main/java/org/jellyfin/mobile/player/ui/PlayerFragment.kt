@@ -119,6 +119,12 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.askStillWatching.observe(this) { ask ->
             if (ask) showStillWatching()
         }
+        viewModel.channelLost.observe(this) { lost ->
+            if (lost && channelLostDialog?.isShowing != true) showChannelLost()
+        }
+        viewModel.switching.observe(this) {
+            updateLoadingScreen(viewModel.playerOrNull?.playbackState == Player.STATE_BUFFERING)
+        }
         viewModel.waitingForServer.observe(this) { waiting ->
             playerBinding.serverWaitingMessage.isVisible = waiting
         }
@@ -156,6 +162,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 viewModel.queueManager.hasNext(),
                 viewModel.queueManager.zapKind,
             )
+            // TV build: la liste ouverte suit la lecture, « en cours » passe sur le nouvel épisode
+            val listOpen = playerMenus?.isEpisodeListShowing == true
+            if (listOpen && mediaSource.itemId != listedCurrentId) refreshList?.invoke()
         }
 
         // TV build: the list arrives after the video, the previous, next and list buttons follow
@@ -194,6 +203,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     }
 
     private var stillWatchingDialog: AlertDialog? = null
+    private var channelLostDialog: AlertDialog? = null
 
     private val hideServerMessage = Runnable { _playerBinding?.serverMessage?.isVisible = false }
 
@@ -336,6 +346,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         controls.endsAtText.text = liveProgram.line(now) { time ->
             timeFormat.format(Date.from(time.atZone(ZoneId.systemDefault()).toInstant()))
         }
+        controls.exoProgress.showProgram(liveProgram.progress(now))
         if (liveProgramJob?.isActive == true || !liveProgram.shouldRefresh(now, SystemClock.elapsedRealtime())) return
         liveProgramJob = lifecycleScope.launch {
             val current = viewModel.loadCurrentProgram(channelId)
@@ -432,6 +443,10 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     private var episodesJob: Job? = null
 
+    // TV build: de quoi redessiner la liste ouverte quand la vidéo change
+    private var listedCurrentId: UUID? = null
+    private var refreshList: (() -> Unit)? = null
+
     /** TV build: episodes of the season, the one being played is selected when the list opens. */
     fun onShowEpisodes() {
         if (episodesJob?.isActive == true || playerMenus?.isMenuShowing == true) return
@@ -453,6 +468,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private fun showEpisodeList(episodes: List<BaseItemDto>, seasons: List<BaseItemDto>, season: Int) {
         val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
         val current = episodes.indexOfFirst { it.id == currentId }
+        listedCurrentId = currentId
+        refreshList = { showEpisodeList(episodes, seasons, season) }
         val kind = episodes.first().zapKind()
         val labels = episodes.map {
             when (kind) {
@@ -572,17 +589,20 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
                 PlayerKeyAction.PREVIOUS -> changeEpisode(event, viewModel::skipToPrevious)
                 PlayerKeyAction.QUIET_REWIND -> {
                     viewModel.rewind()
-                    seekPill?.show(-viewModel.skipBackMs, viewModel.playerOrNull?.currentPosition ?: 0)
+                    seekPill?.show(-viewModel.skipBackMs, pillPosition())
                 }
                 PlayerKeyAction.QUIET_FAST_FORWARD -> {
                     viewModel.fastForward()
-                    seekPill?.show(viewModel.skipForwardMs, viewModel.playerOrNull?.currentPosition ?: 0)
+                    seekPill?.show(viewModel.skipForwardMs, pillPosition())
                 }
                 PlayerKeyAction.TOGGLE_PAUSE -> togglePause(event)
             }
         }
         return true
     }
+
+    private fun pillPosition(): Long? =
+        (viewModel.playerOrNull?.currentPosition ?: 0).takeUnless { isLiveChannel(viewModel.mediaSourceOrNull?.item) }
 
     private fun remoteAction(keyCode: Int): PlayerKeyAction? {
         val binding = _playerBinding ?: return null
@@ -619,6 +639,30 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         stillWatchingDialog = dialog
     }
 
+    // TV build: le flux de la chaîne s'est arrêté, le lecteur reste et laisse le choix
+    private fun showChannelLost() {
+        val question = DialogStillWatchingBinding.inflate(layoutInflater)
+        question.stillWatchingTitle.setText(R.string.player_channel_lost)
+        question.stillWatchingContinue.setText(R.string.player_channel_retry)
+        question.stillWatchingStop.setText(R.string.player_channel_leave)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(question.root)
+            .setOnCancelListener { viewModel.stopWatching() }
+            .create()
+        question.stillWatchingContinue.setOnClickListener {
+            dialog.dismiss()
+            viewModel.retryChannel()
+        }
+        question.stillWatchingStop.setOnClickListener {
+            dialog.dismiss()
+            viewModel.stopWatching()
+        }
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.show()
+        question.stillWatchingContinue.requestFocus()
+        channelLostDialog = dialog
+    }
+
     // TV build: OK met en pause (ou relance) du premier coup, et montre les commandes
     private fun togglePause(event: KeyEvent) {
         if (event.repeatCount > 0) return
@@ -650,7 +694,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private fun updateLoadingScreen(buffering: Boolean) {
         loadingIndicator.removeCallbacks(showSpinner)
         loadingIndicator.removeCallbacks(showHint)
-        if (!buffering) {
+        // Un changement d'épisode ou de chaîne est une attente, même si la vidéo quittée joue encore
+        if (!buffering && viewModel.switching.value != true) {
             loadingIndicator.isVisible = false
             playerBinding.loadingHint.isVisible = false
             return
@@ -661,7 +706,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     private val showSpinner = Runnable { _playerBinding?.loadingIndicator?.isVisible = true }
     private val showHint = Runnable {
-        if (LoadingStages.isLaunching(viewModel.queueManager.currentMediaSource.value?.itemId, startedItemId)) {
+        val currentId = viewModel.queueManager.currentMediaSource.value?.itemId
+        if (LoadingStages.isLaunching(currentId, startedItemId) || viewModel.switching.value == true) {
             _playerBinding?.loadingHint?.isVisible = true
         }
     }
@@ -675,6 +721,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         _playerBinding?.serverMessage?.removeCallbacks(hideServerMessage)
         stillWatchingDialog?.dismiss()
         stillWatchingDialog = null
+        channelLostDialog?.dismiss()
+        channelLostDialog = null
+        refreshList = null
         super.onDestroyView()
         restoreWebViewFocus()
         episodesJob?.cancel()

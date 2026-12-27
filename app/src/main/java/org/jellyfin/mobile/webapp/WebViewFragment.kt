@@ -13,6 +13,7 @@ import android.webkit.WebChromeClient.FileChooserParams
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -28,7 +29,6 @@ import kotlinx.coroutines.launch
 import org.jellyfin.mobile.MainViewModel
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
-import org.jellyfin.mobile.bridge.ExternalPlayer
 import org.jellyfin.mobile.bridge.MediaSegments
 import org.jellyfin.mobile.bridge.NativeInterface
 import org.jellyfin.mobile.bridge.NativePlayer
@@ -59,7 +59,6 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     private lateinit var assetsPathHandler: AssetsPathHandler
     private lateinit var jellyfinWebViewClient: JellyfinWebViewClient
     private val nativePlayer: NativePlayer by inject()
-    private lateinit var externalPlayer: ExternalPlayer
     private val mediaSegments: MediaSegments by inject()
 
     lateinit var server: ServerEntity
@@ -117,11 +116,14 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
                 handleError()
             }
 
+            override fun onSecondaryPageFailed() {
+                context?.let { Toast.makeText(it, R.string.tv_search_no_answer, Toast.LENGTH_LONG).show() }
+            }
+
             override fun onRenderProcessGone() {
                 runOnUiThread { recreateAfterRenderProcessGone() }
             }
         }
-        externalPlayer = ExternalPlayer(requireContext(), this, requireActivity().activityResultRegistry)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -183,12 +185,17 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         // Setup WebView
         webView.initialize()
 
-        webViewBinding!!.useDifferentServerButton.setOnClickListener {
-            webView.removeCallbacks(timeoutRunnable)
-            webView.stopLoading()
-            webViewBinding!!.loadingContainer.isVisible = false
-            onSelectServer(error = false)
+        webViewBinding!!.useDifferentServerButton.setOnClickListener { leaveForServerSelection() }
+    }
+
+    // Abandonne le chargement en cours et ouvre le choix du serveur
+    private fun leaveForServerSelection() {
+        webViewBinding?.let { binding ->
+            binding.webView.removeCallbacks(timeoutRunnable)
+            binding.webView.stopLoading()
+            binding.loadingContainer.isVisible = false
         }
+        onSelectServer(error = false)
     }
 
     override fun onResume() {
@@ -202,7 +209,12 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
     }
 
     override fun onInterceptBackPressed(): Boolean {
-        return connected && webappFunctionChannel.goBack()
+        // Page pas encore démarrée : Retour ramène au choix du serveur
+        if (!connected) {
+            leaveForServerSelection()
+            return true
+        }
+        return webappFunctionChannel.goBack()
     }
 
     override fun onDestroyView() {
@@ -276,7 +288,6 @@ class WebViewFragment : Fragment(), BackPressInterceptor, JellyfinWebChromeClien
         settings.applyDefault()
         addJavascriptInterface(NativeInterface(requireContext()), "NativeInterface")
         addJavascriptInterface(nativePlayer, "NativePlayer")
-        addJavascriptInterface(externalPlayer, "ExternalPlayer")
         addJavascriptInterface(mediaSegments, "MediaSegments")
 
         loadUrl("${server.hostname.trimEnd('/')}/")

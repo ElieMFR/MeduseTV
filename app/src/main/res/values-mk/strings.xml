@@ -19,13 +19,6 @@
     <string name="menu_item_auto">Автоматски</string>
     <string name="activity_name_settings">Jellyfin Поставки</string>
     <string name="pref_category_video_player">Плеер за видео</string>
-    <string name="pref_video_player_type_title">Тип на видео плеер</string>
-    <string name="video_player_integrated">Вграден плеер</string>
-    <string name="external_player_app">Надворешен плеер</string>
-    <string name="external_player_mpv">MPV плеер</string>
-    <string name="external_player_mx_player_pro">MX плеер Pro</string>
-    <string name="external_player_vlc_player">VLC плеер</string>
-    <string name="external_player_system_default">Стандардно на системот</string>
     <string name="pref_subtitle_style">Приспособете го стилот на преводот</string>
     <string name="dialog_web_view_not_supported_message">Веб-Приказ не е поддржан на овој уред.
 \nИнсталирајте поддржна имплементација на Веб-Приказот или префрлете се на поддржан уред.</string>
@@ -55,19 +48,7 @@
     <string name="playback_info_audio_streams">Аудио стримови</string>
     <string name="menu_item_hardware_decoding">Хардверско декодирање</string>
     <string name="menu_item_software_decoding">Софтверско декодирање</string>
-    <string name="external_player_not_supported_yet">Следењето на репродукција сè уште не е поддржано во избраниот надворешен плеер. Контактирајте со програмерите за да се обидете да додадете поддршка за него.</string>
-    <string name="external_player_invalid_player">Не е избран валиден надворешен плеер. Следењето за репродукција е оневозможено.</string>
-    <string name="external_player_unknown_error">Непозната грешка во надворешниот плеер. Следењето за репродукција е оневозможено.</string>
-    <string name="video_player_external">Надворешен плеер</string>
-    <string name="video_player_native_description">Базиран на ExoPlayer, поддржува повеќе видео формати и кодеци и е повеќе интегриран во ОС</string>
-    <string name="video_player_external_description">Надворешни апликации за репродукција на видео како MX Player и VLC</string>
     <string name="pref_exoplayer_direct_play_ass">Дозволете SSA/ASS преводи во директна репродукција</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Спречете транскодирање и прикажувајте преводи само со основен стил. Напредниот стил на титл нема да биде достапен ако е овозможено.</string>
-    <string name="external_player_mpv_description">Едноставен, мал и лесен бесплатен (како во слобода) видео плеер. Поддржува широк спектар на формати на медиумски датотеки.</string>
-    <string name="external_player_mx_player_free">MX плеер (бесплатен)</string>
-    <string name="external_player_mx_player_free_description">Моќен видео плеер со напредно хардверско забрзување и поддршка за преводи.</string>
-    <string name="external_player_mx_player_pro_description">Платената верзија на MX Player која обезбедува непречено видео доживување.</string>
-    <string name="external_player_vlc_player_description">Бесплатен и мултимедијален плеер со повеќе платформи со отворен код кој ги репродуцира повеќето мултимедијални датотеки.</string>
-    <string name="external_player_system_default_description">Дозволете системот да се справи со изборот на плеер, некои плеери може да не се целосно компатибилни.</string>
     <string name="pref_subtitle_style_summary">Можете да го промените стилот на преводот во поставките на Android</string>
 </resources>

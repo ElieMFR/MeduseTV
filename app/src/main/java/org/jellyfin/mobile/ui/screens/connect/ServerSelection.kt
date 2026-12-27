@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
@@ -46,6 +48,8 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
@@ -59,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.ApiClientController
@@ -87,6 +92,7 @@ fun ServerSelection(
     var discovering by remember { mutableStateOf(true) }
     var checkUrlState by remember<MutableState<CheckUrlState>> { mutableStateOf(CheckUrlState.Unchecked) }
     var externalError by remember { mutableStateOf(showExternalConnectionError) }
+    var checkJob by remember { mutableStateOf<Job?>(null) }
 
     // Prefill currently selected server if available
     LaunchedEffect(Unit) {
@@ -128,10 +134,12 @@ fun ServerSelection(
 
         externalError = false
         checkUrlState = CheckUrlState.Pending
-        coroutineScope.launch {
+        checkJob = coroutineScope.launch {
             val state = connectionHelper.checkServerUrl(hostname)
             checkUrlState = state
             if (state is CheckUrlState.Success) {
+                // La connexion commencée ne s'interrompt plus
+                checkJob = null
                 onConnected(state.address)
             }
         }
@@ -166,6 +174,8 @@ fun ServerSelection(
                     },
                     loading = checkUrlState is CheckUrlState.Pending,
                     onTextChange = { value ->
+                        // Adresse corrigée pendant la recherche : l'ancienne n'est pas ouverte
+                        if (value != hostname) checkJob?.cancel()
                         externalError = false
                         checkUrlState = CheckUrlState.Unchecked
                         hostname = value
@@ -206,10 +216,16 @@ private fun AddressSelection(
     onDiscoveryClick: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    Column {
+    // Télécommande : le champ est sélectionné à l'ouverture, et quand les boutons disparaissent pendant la recherche
+    val fieldFocus = remember { FocusRequester() }
+    LaunchedEffect(loading) { fieldFocus.requestFocus() }
+
+    // Un long message d'erreur fait défiler, les boutons restent atteignables
+    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
         ServerUrlField(
             text = text,
             errorText = errorText,
+            focusRequester = fieldFocus,
             onTextChange = onTextChange,
             onSubmit = onSubmit,
         )
@@ -234,24 +250,44 @@ private fun AddressSelection(
     }
 }
 
+@Suppress("LongMethod")
 @Stable
 @Composable
 private fun ServerUrlField(
     text: String,
     errorText: String?,
+    focusRequester: FocusRequester,
     onTextChange: (String) -> Unit,
     onSubmit: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    // Sélectionné sans faire surgir le clavier sur les boutons : il ne s'ouvre qu'avec OK
+    var editing by remember { mutableStateOf(false) }
     // Un seul contour blanc et un fond plus clair au focus (le cadre épais des boutons faisait double contour ici)
     var focused by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = text,
         onValueChange = onTextChange,
+        readOnly = !editing,
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
-            .onFocusChanged { focused = it.hasFocus }
+            .focusRequester(focusRequester)
+            .onFocusChanged {
+                focused = it.hasFocus
+                if (!it.hasFocus) editing = false
+            }
+            .onPreviewKeyEvent { keyEvent ->
+                val ok = keyEvent.nativeKeyEvent.keyCode.let {
+                    it == KeyEvent.KEYCODE_DPAD_CENTER || it == KeyEvent.KEYCODE_ENTER
+                }
+                if (ok && !editing && keyEvent.type == KeyEventType.KeyDown) {
+                    editing = true
+                    true
+                } else {
+                    false
+                }
+            }
             // Télécommande : sans cela, Bas reste bloqué dans le champ et « Choisir un serveur » est inatteignable.
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.type == KeyEventType.KeyDown && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -262,12 +298,12 @@ private fun ServerUrlField(
                 }
             }
             .onKeyEvent { keyEvent ->
-                when (keyEvent.nativeKeyEvent.keyCode) {
-                    KeyEvent.KEYCODE_ENTER -> {
-                        onSubmit()
-                        true
-                    }
-                    else -> false
+                // À l'appui seulement : le relâchement de l'OK qui a ouvert le clavier ne valide pas
+                if (keyEvent.type == KeyEventType.KeyDown && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER) {
+                    onSubmit()
+                    true
+                } else {
+                    false
                 }
             },
         label = {
@@ -314,6 +350,7 @@ private fun AnimatedErrorText(
     }
 }
 
+@Suppress("LongMethod")
 @Stable
 @Composable
 private fun ServerDiscoveryList(
@@ -322,11 +359,20 @@ private fun ServerDiscoveryList(
     onGoBack: () -> Unit,
     onSelectServer: (String) -> Unit,
 ) {
+    // Télécommande : le premier serveur est sélectionné, à défaut la flèche de retour
+    val backFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (serverSuggestions.isEmpty()) backFocus.requestFocus() }
+
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onGoBack, modifier = Modifier.tvFocusRing(CircleShape)) {
+            IconButton(
+                onClick = onGoBack,
+                modifier = Modifier
+                    .focusRequester(backFocus)
+                    .tvFocusRing(CircleShape),
+            ) {
                 Icon(imageVector = Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
             }
             Text(
@@ -361,9 +407,12 @@ private fun ServerDiscoveryList(
                     )
                 }
             }
-            items(serverSuggestions) { server ->
+            itemsIndexed(serverSuggestions) { index, server ->
+                val itemFocus = remember { FocusRequester() }
+                if (index == 0) LaunchedEffect(Unit) { itemFocus.requestFocus() }
                 ServerDiscoveryItem(
                     serverSuggestion = server,
+                    modifier = Modifier.focusRequester(itemFocus),
                     onClickServer = {
                         onSelectServer(server.address)
                     },
@@ -379,9 +428,10 @@ private fun ServerDiscoveryList(
 private fun ServerDiscoveryItem(
     serverSuggestion: ServerSuggestion,
     onClickServer: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     ListItem(
-        modifier = Modifier
+        modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .tvFocusRing(MaterialTheme.shapes.medium)
             .clickable(onClick = onClickServer),

@@ -11,29 +11,10 @@
     <string name="connection_error_cannot_connect">Връзката не може да бъде осъществена. \nМоля,проверете името на хоста и вашата връзка с мрежата.</string>
     <string name="host_input_hint">Хост</string>
     <string name="connect_to_server_title">Свързване към сървър</string>
-    <string name="external_player_mx_player_pro">MX Player Prо</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">Опитах %d кандидат за въвеждане, без успех.</item>
         <item quantity="other">Опитах %d кандидати за въвеждане, без успех.</item>
     </plurals>
-    <string name="external_player_system_default_description">Оставете системата да се погрижи с избора на плейър, някои плейъри може да не са напълно съвместими.</string>
-    <string name="external_player_system_default">По подразбиране от системата</string>
-    <string name="external_player_vlc_player_description">Безплатен мултиплатформен мултимедиен плейър с отворен код, който възпроизвежда повечето мултимедийни файлове.</string>
-    <string name="external_player_vlc_player">VLC плейър</string>
-    <string name="external_player_mx_player_pro_description">Платена версия на MX Player, която предоставя непрекъснато видео изживяване.</string>
-    <string name="external_player_mx_player_free_description">Мощен видео плейър с усъвършенствано хардуерно ускорение и поддръжка на субтитри.</string>
-    <string name="external_player_mx_player_free">Безплатен MX Player</string>
-    <string name="external_player_mpv_description">Прост, малък и лек безплатен видео плейър. Поддържа голямо разнообразие от различни формати на медийни файлове.</string>
-    <string name="external_player_mpv">MPV плейър</string>
-    <string name="external_player_app">Приложение за външен плейър</string>
-    <string name="video_player_external_description">Външни приложения за възпроизвеждане на видео като MX Player и VLC</string>
-    <string name="video_player_native_description">Базиран на ExoPlayer, поддържа повече видео формати и кодеци и е по-интегриран в ОС</string>
-    <string name="video_player_external">Външен плейър</string>
-    <string name="video_player_integrated">Вграден плейър</string>
-    <string name="pref_video_player_type_title">Тип видео плейър</string>
-    <string name="external_player_unknown_error">Неизвестна грешка във външния плейър. Проследяването на възпроизвеждане е деактивирано.</string>
-    <string name="external_player_invalid_player">Няма избран валиден външен плейър. Проследяването на възпроизвеждане е деактивирано.</string>
-    <string name="external_player_not_supported_yet">Проследяването на възпроизвеждане все още не се поддържа от избрания външен плейър. Свържете се с разработчиците, за да опитате да добавите поддръжка за него.</string>
     <string name="playback_info_stream_unknown_title">Неизвестно заглавие</string>
     <string name="player_error_unsupported_content">Медията не може да се възпроизвежда от това устройство</string>
     <string name="player_error_network_failure">Не може да се зареди медийна информация от сървъра</string>
@@ -60,7 +41,6 @@
     <string name="dialog_web_view_not_supported_message">WebView не се поддържа от това устройство.
 \nИнсталирайте съвместима реализация на WebView или превключете към поддържано устройство.</string>
     <string name="dialog_web_view_not_supported">WebView не се поддържа</string>
-    <string name="external_player_mpvkt">mpvKt Плейър</string>
     <string name="pref_subtitle_style">Персонализиране на стила на субтитрите</string>
     <string name="button_use_different_server">Използвай друг сървър</string>
     <string name="player_error_unspecific_exception">Нещо се обърка с плейъра</string>
@@ -69,7 +49,6 @@
     <string name="menu_item_software_decoding">Софтуерно декодиране</string>
     <string name="pref_exoplayer_direct_play_ass">Позволяване на SSA/ASS субтитри при директно възпроизвеждане</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Предотвратяване на транскодирането и показване на субтитри само с основен стил. Разширеният стил на субтитрите няма да е наличен, ако е активирано.</string>
-    <string name="external_player_mpvkt_description">Медиен плейър, базиран на mpv-android, чиято цел е да осигури по-приятен потребителски интерфейс в сравнение с оригинала.</string>
     <string name="pref_subtitle_style_summary">Можете да промените стила на субтитрите в настройките на Android</string>
     <string name="skip_media_segment">Пропусни</string>
     <string name="special_episode">Специален</string>

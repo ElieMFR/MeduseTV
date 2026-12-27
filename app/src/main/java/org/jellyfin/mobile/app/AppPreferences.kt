@@ -5,22 +5,12 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentAction
 import org.jellyfin.mobile.player.mediasegments.toMediaSegmentActionsString
-import org.jellyfin.mobile.settings.ExternalPlayerPackage
-import org.jellyfin.mobile.settings.VideoPlayerType
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.sdk.model.api.MediaSegmentType
 
 class AppPreferences(context: Context) {
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
-
-    init {
-        // TV build: the web and external players can no longer be chosen, a stored choice falls back to the default
-        val storedPlayer = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, null)
-        if (storedPlayer == VideoPlayerType.WEB_PLAYER || storedPlayer == VideoPlayerType.EXTERNAL_PLAYER) {
-            sharedPreferences.edit { remove(Constants.PREF_VIDEO_PLAYER_TYPE) }
-        }
-    }
 
     var currentServerId: Long?
         get() = sharedPreferences.getLong(Constants.PREF_SERVER_ID, -1).takeIf { it >= 0 }
@@ -72,20 +62,10 @@ class AppPreferences(context: Context) {
         get() = sharedPreferences.getString(Constants.PREF_REFUSED_VIDEO_LEVELS, "")!!
         set(value) = sharedPreferences.edit { putString(Constants.PREF_REFUSED_VIDEO_LEVELS, value) }
 
-    @VideoPlayerType
-    val videoPlayerType: String
-        // TV build: the integrated player by default, the web player drops frames on TV boxes
-        get() = sharedPreferences.getString(Constants.PREF_VIDEO_PLAYER_TYPE, VideoPlayerType.EXO_PLAYER)!!
-
     val exoPlayerDirectPlayAss: Boolean
         // TV build: on by default, burning ASS subtitles into the picture makes the server transcode and 4K stalls
         get() = sharedPreferences.getBoolean(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS, true)
 
     val exoPlayerNetworkBuffer: String
         get() = sharedPreferences.getString(Constants.PREF_EXOPLAYER_NETWORK_BUFFER, Constants.NETWORK_BUFFER_AUTO)!!
-
-    @ExternalPlayerPackage
-    var externalPlayerApp: String
-        get() = sharedPreferences.getString(Constants.PREF_EXTERNAL_PLAYER_APP, ExternalPlayerPackage.SYSTEM_DEFAULT)!!
-        set(value) = sharedPreferences.edit { putString(Constants.PREF_EXTERNAL_PLAYER_APP, value) }
 }

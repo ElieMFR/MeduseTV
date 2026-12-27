@@ -15,6 +15,9 @@
     <string name="tv_update_downloading">Downloading the update…</string>
     <string name="tv_update_downloading_percent">Downloading: %1$d %%</string>
     <string name="tv_update_download_failed">The download failed. Check the connection and try again.</string>
+    <string name="tv_update_no_space">Not enough space on the TV. Free some space, then try again.</string>
+    <string name="tv_update_allow_install_resume">Allow Méduse TV to install apps, then come back: the update will resume</string>
+    <string name="tv_search_no_answer">The search is not answering</string>
     <string name="tv_update_wait">Please wait…</string>
     <string name="tv_update_retry">Try again</string>
     <string name="tv_update_cancel">Cancel</string>

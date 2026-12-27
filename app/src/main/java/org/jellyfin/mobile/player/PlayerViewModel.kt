@@ -44,7 +44,7 @@ import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.app.PLAYER_EVENT_CHANNEL
-import org.jellyfin.mobile.player.deviceprofile.RefusedVideoLevels
+import org.jellyfin.mobile.player.deviceprofile.VideoRefusals
 import org.jellyfin.mobile.player.interaction.PlayerEvent
 import org.jellyfin.mobile.player.interaction.ServerMessage
 import org.jellyfin.mobile.player.interaction.PlayerLifecycleObserver
@@ -59,6 +59,7 @@ import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.DecoderType
 import org.jellyfin.mobile.player.ui.DisplayPreferences
 import org.jellyfin.mobile.player.ui.PlayState
+import org.jellyfin.mobile.player.ui.isLiveChannel
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS
@@ -158,6 +159,17 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private val stillWatching = StillWatching()
     private val _askStillWatching = MutableLiveData(false)
     val askStillWatching: LiveData<Boolean> = _askStillWatching
+
+    // TV build: une chaîne en direct qui s'arrête : on le dit et on propose de réessayer
+    private val _channelLost = MutableLiveData(false)
+    val channelLost: LiveData<Boolean> = _channelLost
+
+    // TV build: un autre épisode ou une autre chaîne se charge
+    private val _switching = MutableLiveData<Boolean>()
+    val switching: LiveData<Boolean> = _switching
+
+    // TV build: une vidéo refusée deux fois par le décodeur n'est plus recopiée
+    private val videoRefusals = VideoRefusals()
     private val loadErrorListener = object : AnalyticsListener {
         override fun onLoadError(
             eventTime: AnalyticsListener.EventTime,
@@ -377,8 +389,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
         initialTracksSelected.set(false)
 
-        val startTime = jellyfinMediaSource.startTime
-        if (startTime > Duration.ZERO) player.seekTo(startTime.inWholeMilliseconds)
+        seekOnLoad(jellyfinMediaSource.item, jellyfinMediaSource.startTime)?.let { player.seekTo(it) }
 
         applyMediaSegments(jellyfinMediaSource)
         loadNextEpisode(jellyfinMediaSource)
@@ -628,7 +639,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     private fun reportPlaybackStop() {
         val mediaSource = mediaSourceOrNull as? RemoteJellyfinMediaSource ?: return
         val player = playerOrNull ?: return
-        val hasFinished = player.playbackState == Player.STATE_ENDED
+        val hasFinished = hasFinished(player.playbackState, mediaSource.item)
         val lastPositionTicks = when {
             hasFinished -> mediaSource.runTime.inWholeTicks
             else -> player.currentPosition.milliseconds.inWholeTicks
@@ -821,9 +832,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     /** TV build: play an episode chosen in the list, the position of the one being left is saved first. */
     fun playEpisode(episode: BaseItemDto, season: List<BaseItemDto>) {
         viewModelScope.launch {
+            val left = mediaSourceOrNull
             val state = getStateAndPause() ?: return@launch
-            reportPlaybackStop()
-            if (!queueManager.playEpisode(episode, season) && state.playWhenReady) play()
+            // Le serveur n'est prévenu que si le choix a marché : sinon la vidéo quittée continue
+            if (queueManager.playEpisode(episode, season)) {
+                reportElementLeft(left, state.position.inWholeMilliseconds)
+            } else if (state.playWhenReady) {
+                play()
+            }
         }
     }
 
@@ -833,6 +849,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         when {
             // TV build: « suivant » demandé tout à la fin : la vidéo quittée se termine pendant le chargement
             queueManager.switchingItem -> Unit
+            // Une chaîne ne se finit pas : son flux s'est arrêté, le lecteur reste et le dit
+            isLiveChannel(queueManager.getCurrentMediaSourceOrNull()?.item) -> onChannelLost()
             _askStillWatching.value == true -> Unit
             goesOn && stillWatching.onEpisodeEnded() -> _askStillWatching.value = true
             !goesOn || !queueManager.next() -> releasePlayer()
@@ -851,7 +869,29 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     fun stopWatching() {
         _askStillWatching.value = false
+        _channelLost.value = false
         releasePlayer()
+    }
+
+    fun onChannelLost() {
+        _channelLost.value = true
+    }
+
+    /** TV build: redemande la chaîne arrêtée, la question revient si elle ne répond toujours pas. */
+    fun retryChannel() {
+        _channelLost.value = false
+        viewModelScope.launch { queueManager.reloadChannel() }
+    }
+
+    /** TV build: indicateur à l'écran pendant qu'un autre élément se charge. */
+    fun onSwitching(active: Boolean) {
+        _switching.value = active
+        if (!active && outageJob == null) _waitingForServer.value = false
+    }
+
+    /** TV build: le serveur n'a pas répondu, un nouvel essai va partir. */
+    fun onSwitchRetry() {
+        _waitingForServer.value = true
     }
 
     fun skipToNext() {
@@ -985,16 +1025,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
             Timber.e(error.cause, "Decoder failed, attempting to restart playback with decoder extensions preferred")
             // TV build: restart where the playback stopped, not at the position it was first opened at
             val playedTime = (playerOrNull?.currentPosition ?: 0L).milliseconds
-            playerOrNull?.run {
-                removeListener(this@PlayerViewModel)
-                release()
+            val oldPlayer = playerOrNull
+            val recreate = {
+                oldPlayer?.run {
+                    removeListener(this@PlayerViewModel)
+                    release()
+                }
+                fallbackPreferExtensionRenderers = true
+                // TV build: the collector of a released player stops notifying its listeners
+                analyticsCollector = buildAnalyticsCollector()
+                setupPlayer()
+                playerOrNull
             }
-            fallbackPreferExtensionRenderers = true
-            // TV build: the collector of a released player stops notifying its listeners
-            analyticsCollector = buildAnalyticsCollector()
-            setupPlayer()
-            queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
-            queueManager.tryRestartPlayback()
+            // TV build: la vitesse et la pause passent au nouveau lecteur
+            recreatePlayer(oldPlayer, recreate) { playWhenReady ->
+                queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
+                queueManager.tryRestartPlayback(playWhenReady)
+            }
         } else {
             Timber.w(error, "Playback error, attempting fallback")
             if (isServerError(error.errorCode)) {
@@ -1018,11 +1065,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
 
     /** TV build: retient le niveau que le décodeur de cet appareil vient de refuser, pour les prochaines lectures. */
     private fun rememberRefusedVideo() {
-        val stream = queueManager.getCurrentMediaSourceOrNull()?.selectedVideoStream ?: return
+        val source = queueManager.getCurrentMediaSourceOrNull() ?: return
+        val stream = source.selectedVideoStream ?: return
         val codec = stream.codec ?: return
         val level = stream.level?.toInt()?.takeIf { it > 0 } ?: return
-        appPreferences.refusedVideoLevels = RefusedVideoLevels.withRefusal(appPreferences.refusedVideoLevels, codec, level)
-        Timber.i("The decoder of this device refused %s level %d, it will not be copied again", codec, level)
+        appPreferences.refusedVideoLevels =
+            videoRefusals.record(appPreferences.refusedVideoLevels, source.itemId, codec, level)
+        Timber.i("The decoder of this device refused %s level %d", codec, level)
     }
 
     private fun showMessage(@StringRes message: Int) {

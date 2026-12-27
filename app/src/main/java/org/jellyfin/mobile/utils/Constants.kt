@@ -27,7 +27,6 @@ object Constants {
     const val PREF_SERVER_ID = "pref_server_id"
     const val PREF_USER_ID = "pref_user_id"
     const val PREF_IGNORE_WEBVIEW_CHECKS = "pref_ignore_webview_checks"
-    const val PREF_VIDEO_PLAYER_TYPE = "pref_video_player_type"
     const val PREF_EXOPLAYER_DIRECT_PLAY_ASS = "pref_exoplayer_direct_play_ass"
     const val PREF_TV_WEBVIEW_DEBUGGING = "pref_tv_webview_debugging"
     const val PREF_PLAYER_BITRATE = "pref_player_bitrate"
@@ -35,7 +34,6 @@ object Constants {
     const val NETWORK_BUFFER_AUTO = "auto"
     const val NETWORK_BUFFER_LARGE = "large"
     const val NETWORK_BUFFER_EXTRA_LARGE = "extra_large"
-    const val PREF_EXTERNAL_PLAYER_APP = "pref_external_player_app"
     const val PREF_SUBTITLE_STYLE = "pref_subtitle_style"
     const val PREF_MEDIA_SEGMENT_ACTIONS = "pref_media_segment_actions"
     const val PREF_REFUSED_VIDEO_LEVELS = "pref_tv_refused_video_levels"
@@ -119,17 +117,6 @@ object Constants {
     // Video player intent extras
     const val EXTRA_MEDIA_PLAY_OPTIONS = "org.jellyfin.mobile.MEDIA_PLAY_OPTIONS"
     const val EXTRA_WEB_PREFERENCES = "org.jellyfin.mobile.WEB_PREFERENCES"
-
-    // External player result actions
-    const val MPV_PLAYER_RESULT_ACTION = "is.xyz.mpv.MPVActivity.result"
-    const val MX_PLAYER_RESULT_ACTION = "com.mxtech.intent.result.VIEW"
-    const val VLC_PLAYER_RESULT_ACTION = "org.videolan.vlc.player.result"
-    const val MPVKT_PLAYER_RESULT_ACTION = "live.mehiz.mpvkt.ui.player.PlayerActivity.result"
-
-    // External player webapp events
-    const val EVENT_ENDED = "Ended"
-    const val EVENT_TIME_UPDATE = "TimeUpdate"
-    const val EVENT_CANCELED = "Canceled"
 
     // Misc
     const val PERCENT_MAX = 100

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="video_player_external">Extern spelare</string>
     <string name="pref_category_video_player">Videospelare</string>
     <string name="activity_name_settings">Jellyfin-inställningar</string>
     <string name="playback_info_audio_streams">Ljudströmmar</string>
@@ -19,26 +18,9 @@
     <string name="connect_button_text">Anslut</string>
     <string name="host_input_hint">Värd</string>
     <string name="connect_to_server_title">Anslut till server</string>
-    <string name="external_player_unknown_error">Okänt fel i extern spelare. Uppspelningsspårning är inaktiverad.</string>
-    <string name="external_player_invalid_player">Ingen giltig extern spelare har valts. Uppspelningsspårning är inaktiverad.</string>
     <string name="connection_error_cannot_connect">Anslutning kan inte upprättas. 
 \nVar god och kontrollera värdnamn och din nätverksanslutning.</string>
-    <string name="video_player_external_description">Externa videospelare som MX Player och VLC</string>
-    <string name="video_player_native_description">Baserad på ExoPlayer, har stöd för fler videoformat och codecs, och är mer integrerad i operativsystemet</string>
-    <string name="pref_video_player_type_title">Videospelar-typ</string>
-    <string name="external_player_not_supported_yet">Stöd för uppspelningsspårning saknas i den valda spelaren. Kontakta utvecklarna för att försöka lägga till stöd för det.</string>
     <string name="playback_info_and_x_more">...och %d fler</string>
-    <string name="external_player_system_default_description">Låt systemet hantera spelarvalet. Vissa spelare kanske inte är helt kompatibla.</string>
-    <string name="external_player_system_default">Systemstandard</string>
-    <string name="external_player_vlc_player_description">Gratis, open source och plattformsoberoende multimedia-spelare som spelare de flesta mediafilerna.</string>
-    <string name="external_player_vlc_player">VLC Player</string>
-    <string name="external_player_mx_player_pro_description">Den betalda versionen av MX Player, som tillhandahåller en oavbruten videoupplevelse.</string>
-    <string name="external_player_mx_player_pro">MX Player Pro</string>
-    <string name="external_player_mx_player_free_description">Kraftfull videospelare med avancerad hårdvaruacceleration och stöd för undertexter.</string>
-    <string name="external_player_mx_player_free">MX Player Free</string>
-    <string name="external_player_mpv_description">En enkel, liten, lättviktig och fri (som i frihet) videospelare. Den stödjer en uppsjö av olika media-format.</string>
-    <string name="external_player_mpv">MPV-spelare</string>
-    <string name="external_player_app">Extern uppspelningsapp</string>
     <string name="dialog_button_close_app">Stäng app</string>
     <string name="dialog_button_check_for_updates">Sök efter uppdateringar</string>
     <string name="dialog_web_view_outdated_message">Din enhets WebView-implementering är utdaterad.
@@ -54,7 +36,6 @@
     <string name="toast_reopen_after_change">Vänligen starta om appen efter genomförda ändringar</string>
     <string name="dialog_button_ignore">Ignorera</string>
     <string name="dialog_button_open_settings">Öppna inställningar</string>
-    <string name="video_player_integrated">Integrerad spelare</string>
     <string name="playback_info_stream_unknown_title">Okänd titel</string>
     <string name="player_error_invalid_play_options">Oförmögen att lösa uppspelnings info</string>
     <plurals name="connection_error_prefix">
@@ -70,8 +51,6 @@
     <string name="pref_subtitle_style_summary">Du kan ändra på utseendet för undertexter i Android-inställningar</string>
     <string name="pref_subtitle_style">Anpassa utseende för undertexter</string>
     <string name="menu_item_software_decoding">Mjukvaruavkodning</string>
-    <string name="external_player_mpvkt">mpvKt Spelare</string>
-    <string name="external_player_mpvkt_description">En mediaspelare baserad på mpv-android som siktar på att ge ett bättre gränssnitt än originalet.</string>
     <string name="skip_media_segment">Hoppa över</string>
     <string name="special_episode">Special</string>
     <string name="pref_exoplayer_network_buffer">Bufferstorlek för spelning</string>

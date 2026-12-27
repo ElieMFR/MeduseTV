@@ -110,22 +110,38 @@ const canal = readFileSync(
     fileURLToPath(new URL('../../app/src/main/java/org/jellyfin/mobile/webapp/WebappFunctionChannel.kt', import.meta.url)),
     'utf8',
 );
-const retour = /fun goBack\(\) = call\("(.*)"\)/.exec(canal)[1].replaceAll('$NAVIGATION_HELPER', 'window.NavigationHelper');
+// Le texte peut être écrit en plusieurs chaînes mises bout à bout
+const appel = /fun goBack\(\) = call\(([\s\S]*?)\n?\s*\)\r?\n/.exec(canal)[1];
+const retour = [...appel.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('')
+    .replaceAll('$NAVIGATION_HELPER', 'window.NavigationHelper');
 
-for (const [panneau, attendu] of [[true, ['panneau fermé']], [false, ['retour de Jellyfin Enhanced']]]) {
-    test(`Retour, panneau de l'en-tête ${panneau ? 'ouvert' : 'fermé'}, onglet qui remplace le Retour`, () => {
-        const journal = [];
-        const window = {
-            TvFocus: {
-                closeHeaderPanel() {
-                    if (panneau) journal.push('panneau fermé');
-                    return panneau;
-                },
+// `aide` : la page a fini de démarrer (NavigationPlugin chargé)
+function appuyerRetour({ fenetre = false, aide = true } = {}) {
+    const journal = [];
+    const window = {
+        TvFocus: {
+            closeTopModal() {
+                if (fenetre) journal.push('fenêtre fermée');
+                return fenetre;
             },
-            // Jellyfin Enhanced remplace goBack sur ses onglets et revient à l'Accueil
-            NavigationHelper: { goBack: () => journal.push('retour de Jellyfin Enhanced') },
-        };
-        new Function('window', retour)(window);
-        assert.deepEqual(journal, attendu);
-    });
+            closeHeaderPanel: () => false,
+        },
+        NativeInterface: { openServerSelection: () => journal.push('choix du serveur') },
+        // Jellyfin Enhanced remplace goBack sur ses onglets et revient à l'Accueil
+        NavigationHelper: aide ? { goBack: () => journal.push('retour de Jellyfin Enhanced') } : undefined,
+    };
+    new Function('window', retour)(window);
+    return journal;
 }
+
+test('Retour, fenêtre ou panneau ouvert, onglet qui remplace le Retour : la fenêtre se ferme d’abord', () => {
+    assert.deepEqual(appuyerRetour({ fenetre: true }), ['fenêtre fermée']);
+});
+
+test('Retour sans fenêtre ouverte : le Retour de la page', () => {
+    assert.deepEqual(appuyerRetour(), ['retour de Jellyfin Enhanced']);
+});
+
+test('Retour avant la fin du démarrage de la page : choix du serveur', () => {
+    assert.deepEqual(appuyerRetour({ aide: false }), ['choix du serveur']);
+});

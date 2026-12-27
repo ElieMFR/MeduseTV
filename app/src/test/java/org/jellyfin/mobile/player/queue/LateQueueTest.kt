@@ -13,6 +13,7 @@ import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jellyfin.mobile.player.PlayerViewModel
@@ -166,6 +167,16 @@ class LateQueueTest {
     }
 
     @Test
+    fun `une liste arrivée après plus de 5 secondes active quand même les boutons`() = runBlocking<Unit> {
+        val manager = queue { delay(5_500) }
+
+        manager.initializePlaybackQueue(options(channels[1]))
+
+        ids(manager) shouldBe channels
+        verify(exactly = 1) { viewModel.onQueueCompleted() }
+    }
+
+    @Test
     fun `une liste qui n'arrive pas à temps est notée au journal`() = runBlocking<Unit> {
         val warnings = mutableListOf<Int>()
         Timber.plant(
@@ -176,6 +187,7 @@ class LateQueueTest {
             },
         )
         val manager = queue { awaitCancellation() }
+        manager.queueTimeoutMs = 10
 
         manager.initializePlaybackQueue(options(channels[1]))
 

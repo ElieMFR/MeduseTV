@@ -24,7 +24,10 @@ class QualityOptionsProvider {
     )
 
     @Suppress("MagicNumber")
-    fun getApplicableQualityOptions(videoWidth: Int, videoHeight: Int): List<QualityOption> {
+    fun getApplicableQualityOptions(videoWidth: Int?, videoHeight: Int?): List<QualityOption> {
+        // TV build: sans la taille de l'image, tous les débits sont proposés
+        if (videoWidth == null || videoHeight == null || videoHeight <= 0) return defaultQualityOptions
+
         // If the aspect ratio is less than 16/9, set the width as if it were pillarboxed
         // i.e. 4:3 1440x1080 -> 1920x1080
         val maxAllowedWidth = when {

@@ -24,10 +24,21 @@
         <clip
             android:clipOrientation="horizontal"
             android:gravity="start">
-            <shape android:shape="rectangle">
-                <solid android:color="@color/skip_button_gauge" />
-                <corners android:radius="@dimen/player_skip_button_radius" />
-            </shape>
+            <!-- Sur le bouton blanc sélectionné, la jauge reste pâle pour que le texte se lise -->
+            <selector>
+                <item android:state_focused="true">
+                    <shape android:shape="rectangle">
+                        <solid android:color="#595D55E7" />
+                        <corners android:radius="@dimen/player_skip_button_radius" />
+                    </shape>
+                </item>
+                <item>
+                    <shape android:shape="rectangle">
+                        <solid android:color="@color/skip_button_gauge" />
+                        <corners android:radius="@dimen/player_skip_button_radius" />
+                    </shape>
+                </item>
+            </selector>
         </clip>
     </item>
 </layer-list>

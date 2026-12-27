@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="host_input_hint">Máy chủ</string>
-    <string name="video_player_external_description">Các ứng dụng phát lại video bên ngoài như MX Player và VLC</string>
-    <string name="video_player_native_description">Dựa trên ExoPlayer, hỗ trợ nhiều định dạng video và mã hóa hơn, đồng thời được tích hợp nhiều hơn vào hệ điều hành</string>
-    <string name="video_player_external">Trình phát bên ngoài</string>
-    <string name="pref_video_player_type_title">Loại trình phát video</string>
     <string name="pref_category_video_player">Trình phát video</string>
     <string name="activity_name_settings">Cài đặt Jellyfin</string>
-    <string name="external_player_unknown_error">Lỗi không xác định trong trình phát bên ngoài. Đã tắt theo dõi phát lại.</string>
-    <string name="external_player_invalid_player">Không có trình phát bên ngoài hợp lệ nào được chọn. Đã tắt theo dõi phát lại.</string>
-    <string name="external_player_not_supported_yet">Theo dõi phát lại không hỗ trợ ở trình phát bên ngoài đã chọn. Liên hệ với nhà phát triển để cố gắng thêm hỗ trợ cho nó.</string>
     <string name="playback_info_and_x_more">... và %d nữa</string>
     <string name="playback_info_audio_streams">Luồng âm thanh</string>
     <string name="playback_info_video_streams">Luồng video</string>
@@ -28,17 +21,6 @@
     <string name="connect_to_server_title">Kết nối đến Máy chủ</string>
     <string name="available_servers_title">Máy chủ hiện có</string>
     <string name="choose_server_button_text">Chọn máy chủ</string>
-    <string name="external_player_system_default_description">Hãy để hệ thống xử lý lựa chọn của trình phát, một số trình phát có thể không hoàn toàn tương thích.</string>
-    <string name="external_player_system_default">Mặc định hệ thống</string>
-    <string name="external_player_vlc_player_description">Trình phát đa phương tiện, đa nền tảng miễn phí và mã nguồn mở, phát hầu hết các tệp đa phương tiện.</string>
-    <string name="external_player_vlc_player">Trình Phát VLC</string>
-    <string name="external_player_mx_player_pro_description">Phiên bản trả phí của Trình Phát MX cung cấp trải nghiệm video không bị gián đoạn.</string>
-    <string name="external_player_mx_player_pro">Trình Phát MX Pro</string>
-    <string name="external_player_mx_player_free_description">Trình phát video mạnh mẽ với khả năng tăng tốc phần cứng tiên tiến và hỗ trợ phụ đề.</string>
-    <string name="external_player_mx_player_free">Trình Phát MX Miễn Phí</string>
-    <string name="external_player_mpv_description">Một trình phát video nhỏ, nhẹ và đơn giản (tự do chọn lựa). Nó hỗ trợ nhiều định dạng tệp đa phương tiện.</string>
-    <string name="external_player_mpv">Trình phát MPV</string>
-    <string name="external_player_app">Ứng dụng trình phát bên ngoài</string>
     <string name="dialog_button_close_app">Đóng ứng dụng</string>
     <string name="dialog_button_check_for_updates">Kiểm tra cập nhật</string>
     <string name="dialog_web_view_outdated_message">Việc triển khai WebView mà thiết bị của bạn sử dụng đã lỗi thời.
@@ -58,7 +40,6 @@
     <string name="toast_reopen_after_change">Vui lòng mở lại ứng dụng sau khi thay đổi được thực hiện</string>
     <string name="dialog_button_ignore">Bỏ qua</string>
     <string name="dialog_button_open_settings">Mở cài đặt</string>
-    <string name="video_player_integrated">Trình phát tích hợp</string>
     <string name="playback_info_stream_unknown_title">Không rõ tiêu đề</string>
     <string name="menu_item_auto">Tự động</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Ngăn chuyển mã và chỉ hiển thị phụ đề với kiểu dáng cơ bản. Kiểu phụ đề nâng cao sẽ không khả dụng nếu được bật.</string>
@@ -69,8 +50,6 @@
     <string name="pref_subtitle_style_summary">Bạn có thể thay đổi kiểu dáng phụ đề trong cài đặt Android</string>
     <string name="menu_item_hardware_decoding">Giải Mã Phần Cứng</string>
     <string name="menu_item_software_decoding">Giải Mã Phần Mềm</string>
-    <string name="external_player_mpvkt">Trình phát mpvKt</string>
-    <string name="external_player_mpvkt_description">Một trình phát phương tiện dựa trên mpv-android nhằm mục đích cung cấp giao diện người dùng đẹp hơn so với bản gốc.</string>
     <string name="skip_media_segment">Bỏ qua</string>
     <string name="special_episode">Đặc biệt</string>
     <string name="pref_exoplayer_network_buffer">Kích thước bộ đệm phát lại</string>

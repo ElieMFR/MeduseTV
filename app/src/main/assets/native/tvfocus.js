@@ -15,7 +15,8 @@
             && getComputedStyle(el).visibility !== 'hidden';
     };
 
-    const inOverlay = (el) => !!el?.closest('.dialogContainer, .dialog, .actionSheet, .videoOsdBottom, .upNextDialog');
+    // aria-modal : fenêtres Media Carousel, où Haut ne doit pas faire remonter la page derrière
+    const inOverlay = (el) => !!el?.closest('.dialogContainer, .dialog, .actionSheet, .videoOsdBottom, .upNextDialog, [aria-modal="true"]');
 
     const header = () => document.querySelector('.skinHeader');
 
@@ -767,11 +768,29 @@
         if (!modal) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+        // Sur un curseur, Gauche et Droite le règlent ; Haut et Bas en sortent
+        const slider = document.activeElement;
+        if (!picker && slider?.type === 'range' && (dir === 'left' || dir === 'right') && modal.contains(slider)) {
+            if (dir === 'right') slider.stepUp();
+            else slider.stepDown();
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+            slider.dispatchEvent(new Event('change', { bubbles: true }));
+            return;
+        }
         const target = moveInside(picker ? picker.el : modal, document.activeElement, dir);
         if (target) {
             target.focus();
             target.scrollIntoView({ block: 'nearest' });
         }
+    }, true);
+
+    // OK sur une case d'une fenêtre de plugin : la WebView ne la coche pas d'elle-même
+    window.addEventListener('keydown', (e) => {
+        const box = document.activeElement;
+        if (e.key !== 'Enter' || (box?.type !== 'checkbox' && box?.type !== 'radio') || !openModal()?.contains(box)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) box.click();
     }, true);
 
     // En pause, commandes masquées et focus nulle part (touche lecture/pause de la télécommande) :

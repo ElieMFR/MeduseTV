@@ -63,6 +63,10 @@ class PlayerMenus(
     private val settingsMenu: PopupMenu = createSettingsMenu()
     private val bubble = PlayerBubbleMenu()
     val isMenuShowing: Boolean get() = bubble.isShowing
+
+    /** TV build: le menu ouvert est la liste des épisodes, chaînes ou programmes. */
+    var isEpisodeListShowing = false
+        private set
     private val chapterMarkingContainer: ConstraintLayout by playerControlsBinding::chapterMarkingContainer
     private val exoProgress: DefaultTimeBar by playerControlsBinding::exoProgress
     private val seekBarContainer: View by playerControlsBinding::seekBarContainer
@@ -195,12 +199,13 @@ class PlayerMenus(
         val selectedSubtitleStream = mediaSource.selectedSubtitleStream
         showSubtitleTracks(subtitleStreams, selectedSubtitleStream)
 
-        val height = videoStream?.height
-        val width = videoStream?.width
         when (mediaSource) {
-            is RemoteJellyfinMediaSource -> if (height != null && width != null) {
-                buildQualityMenu(qualityMenu.menu, mediaSource.maxStreamingBitrate, width, height)
-            }
+            is RemoteJellyfinMediaSource -> buildQualityMenu(
+                qualityMenu.menu,
+                mediaSource.maxStreamingBitrate,
+                videoStream?.width,
+                videoStream?.height,
+            )
         }
 
         val playMethod = context.getString(R.string.playback_info_play_method, mediaSource.playMethod)
@@ -386,6 +391,7 @@ class PlayerMenus(
         wide: Boolean = false,
     ) {
         fragment.suppressControllerAutoHide(true)
+        isEpisodeListShowing = false
         val rows = popup.menu.bubbleRows(value)
         bubble.show(anchor, context.getString(title), rows, wide, onDismiss = ::onMenuDismissed) { id ->
             popup.menu.performIdentifierAction(id, 0)
@@ -404,7 +410,10 @@ class PlayerMenus(
             val value = if (playing) context.getString(R.string.player_episode_current) else ""
             BubbleRow(index, label, value, playing)
         }
-        bubble.show(episodesButton, title, rows, wide = true, onDismiss = ::onMenuDismissed, onSide = onSide, onPick = onPick)
+        if (isEpisodeListShowing) bubble.keepOpen()
+        val onDismiss = ::onMenuDismissed
+        bubble.show(episodesButton, title, rows, wide = true, onDismiss = onDismiss, onSide = onSide, onPick = onPick)
+        isEpisodeListShowing = true
     }
 
     fun dismissMenu() = bubble.dismiss()
@@ -480,7 +489,7 @@ class PlayerMenus(
             ?: context.getString(R.string.player_subtitles_disabled)
     }
 
-    private fun buildQualityMenu(menu: Menu, maxStreamingBitrate: Int?, videoWidth: Int, videoHeight: Int) {
+    private fun buildQualityMenu(menu: Menu, maxStreamingBitrate: Int?, videoWidth: Int?, videoHeight: Int?) {
         menu.clear()
         val options = qualityOptionsProvider.getApplicableQualityOptions(videoWidth, videoHeight)
         options.forEach { option ->
@@ -509,6 +518,7 @@ class PlayerMenus(
     fun dismissPlaybackInfo(): Boolean = playbackInfo.isVisible.also { playbackInfo.isVisible = false }
 
     private fun onMenuDismissed() {
+        isEpisodeListShowing = false
         fragment.suppressControllerAutoHide(false)
         fragment.onPopupDismissed()
     }

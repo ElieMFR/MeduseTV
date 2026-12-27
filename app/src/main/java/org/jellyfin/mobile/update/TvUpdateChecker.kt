@@ -98,8 +98,7 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
      * prochaine ouverture de l'appli la refera), celle demandée dans les réglages reste affichée
      */
     internal fun offer(release: Release, userInitiated: Boolean) {
-        val overVideo = !userInitiated &&
-            activity.supportFragmentManager.findFragmentById(R.id.fragment_container) is PlayerFragment
+        val overVideo = !userInitiated && videoOnScreen(activity)
         if (!overVideo) showUpdateDialog(release)
     }
 
@@ -146,14 +145,12 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         // Android 8+ : l'utilisateur autorise une fois l'appli à installer des paquets,
         // la mise à jour reprend à son retour (voir resumePending)
         pendingRelease = release
-        toast(R.string.tv_update_allow_install)
-        try {
+        val message = allowInstallMessage {
             activity.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
             )
-        } catch (e: ActivityNotFoundException) {
-            Timber.e(e)
         }
+        toast(message)
         return true
     }
 
@@ -273,9 +270,31 @@ class TvUpdateChecker(private val activity: AppCompatActivity) {
         fun resumePending(activity: AppCompatActivity) {
             val release = pendingRelease ?: return
             if (AndroidVersion.isAtLeastO && !activity.packageManager.canRequestPackageInstalls()) return
+            // Une vidéo à l'écran : la reprise attend le prochain retour dans l'appli
+            if (videoOnScreen(activity)) return
             pendingRelease = null
             TvUpdateChecker(activity).showUpdateDialog(release, startNow = true)
         }
+
+        private fun videoOnScreen(activity: AppCompatActivity) =
+            activity.supportFragmentManager.findFragmentById(R.id.fragment_container) is PlayerFragment
+
+        /** La mise à jour reprend seule au retour, sauf si la TV n'a pas l'écran d'autorisation */
+        internal fun allowInstallMessage(openScreen: () -> Unit): Int = try {
+            openScreen()
+            R.string.tv_update_allow_install_resume
+        } catch (e: ActivityNotFoundException) {
+            Timber.e(e)
+            R.string.tv_update_allow_install
+        }
+
+        /** Message d'un téléchargement raté : une TV sans place n'a pas un problème de connexion */
+        internal fun downloadFailureMessage(error: Throwable): Int =
+            if (generateSequence(error) { it.cause }.any { "ENOSPC" in it.message.orEmpty() }) {
+                R.string.tv_update_no_space
+            } else {
+                R.string.tv_update_download_failed
+            }
 
         /** Notes des releases publiées plus récentes que [installedCode], la plus récente en premier */
         fun missedNotes(releasesJson: String, installedCode: Int, french: Boolean = isFrench()): String {

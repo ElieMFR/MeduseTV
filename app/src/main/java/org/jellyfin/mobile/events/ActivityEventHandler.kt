@@ -8,6 +8,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withStarted
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -27,6 +29,8 @@ class ActivityEventHandler {
         extraBufferCapacity = 10,
         onBufferOverflow = BufferOverflow.SUSPEND,
     )
+
+    private var pendingPlayer: Job? = null
 
     fun MainActivity.subscribe() {
         lifecycleScope.launch {
@@ -61,7 +65,12 @@ class ActivityEventHandler {
                     putParcelable(Constants.EXTRA_WEB_PREFERENCES, event.preferences)
                 }
                 // TV build: a single player, the new one replaces the one playing
-                supportFragmentManager.addSingleFragment<PlayerFragment>(args)
+                // Demandé appli hors de l'écran (autre appareil) : ouvrir le lecteur à ce moment plantait l'appli,
+                // il s'ouvre au retour à l'écran. Seule la dernière demande compte.
+                pendingPlayer?.cancel()
+                pendingPlayer = lifecycleScope.launch {
+                    lifecycle.withStarted { supportFragmentManager.addSingleFragment<PlayerFragment>(args) }
+                }
             }
             is ActivityEvent.OpenUrl -> {
                 if (!isWebUrl(event.uri)) return

@@ -27,7 +27,6 @@ import de.Maxr1998.modernpreferences.helpers.singleChoice
 import de.Maxr1998.modernpreferences.preferences.choice.SelectionItem
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
-import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.databinding.FragmentSettingsBinding
 import org.jellyfin.mobile.update.TvUpdateChecker
 import org.jellyfin.mobile.utils.BackPressInterceptor
@@ -35,20 +34,12 @@ import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.applyWindowInsetsAsMargins
 import org.jellyfin.mobile.utils.blockWebViewFocus
 import org.jellyfin.mobile.utils.extensions.requireMainActivity
-import org.jellyfin.mobile.utils.isPackageInstalled
 import org.jellyfin.mobile.utils.withThemedContext
 import org.jellyfin.mobile.webapp.TvPlugins
-import org.koin.android.ext.android.inject
 
 class SettingsFragment : Fragment(), BackPressInterceptor {
 
-    private val appPreferences: AppPreferences by inject()
-
     private val settingsAdapter: PreferencesAdapter by lazy { PreferencesAdapter(buildSettingsScreen()) }
-    private lateinit var directPlayAssPreference: Preference
-    private lateinit var networkBufferPreference: Preference
-    private lateinit var externalPlayerChoicePreference: Preference
-
     private var pluginsChanged = false
     private var restoreWebViewFocus: () -> Unit = {}
 
@@ -143,34 +134,9 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         categoryHeader(PREF_CATEGORY_VIDEO_PLAYER) {
             titleRes = R.string.pref_category_video_player
         }
-        val videoPlayerOptions = listOf(
-            SelectionItem(
-                VideoPlayerType.EXO_PLAYER,
-                R.string.video_player_integrated,
-                R.string.video_player_native_description,
-            ),
-            SelectionItem(
-                VideoPlayerType.EXTERNAL_PLAYER,
-                R.string.video_player_external,
-                R.string.video_player_external_description,
-            ),
-        )
-        singleChoice(Constants.PREF_VIDEO_PLAYER_TYPE, videoPlayerOptions) {
-            visible = false // TV build: integrated player only, the external player is hidden
-            titleRes = R.string.pref_video_player_type_title
-            initialSelection = VideoPlayerType.EXO_PLAYER
-            defaultOnSelectionChange { selection ->
-                directPlayAssPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                directPlayAssPreference.requestRebind()
-                networkBufferPreference.enabled = selection == VideoPlayerType.EXO_PLAYER
-                networkBufferPreference.requestRebind()
-                externalPlayerChoicePreference.enabled = selection == VideoPlayerType.EXTERNAL_PLAYER
-            }
-        }
-        directPlayAssPreference = checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
+        checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
             titleRes = R.string.pref_exoplayer_direct_play_ass
             summaryRes = R.string.pref_exoplayer_direct_play_ass_summary
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
             defaultValue = true
         }
         val networkBufferOptions = listOf(
@@ -190,58 +156,9 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 R.string.network_buffer_extra_large_description,
             ),
         )
-        networkBufferPreference = singleChoice(Constants.PREF_EXOPLAYER_NETWORK_BUFFER, networkBufferOptions) {
+        singleChoice(Constants.PREF_EXOPLAYER_NETWORK_BUFFER, networkBufferOptions) {
             titleRes = R.string.pref_exoplayer_network_buffer
             initialSelection = Constants.NETWORK_BUFFER_AUTO
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
-        }
-
-        // Generate available external player options
-        val packageManager = requireContext().packageManager
-        val externalPlayerOptions = listOf(
-            SelectionItem(
-                ExternalPlayerPackage.SYSTEM_DEFAULT,
-                R.string.external_player_system_default,
-                R.string.external_player_system_default_description,
-            ),
-            SelectionItem(
-                ExternalPlayerPackage.MPV_PLAYER,
-                R.string.external_player_mpv,
-                R.string.external_player_mpv_description,
-            ),
-            SelectionItem(
-                ExternalPlayerPackage.MX_PLAYER_FREE,
-                R.string.external_player_mx_player_free,
-                R.string.external_player_mx_player_free_description,
-            ),
-            SelectionItem(
-                ExternalPlayerPackage.MX_PLAYER_PRO,
-                R.string.external_player_mx_player_pro,
-                R.string.external_player_mx_player_pro_description,
-            ),
-            SelectionItem(
-                ExternalPlayerPackage.VLC_PLAYER,
-                R.string.external_player_vlc_player,
-                R.string.external_player_vlc_player_description,
-            ),
-            SelectionItem(
-                ExternalPlayerPackage.MPVKT_PLAYER,
-                R.string.external_player_mpvkt,
-                R.string.external_player_mpvkt_description,
-            ),
-        ).filter { item ->
-            item.key == ExternalPlayerPackage.SYSTEM_DEFAULT || packageManager.isPackageInstalled(item.key)
-        }
-
-        // Revert if current selection isn't available
-        if (!packageManager.isPackageInstalled(appPreferences.externalPlayerApp)) {
-            appPreferences.externalPlayerApp = ExternalPlayerPackage.SYSTEM_DEFAULT
-        }
-
-        externalPlayerChoicePreference = singleChoice(Constants.PREF_EXTERNAL_PLAYER_APP, externalPlayerOptions) {
-            visible = false // TV build: integrated player only, the external player is hidden
-            titleRes = R.string.external_player_app
-            enabled = appPreferences.videoPlayerType == VideoPlayerType.EXTERNAL_PLAYER
         }
         val subtitleSettingsIntent = Intent(Settings.ACTION_CAPTIONING_SETTINGS)
         if (subtitleSettingsIntent.resolveActivity(requireContext().packageManager) != null) {

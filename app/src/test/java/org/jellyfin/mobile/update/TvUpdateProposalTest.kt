@@ -1,10 +1,12 @@
 package org.jellyfin.mobile.update
 
+import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.lifecycleScope
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -18,6 +20,7 @@ import org.jellyfin.mobile.player.ui.PlayerFragment
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.io.IOException
 
 /** Proposition automatique pendant une vidéo, et recherche demandée deux fois de suite. */
 class TvUpdateProposalTest {
@@ -35,6 +38,7 @@ class TvUpdateProposalTest {
         listOf("dialogOpen", "checking", "checkingByUser").forEach { name ->
             runCatching { static(name).setBoolean(null, false) }
         }
+        static("pendingRelease").set(null, null)
         unmockkAll()
     }
 
@@ -69,6 +73,35 @@ class TvUpdateProposalTest {
         TvUpdateChecker(activity).offer(release, userInitiated = false)
 
         verify(exactly = 1) { showTvUpdateDialog(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `la reprise après autorisation attend la fin de la vidéo`() {
+        static("pendingRelease").set(null, release)
+        onScreen(mockk<PlayerFragment>())
+        TvUpdateChecker.resumePending(activity)
+
+        verify(exactly = 0) { showTvUpdateDialog(any(), any(), any(), any()) }
+
+        onScreen(mockk<Fragment>())
+        TvUpdateChecker.resumePending(activity)
+
+        verify(exactly = 1) { showTvUpdateDialog(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `sans place sur la TV, le message ne parle pas de la connexion`() {
+        val plein = IOException("write failed: ENOSPC (No space left on device)")
+
+        TvUpdateChecker.downloadFailureMessage(plein) shouldBe R.string.tv_update_no_space
+        TvUpdateChecker.downloadFailureMessage(IOException("timeout")) shouldBe R.string.tv_update_download_failed
+    }
+
+    @Test
+    fun `avec l'écran d'autorisation, la mise à jour est annoncée reprise au retour`() {
+        TvUpdateChecker.allowInstallMessage {} shouldBe R.string.tv_update_allow_install_resume
+        TvUpdateChecker.allowInstallMessage { throw mockk<ActivityNotFoundException>(relaxed = true) } shouldBe
+            R.string.tv_update_allow_install
     }
 
     @Test

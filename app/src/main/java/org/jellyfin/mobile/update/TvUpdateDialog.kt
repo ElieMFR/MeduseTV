@@ -119,7 +119,7 @@ fun showTvUpdateDialog(
                 throw e
             } catch (e: Exception) {
                 Timber.e(e, "Update download failed")
-                state.value = DownloadState.Failed
+                state.value = DownloadState.Failed(TvUpdateChecker.downloadFailureMessage(e))
             }
         }
     }
@@ -145,7 +145,7 @@ fun showTvUpdateDialog(
 private sealed interface DownloadState {
     object Idle : DownloadState
     data class Running(val percent: Int?) : DownloadState
-    object Failed : DownloadState
+    data class Failed(val message: Int) : DownloadState
     data class Ready(val file: File) : DownloadState
 }
 
@@ -271,7 +271,7 @@ private fun UpdateButtons(
                 when (download) {
                     DownloadState.Idle -> R.string.tv_update_install
                     is DownloadState.Running -> R.string.tv_update_wait
-                    DownloadState.Failed -> R.string.tv_update_retry
+                    is DownloadState.Failed -> R.string.tv_update_retry
                     is DownloadState.Ready -> R.string.tv_update_reopen
                 },
             ),
@@ -329,8 +329,8 @@ private fun DownloadStatus(download: DownloadState) {
                 LinearProgressIndicator(progress = percent / 100f, modifier = bar, color = HeadingText)
             }
         }
-        DownloadState.Failed -> Text(
-            text = stringResource(R.string.tv_update_download_failed),
+        is DownloadState.Failed -> Text(
+            text = stringResource(download.message),
             color = ErrorText,
             fontSize = 15.sp,
             modifier = modifier,

@@ -9,10 +9,6 @@
     <string name="playback_info_and_x_more">…a %d ďalších</string>
     <string name="playback_info_audio_streams">Zvukové streamy</string>
     <string name="playback_info_video_streams">Video streamy</string>
-    <string name="video_player_external_description">Externý prehrávač videa, napr. MX Player alebo VLC</string>
-    <string name="video_player_native_description">Založený na prehrávači ExoPlayer, podporuje viac video formátov a kodekov, a je lepšie integrovaný do systému</string>
-    <string name="video_player_external">Externý prehrávač</string>
-    <string name="pref_video_player_type_title">Typ prehrávača videa</string>
     <string name="playback_info_play_method">Spôsob prehrávania: %s</string>
     <string name="notification_action_stop">Zastaviť</string>
     <string name="notification_action_next">Ďalšia</string>
@@ -25,20 +21,6 @@
     <string name="choose_server_button_text">Vyberte server</string>
     <string name="connection_error_cannot_connect">Pripojenie nemohlo byť nadviazané.
 \nSkontrolujte názov hostiteľa a sieťové pripojenie.</string>
-    <string name="external_player_vlc_player">VLC Player</string>
-    <string name="external_player_mx_player_pro">MX Player Pro</string>
-    <string name="external_player_mx_player_free">MX Player Free</string>
-    <string name="external_player_system_default_description">Nechať výber prehrávača na systéme, niektoré prehrávače nemusia byť plne kompatibilné.</string>
-    <string name="external_player_system_default">Predvolený systémom</string>
-    <string name="external_player_vlc_player_description">Volne dostupný a open source multi-platformový multimediálny prehrávač, ktorý prehrá takmer akýkoľvek mediálny súbor.</string>
-    <string name="external_player_mx_player_pro_description">Platená verzia prehrávača MX Player, ktorá ponúka neprerušovaný zážitok z videa.</string>
-    <string name="external_player_mx_player_free_description">Výkonný video prehrávač s pokročilou hardvérovou akceleráciou a podporou pre titulky.</string>
-    <string name="external_player_mpv_description">Jednoduchý, malý a voľne dostupný video prehrávač. Podporuje široké spektrum mediálnych formátov.</string>
-    <string name="external_player_mpv">MPV Player</string>
-    <string name="external_player_app">Externý prehrávač</string>
-    <string name="external_player_unknown_error">Neznáma chyba v externom prehrávači. Sledovanie pozície prehrávania bolo zakázané.</string>
-    <string name="external_player_invalid_player">Nebol vybraný platný externý prehrávač. Sledovanie pozície prehrávania bolo zakázané.</string>
-    <string name="external_player_not_supported_yet">Sledovanie pozície prehrávania v externom prehrávači nie je podporované. Kontaktujte vývojárov a požiadajte ich, aby podporu pridali.</string>
     <string name="dialog_button_close_app">Zatvoriť aplikáciu</string>
     <string name="dialog_button_check_for_updates">Skontrolovať aktualizácie</string>
     <string name="dialog_web_view_outdated_message">WebView implementácia použitá na vašom zariadení je zastaraná.
@@ -60,7 +42,6 @@
     <string name="toast_reopen_after_change">Pre aplikovanie zmien je nutné reštartovať aplikáciu</string>
     <string name="dialog_button_ignore">Ignorovať</string>
     <string name="dialog_button_open_settings">Otvoriť nastavenia</string>
-    <string name="video_player_integrated">Integrovaný prehrávač</string>
     <string name="playback_info_stream_unknown_title">Neznámy názov</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Zabráni prekódovaniu a zobrazujte titulky iba v základnom štýle. Ak je povolené, pokročilé štýly titulkov nebudú dostupné.</string>
     <string name="pref_exoplayer_direct_play_ass">Povoliť SSA/ASS titulky v priamom prehrávaní</string>
@@ -71,8 +52,6 @@
     <string name="pref_subtitle_style">Prispôsobenie štýlu titulkov</string>
     <string name="pref_subtitle_style_summary">Štýl titulkov môžete zmeniť v nastaveniach systému Android</string>
     <string name="button_use_different_server">Použiť iný server</string>
-    <string name="external_player_mpvkt">mpvKt Player</string>
-    <string name="external_player_mpvkt_description">Multimediálny prehrávač založený na mpv-android, ktorého cieľom je poskytnúť príjemnejšie používateľské rozhranie oproti pôvodnému.</string>
     <string name="skip_media_segment">Preskočiť</string>
     <string name="special_episode">Špeciál</string>
     <string name="pref_exoplayer_network_buffer">Veľkosť vyrovnávacej pamäte prehrávania</string>

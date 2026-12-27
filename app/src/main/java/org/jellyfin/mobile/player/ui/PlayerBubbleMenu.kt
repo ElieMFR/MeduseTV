@@ -55,7 +55,7 @@ class PlayerBubbleMenu {
         onPick: (Int) -> Unit,
     ) {
         // Liste remplacée par une autre saison : le menu reste ouvert, rien n'est à remettre en place
-        if (onSide != null) window?.setOnDismissListener(null)
+        if (onSide != null) keepOpen()
         dismiss()
         val context = anchor.context
         val resources = context.resources
@@ -119,6 +119,11 @@ class PlayerBubbleMenu {
         window = popup
 
         list.getChildAt(focusedRow(rows))?.run { post { requestFocus() } }
+    }
+
+    /** Le menu va être redessiné, pas fermé : sa fermeture ne remet rien en place. */
+    fun keepOpen() {
+        window?.setOnDismissListener(null)
     }
 
     fun dismiss() {

@@ -25,6 +25,7 @@ import org.jellyfin.mobile.player.source.JellyfinMediaSource
 import org.jellyfin.mobile.player.source.MediaSourceResolver
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
 import org.jellyfin.mobile.player.ui.PlayState
+import org.jellyfin.mobile.player.ui.isLiveChannel
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.client.extensions.itemsApi
@@ -37,6 +38,7 @@ import org.jellyfin.sdk.api.operations.VideosApi
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.MediaProtocol
+import org.jellyfin.sdk.model.api.MediaSourceInfo
 import org.jellyfin.sdk.model.api.MediaStream
 import org.jellyfin.sdk.model.api.MediaStreamProtocol
 import org.jellyfin.sdk.model.api.MediaStreamType
@@ -79,6 +81,13 @@ class QueueManager(
     internal var serverRetryDelayMs = SERVER_RETRY_DELAY_MS
     private var lastPlaybackError = 0L
 
+    /** TV build: au lancement, la liste des chaînes ou des programmes est prise même si elle arrive tard. */
+    internal var queueTimeoutMs = QUEUE_TIMEOUT_MS
+
+    // TV build: débit d'avant la baisse imposée par une vidéo refusée, rendu à la vidéo suivante
+    private var loweredForRefusal = false
+    private var bitrateBeforeRefusal: Int? = null
+
     private val _currentMediaSource: MutableLiveData<JellyfinMediaSource> = MutableLiveData()
     val currentMediaSource: LiveData<JellyfinMediaSource>
         get() = _currentMediaSource
@@ -99,6 +108,7 @@ class QueueManager(
         currentQueue = playOptions.ids
         currentQueueIndex = playOptions.startIndex
         zapKind = null
+        loweredForRefusal = false
         resetPlaybackFallback()
 
         val itemId = when {
@@ -126,7 +136,7 @@ class QueueManager(
             subtitleStreamIndex = playOptions.subtitleStreamIndex,
             playWhenReady = true,
         )
-        if (error == null) completeChannelQueue(loadedItem)
+        if (error == null) completeChannelQueue(loadedItem, queueTimeoutMs)
         return error
     }
 
@@ -148,13 +158,16 @@ class QueueManager(
         allowVideoStreamCopy: Boolean? = null,
         keepTracksOf: RemoteJellyfinMediaSource? = null,
     ): PlayerException? {
+        // TV build: en direct, le flux redemandé repart au direct : l'ancienne position n'y existe pas
+        val replaced = getCurrentMediaSourceOrNull()?.takeIf { it.itemId == itemId }
+        val from = startTime.takeUnless { isLiveChannel(replaced?.item) }
         val resolve: suspend (String?, Int?, Int?) -> Result<RemoteJellyfinMediaSource> = { sourceId, audio, subtitle ->
             mediaSourceResolver.resolveMediaSource(
                 itemId = itemId,
                 mediaSourceId = sourceId,
                 deviceProfile = deviceProfile,
                 maxStreamingBitrate = maxStreamingBitrate,
-                startTime = startTime,
+                startTime = from,
                 audioStreamIndex = audio,
                 subtitleStreamIndex = subtitle,
                 enableDirectPlay = enableDirectPlay,
@@ -165,7 +178,7 @@ class QueueManager(
         val result = if (keepTracksOf == null) {
             resolve(mediaSourceId, audioStreamIndex, subtitleStreamIndex)
         } else {
-            resolveKeepingTracks(keepTracksOf, viewModel.rememberTracks, resolve)
+            resolveKeepingTracks(keepTracksOf, viewModel.rememberTracks, { knownSource(itemId, keepTracksOf) }, resolve)
         }
         result.onSuccess { jellyfinMediaSource ->
             // Ensure transcoding of the current element is stopped
@@ -195,7 +208,7 @@ class QueueManager(
      * Its season is its parent folder: the queue becomes the episodes of that folder.
      * Done once the video is loading, so that a slow server does not delay it.
      */
-    private suspend fun completeChannelQueue(item: BaseItemDto?) {
+    private suspend fun completeChannelQueue(item: BaseItemDto?, timeoutMs: Long = CHANNEL_SEASON_TIMEOUT_MS) {
         if (item == null) return
         val kind = item.zapKind()
         // A list given by the web page is kept; the replay list is rebuilt to follow from one day to the next
@@ -205,8 +218,8 @@ class QueueManager(
         val askedQueue = currentQueue
         val askedIndex = currentQueueIndex
         val ids = when {
-            kind != null -> zapList(kind, item.id)
-            item.isChannelEpisode() -> channelSeason(item.id)
+            kind != null -> zapList(kind, item.id, timeoutMs)
+            item.isChannelEpisode() -> channelSeason(item.id, timeoutMs)
             else -> return
         }.map { it.id }
         // Another video was asked for while the server was answering: its list is not this one
@@ -221,8 +234,12 @@ class QueueManager(
     }
 
     /** TV build: the live channels or the replay programs, empty if the server does not answer in time. */
-    private suspend fun zapList(kind: ZapKind, itemId: UUID): List<BaseItemDto> = try {
-        withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+    private suspend fun zapList(
+        kind: ZapKind,
+        itemId: UUID,
+        timeoutMs: Long = CHANNEL_SEASON_TIMEOUT_MS,
+    ): List<BaseItemDto> = try {
+        withTimeoutOrNull(timeoutMs) {
             withContext(Dispatchers.IO) {
                 when (kind) {
                     ZapKind.LIVE -> apiClient.liveChannels()
@@ -236,8 +253,11 @@ class QueueManager(
     }
 
     /** TV build: episodes of the folder holding [itemId], empty if the server does not answer in time. */
-    private suspend fun channelSeason(itemId: UUID): List<BaseItemDto> = try {
-        withTimeoutOrNull(CHANNEL_SEASON_TIMEOUT_MS) {
+    private suspend fun channelSeason(
+        itemId: UUID,
+        timeoutMs: Long = CHANNEL_SEASON_TIMEOUT_MS,
+    ): List<BaseItemDto> = try {
+        withTimeoutOrNull(timeoutMs) {
             withContext(Dispatchers.IO) {
                 val folder = apiClient.libraryApi.getAncestors(itemId).content.firstOrNull()
                 folder?.let { episodesIn(it.id) }.orEmpty()
@@ -261,6 +281,22 @@ class QueueManager(
     } catch (e: ApiClientException) {
         Timber.w(e, "Failed to load the season of a channel")
         emptyList()
+    }
+
+    /**
+     * TV build: les pistes d'une vidéo avant de demander sa lecture, pour ne la demander qu'une fois.
+     * Null quand on ne peut pas le savoir d'avance : chaîne en direct, rien à garder ou serveur en panne.
+     */
+    private suspend fun knownSource(itemId: UUID, previous: RemoteJellyfinMediaSource): MediaSourceInfo? {
+        if (isLiveChannel(previous.item)) return null
+        return try {
+            val sources = withContext(Dispatchers.IO) { apiClient.userLibraryApi.getItem(itemId).content.mediaSources }
+                .orEmpty()
+            sources.find { it.id?.toUUIDOrNull() == itemId } ?: sources.firstOrNull()
+        } catch (e: ApiClientException) {
+            Timber.w(e, "Failed to load the tracks of the next item")
+            null
+        }
     }
 
     /**
@@ -315,6 +351,10 @@ class QueueManager(
         if (currentMediaSource.playMethod == PlayMethod.TRANSCODE && playbackRetries > 1) return false
 
         val flags = fallbackFlags(playbackRetries, videoDecoderFailed)
+        if (videoDecoderFailed && !loweredForRefusal) {
+            bitrateBeforeRefusal = currentMediaSource.maxStreamingBitrate
+            loweredForRefusal = true
+        }
 
         suspend fun restart(): PlayerException? = startRemotePlayback(
             itemId = currentMediaSource.itemId,
@@ -334,14 +374,18 @@ class QueueManager(
         )
 
         // TV build: the server is waited for without degrading the quality
-        return waitingForServer(::restart) == null
+        return waitingForServer(attempt = ::restart) == null
     }
 
     /** TV build: an unreachable server is given a few seconds to come back before [attempt] is given up. */
-    private suspend fun waitingForServer(attempt: suspend () -> PlayerException?): PlayerException? {
+    private suspend fun waitingForServer(
+        onRetry: () -> Unit = {},
+        attempt: suspend () -> PlayerException?,
+    ): PlayerException? {
         var error = attempt()
         var waits = 0
         while (error is PlayerException.NetworkFailure && waits < MAX_SERVER_WAITS) {
+            onRetry()
             delay(serverRetryDelayMs)
             waits++
             error = attempt()
@@ -356,7 +400,11 @@ class QueueManager(
         val currentMediaSource = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource ?: return false
 
         // Bitrate didn't change, ignore
-        if (currentMediaSource.maxStreamingBitrate == bitrate) return true
+        if (currentMediaSource.maxStreamingBitrate == bitrate) {
+            // TV build: ce débit est maintenant un choix, il reste pour les vidéos suivantes
+            loweredForRefusal = false
+            return true
+        }
 
         val currentPlayState = viewModel.getStateAndPause() ?: return false
 
@@ -369,7 +417,7 @@ class QueueManager(
             subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
             playWhenReady = currentPlayState.playWhenReady,
         )
-        return keepPlayingOnFailure(error, currentPlayState)
+        return keepPlayingOnFailure(error, currentPlayState).also { changed -> if (changed) loweredForRefusal = false }
     }
 
     /**
@@ -384,9 +432,15 @@ class QueueManager(
         return false
     }
 
-    fun hasPrevious(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex > 0
+    // TV build: les chaînes bouclent, de la dernière à la première et inversement
+    private val loops: Boolean get() = zapKind == ZapKind.LIVE && currentQueue.size > 1
 
-    fun hasNext(): Boolean = currentQueue.isNotEmpty() && currentQueueIndex < currentQueue.lastIndex
+    fun hasPrevious(): Boolean = loops || (currentQueue.isNotEmpty() && currentQueueIndex > 0)
+
+    fun hasNext(): Boolean = loops || (currentQueue.isNotEmpty() && currentQueueIndex < currentQueue.lastIndex)
+
+    private fun bitrateForNextVideo(current: RemoteJellyfinMediaSource?): Int? =
+        if (loweredForRefusal) bitrateBeforeRefusal else current?.maxStreamingBitrate
 
     /** TV build: details of the following element of the queue, null if there is none or the server does not answer. */
     suspend fun getNextItem(): BaseItemDto? {
@@ -475,7 +529,7 @@ class QueueManager(
      * @return true if the episode is playing.
      */
     suspend fun playEpisode(episode: BaseItemDto, season: List<BaseItemDto>): Boolean {
-        val bitrate = (getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.maxStreamingBitrate
+        val bitrate = bitrateForNextVideo(getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)
         val previousQueue = currentQueue
         val previousIndex = currentQueueIndex
         // A later season chosen in the list: what was queued before it does not follow it
@@ -503,7 +557,8 @@ class QueueManager(
 
         resetPlaybackFallback()
 
-        return playQueueItem(currentQueueIndex - 1, currentMediaSource.maxStreamingBitrate)
+        val index = (currentQueueIndex - 1).mod(currentQueue.size)
+        return playQueueItem(index, bitrateForNextVideo(currentMediaSource))
     }
 
     suspend fun next(): Boolean {
@@ -513,9 +568,25 @@ class QueueManager(
         resetPlaybackFallback()
 
         return when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
-            is RemoteJellyfinMediaSource -> playQueueItem(currentQueueIndex + 1, currentMediaSource.maxStreamingBitrate)
+            is RemoteJellyfinMediaSource -> playQueueItem(
+                (currentQueueIndex + 1) % currentQueue.size,
+                bitrateForNextVideo(currentMediaSource),
+            )
             null -> false
         }
+    }
+
+    /**
+     * TV build: redemande la chaîne en direct qui s'est arrêtée.
+     *
+     * @return true si elle joue de nouveau.
+     */
+    suspend fun reloadChannel(): Boolean {
+        if (switchingItem) return true
+        if (currentQueueIndex !in currentQueue.indices) return false
+        resetPlaybackFallback()
+        val current = getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource
+        return playQueueItem(currentQueueIndex, bitrateForNextVideo(current))
     }
 
     /**
@@ -528,8 +599,9 @@ class QueueManager(
         // Updated first: observers of the new media source read hasNext()
         currentQueueIndex = index
         switchingItem = true
+        viewModel.onSwitching(true)
         val error = try {
-            waitingForServer {
+            waitingForServer(viewModel::onSwitchRetry) {
                 startRemotePlayback(
                     itemId = currentQueue[index],
                     mediaSourceId = null,
@@ -540,6 +612,7 @@ class QueueManager(
             }
         } finally {
             switchingItem = false
+            viewModel.onSwitching(false)
         }
         if (error != null) {
             currentQueueIndex = previousIndex
@@ -559,7 +632,10 @@ class QueueManager(
         val player = viewModel.playerOrNull ?: return
         when (player.playbackState) {
             Player.STATE_IDLE -> player.playerError?.let(viewModel::onPlayerError)
-            Player.STATE_ENDED -> if (viewModel.askStillWatching.value != true) viewModel.stopWatching()
+            Player.STATE_ENDED -> when {
+                isLiveChannel(getCurrentMediaSourceOrNull()?.item) -> viewModel.onChannelLost()
+                viewModel.askStillWatching.value != true -> viewModel.stopWatching()
+            }
         }
     }
 
@@ -722,6 +798,7 @@ class QueueManager(
         private const val MAX_PLAYBACK_RETRIES = 3
         private const val PLAYBACK_RETRY_RESET_MS = 30_000L
         private const val CHANNEL_SEASON_TIMEOUT_MS = 5_000L
+        private const val QUEUE_TIMEOUT_MS = 60_000L
         private const val SERVER_RETRY_DELAY_MS = 4_000L
         private const val MAX_SERVER_WAITS = 4
     }

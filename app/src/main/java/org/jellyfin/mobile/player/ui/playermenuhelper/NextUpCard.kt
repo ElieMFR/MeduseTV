@@ -84,7 +84,10 @@ class NextUpCard(
         val runTime = nextItem.runTimeTicks?.ticks ?: Duration.ZERO
         views.details.text = mediaInfoLine(nextItem.productionYear, runTime, nextItem.officialRating)
         setShown(true)
-        views.playButton.requestFocus()
+        // Pendant qu'on avance sur la barre, la sélection y reste : Droite doit continuer d'avancer
+        if (playerView.findViewById<View>(R.id.exo_progress)?.isFocused != true) {
+            views.playButton.requestFocus()
+        }
     }
 
     /** @return true if the card was shown and is now closed for this element */

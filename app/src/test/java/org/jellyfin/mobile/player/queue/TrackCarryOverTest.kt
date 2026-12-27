@@ -5,7 +5,9 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.jellyfin.mobile.player.source.RemoteJellyfinMediaSource
+import org.jellyfin.sdk.model.api.MediaSourceInfo
 import org.jellyfin.sdk.model.api.MediaStream
+import org.jellyfin.sdk.model.api.MediaStreamType
 import org.junit.jupiter.api.Test
 
 // Relevé sur la Freebox le 2026-12-12 : sous-titres français choisis, l'épisode suivant revenait en anglais
@@ -37,13 +39,16 @@ class TrackCarryOverTest {
     ): List<List<Any?>> {
         val asked = mutableListOf<List<Any?>>()
         runBlocking {
-            resolveKeepingTracks(previous, remember) { id, audio, subtitle ->
+            resolveKeepingTracks(previous, remember, { known }) { id, audio, subtitle ->
                 asked += listOf(id, audio, subtitle)
                 Result.success(next)
             }
         }
         return asked
     }
+
+    // Les pistes lues d'avance sur la fiche de la vidéo, null quand on ne les a pas
+    private var known: MediaSourceInfo? = null
 
     private val japanese = stream(1, "jpn")
     private val english = stream(2, "eng")
@@ -55,6 +60,22 @@ class TrackCarryOverTest {
         val previous = video(listOf(japanese), listOf(english, french), french)
 
         requests(previous, next) shouldBe listOf(listOf(null, null, null), listOf("source", 1, 3))
+    }
+
+    @Test
+    fun `les pistes connues d'avance, la lecture n'est demandée qu'une fois`() {
+        val previous = video(listOf(japanese), listOf(english, french), french)
+        val tracks = listOf(
+            MediaStreamType.AUDIO to japanese,
+            MediaStreamType.SUBTITLE to english,
+            MediaStreamType.SUBTITLE to french,
+        ).map { (kind, stream) -> stream.also { every { it.type } returns kind } }
+        known = mockk {
+            every { id } returns "source"
+            every { mediaStreams } returns tracks
+        }
+
+        requests(previous, next) shouldBe listOf(listOf("source", 1, 3))
     }
 
     @Test

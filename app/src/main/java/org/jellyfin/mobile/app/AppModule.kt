@@ -64,7 +64,7 @@ val applicationModule = module {
     single { WebappFunctionChannel() }
 
     // Bridge interfaces
-    single { NativePlayer(get(), get(), get(named(PLAYER_EVENT_CHANNEL))) }
+    single { NativePlayer(get(), get(named(PLAYER_EVENT_CHANNEL))) }
     single { MediaSegments(get()) }
 
     // ViewModels

@@ -3,25 +3,19 @@ package org.jellyfin.mobile.bridge
 import android.webkit.JavascriptInterface
 import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.json.Json
-import org.jellyfin.mobile.app.AppPreferences
 import org.jellyfin.mobile.events.ActivityEvent
 import org.jellyfin.mobile.events.ActivityEventHandler
 import org.jellyfin.mobile.player.interaction.PlayOptions
 import org.jellyfin.mobile.player.interaction.PlayerEvent
 import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
-import org.jellyfin.mobile.settings.VideoPlayerType
 import org.jellyfin.sdk.model.extensions.ticks
 import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("unused")
 class NativePlayer(
-    private val appPreferences: AppPreferences,
     private val activityEventHandler: ActivityEventHandler,
     private val playerEventChannel: Channel<PlayerEvent>,
 ) {
-
-    @JavascriptInterface
-    fun isEnabled() = appPreferences.videoPlayerType == VideoPlayerType.EXO_PLAYER
 
     @JavascriptInterface
     fun loadPlayer(playOptionsRaw: String, preferencesRaw: String) {

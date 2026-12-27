@@ -14,7 +14,10 @@ import org.junit.jupiter.api.Test
 
 /** La fenêtre de mise à jour ne s'empile pas sur elle-même. */
 class OneUpdateDialogTest {
-    private val activity = mockk<AppCompatActivity> { every { isFinishing } returns false }
+    private val activity = mockk<AppCompatActivity> {
+        every { isFinishing } returns false
+        every { supportFragmentManager.findFragmentById(any()) } returns null
+    }
     private val release = TvUpdateChecker.Release("9.0.0", 9_000_000, "https://exemple.invalid/app.apk", 1, "")
 
     @BeforeEach

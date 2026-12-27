@@ -46,6 +46,27 @@ abstract class JellyfinWebViewClient(
 
     abstract fun onErrorReceived()
 
+    /** Une page secondaire du serveur (ex. la recherche XFusion) n'a pas répondu : la précédente est revenue */
+    abstract fun onSecondaryPageFailed()
+
+    // On revient en arrière une fois la page d'erreur posée (onPageFinished), pas avant
+    private var secondaryPageFailed = false
+
+    private fun onMainFrameError(url: Uri) {
+        if (isSecondaryPage(url.path, serverUri.path)) secondaryPageFailed = true else onErrorReceived()
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        if (!secondaryPageFailed) return
+        secondaryPageFailed = false
+        if (view.canGoBack()) {
+            view.goBack()
+            onSecondaryPageFailed()
+        } else {
+            onErrorReceived()
+        }
+    }
+
     /** TV build: le processus de rendu de la WebView a été tué (mémoire) ou a planté ; la vue doit être recréée */
     abstract fun onRenderProcessGone()
 
@@ -116,7 +137,7 @@ abstract class JellyfinWebViewClient(
         // Ni le corps de la réponse ni l'adresse complète (jeton, paramètres) ne vont dans les journaux
         Timber.e("Received WebView HTTP %d error at %s", errorResponse.statusCode, request.url.path)
 
-        if (request.isForMainFrame) onErrorReceived()
+        if (request.isForMainFrame) onMainFrameError(request.url)
     }
 
     override fun onReceivedError(
@@ -135,7 +156,7 @@ abstract class JellyfinWebViewClient(
         Timber.e("Received WebView error %d at %s: %s", errorCode, request.url.path, description)
 
         // Abort on some specific error codes or when the request url matches the server url
-        if (request.isForMainFrame) onErrorReceived()
+        if (request.isForMainFrame) onMainFrameError(request.url)
     }
 
     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
@@ -143,4 +164,10 @@ abstract class JellyfinWebViewClient(
         Timber.e("Received SSL error %d at %s", error.primaryError, error.url?.toUri()?.path)
         handler.cancel()
     }
+}
+
+/** Une page du serveur hors du client web (ni sa racine, ni /web/) */
+internal fun isSecondaryPage(path: String?, serverPath: String?): Boolean {
+    val page = path.orEmpty().trimEnd('/').removeSuffix("/index.html")
+    return page != serverPath.orEmpty().trimEnd('/') && !page.endsWith("/web")
 }

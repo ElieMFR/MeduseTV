@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="external_player_mpvkt">Leitor mpvKt</string>
-    <string name="external_player_mpvkt_description">Um leitor multimédia baseado no mpv-android, com o objetivo de fornecer uma interface de utilizador mais agradável do que a original.</string>
     <string name="button_use_different_server">Use um servidor diferente</string>
     <string name="available_servers_title">Servidores disponíveis</string>
     <string name="toast_reopen_after_change">Por favor, reabra o aplicativo após as alterações serem feitas</string>
@@ -18,12 +16,9 @@
     </plurals>
     <string name="connection_error_unsupported_version_or_product">Versão ou produto não suportado</string>
     <string name="connection_error_unable_to_reach_sever">Não é possível acessar o servidor</string>
-    <string name="external_player_unknown_error">Erro desconhecido no reprodutor externo. Rastreamento de reprodução desativado.</string>
     <string name="notification_action_play">Reproduzir</string>
     <string name="menu_item_auto">Automático</string>
     <string name="player_error_unsupported_content">A mídia não pode ser reproduzida neste dispositivo</string>
-    <string name="external_player_not_supported_yet">Rastreamento de reprodução ainda não suportado no reprodutor externo selecionado. Contate os desenvolvedores para tentar adicionar suporte.</string>
-    <string name="external_player_invalid_player">Nenhum reprodutor externo válido selecionado. Rastreamento de reprodução desativado.</string>
     <string name="notification_action_previous">Anterior</string>
     <string name="notification_action_rewind">Voltar</string>
     <string name="notification_action_pause">Pausar</string>

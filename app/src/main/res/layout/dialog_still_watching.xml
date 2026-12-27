@@ -8,7 +8,9 @@
     android:orientation="vertical"
     android:padding="@dimen/player_next_up_padding">
 
+    <!-- Sert aussi à la chaîne qui ne répond plus, avec d'autres textes -->
     <TextView
+        android:id="@+id/still_watching_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/still_watching_title"

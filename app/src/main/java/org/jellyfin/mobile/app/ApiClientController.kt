@@ -25,7 +25,10 @@ class ApiClientController(
      */
     suspend fun setupServer(hostname: String) {
         appPreferences.currentServerId = withContext(Dispatchers.IO) {
-            serverDao.getServerByHostname(hostname)?.id ?: serverDao.insert(hostname)
+            val id = serverDao.getServerByHostname(hostname)?.id ?: serverDao.insert(hostname)
+            // Liste des serveurs : le dernier utilisé en premier
+            serverDao.setLastUsed(id, System.currentTimeMillis())
+            id
         }
         // Une autre adresse : le jeton de l'ancien serveur ne doit pas y être envoyé
         val accessToken = apiClient.accessToken.takeIf { apiClient.baseUrl == hostname }
@@ -48,10 +51,9 @@ class ApiClientController(
         return server
     }
 
+    // Le serveur en cours reste dans la liste : choisir un autre remplace l'adresse du champ
     suspend fun loadPreviouslyUsedServers(): List<ServerEntity> = withContext(Dispatchers.IO) {
-        serverDao.getAllServers().filterNot { server ->
-            server.id == appPreferences.currentServerId
-        }
+        serverDao.getAllServers()
     }
 
     private fun configureApiClientServer(server: ServerEntity?) {
