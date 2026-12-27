@@ -211,6 +211,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
     // TV build: null hors d'un groupe SyncPlay, rien ne change alors
     private var syncPlay: SyncPlayBridge? = null
 
+    /** TV build: this playback follows a SyncPlay group. */
+    val isInGroup: Boolean get() = syncPlay != null
+
     /** TV build: le lecteur vu par les commandes de l'utilisateur ; en groupe, elles passent par la page. */
     val userPlayer: Player? get() = playerOrNull?.let { player -> syncPlay?.wrap(player) ?: player }
 

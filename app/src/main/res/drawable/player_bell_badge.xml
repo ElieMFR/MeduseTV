@@ -1,0 +1,6 @@
+<!-- TV build: même rouge que la pastille de la cloche NotifySync sur le web -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#E50914" />
+    <corners android:radius="8dp" />
+</shape>

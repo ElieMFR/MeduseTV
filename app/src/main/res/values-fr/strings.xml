@@ -116,4 +116,5 @@
     <string name="player_channel_leave">Quitter</string>
     <string name="player_seek_pill_forward_live">+ %1$d s ››</string>
     <string name="player_seek_pill_back_live">‹‹ − %1$d s</string>
+    <string name="player_group_description">Visionnage à plusieurs</string>
 </resources>

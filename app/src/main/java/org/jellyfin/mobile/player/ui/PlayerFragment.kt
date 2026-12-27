@@ -256,6 +256,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         liveBadge = playerControlsBinding.liveBadge
         bell = PlayerBell(
             playerControlsBinding.notificationsBell,
+            playerControlsBinding.notificationsBadge,
             viewLifecycleOwner.lifecycleScope,
             viewModel::loadUnseenNotifications,
         ).also { it.refresh(SystemClock.elapsedRealtime()) }
@@ -271,7 +272,10 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             PlayerView.ControllerVisibilityListener { visibility ->
                 playerMenus?.onControlsVisibilityChanged(visibility == View.VISIBLE)
                 placeOverlays(visibility == View.VISIBLE)
-                if (visibility == View.VISIBLE) bell?.refresh(SystemClock.elapsedRealtime())
+                if (visibility == View.VISIBLE) {
+                    bell?.refresh(SystemClock.elapsedRealtime())
+                    playerControlsBinding.groupIndicator.isVisible = viewModel.isInGroup
+                }
             },
         )
 

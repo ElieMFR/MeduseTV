@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.player.ui
 
+import android.view.View
 import android.widget.TextView
 import androidx.core.view.isVisible
 import kotlinx.coroutines.CoroutineScope
@@ -141,7 +142,8 @@ suspend fun ApiClient.unseenNotifications(): Int? = try {
 
 /** TV build: cloche à côté du titre, affichée avec lui, jamais sélectionnable. */
 class PlayerBell(
-    private val view: TextView,
+    private val view: View,
+    private val badge: TextView,
     private val scope: CoroutineScope,
     private val load: suspend () -> Int?,
 ) {
@@ -158,7 +160,8 @@ class PlayerBell(
         val text = bellText(count)
         view.isVisible = text != null
         if (count == null || text == null) return
-        view.text = text
+        badge.text = text
+        badge.isVisible = text.isNotEmpty()
         view.contentDescription = view.resources.getQuantityString(R.plurals.player_bell_description, count, count)
     }
 }
