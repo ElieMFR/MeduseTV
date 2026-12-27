@@ -310,6 +310,7 @@
                     android:text="@string/next_up_play"
                     android:textAllCaps="false"
                     android:textColor="@color/skip_media_segment_content"
+                    android:textStyle="bold"
                     android:textSize="18sp"
                     android:visibility="gone"
                     tools:visibility="visible" />
@@ -329,6 +330,7 @@
                     android:text="@string/next_up_hide"
                     android:textAllCaps="false"
                     android:textColor="@color/skip_media_segment_content"
+                    android:textStyle="bold"
                     android:textSize="18sp"
                     android:visibility="gone"
                     tools:visibility="visible" />

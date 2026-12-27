@@ -34,6 +34,7 @@
             android:text="@string/still_watching_continue"
             android:textAllCaps="false"
             android:textColor="@color/skip_media_segment_content"
+            android:textStyle="bold"
             android:textSize="18sp" />
 
         <Button
@@ -47,6 +48,7 @@
             android:text="@string/still_watching_stop"
             android:textAllCaps="false"
             android:textColor="@color/skip_media_segment_content"
+            android:textStyle="bold"
             android:textSize="18sp" />
     </LinearLayout>
 </LinearLayout>

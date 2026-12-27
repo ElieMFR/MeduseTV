@@ -266,13 +266,13 @@ class QueueManager(
     /**
      * Reinitialize current media source without changing settings
      */
-    fun tryRestartPlayback() {
+    fun tryRestartPlayback(playWhenReady: Boolean = true) {
         with(getCurrentMediaSourceOrNull()) {
             when (this) {
                 is RemoteJellyfinMediaSource -> prepareStreams(this)
                 null -> return
             }.let {
-                viewModel.load(this, it, playWhenReady = true)
+                viewModel.load(this, it, playWhenReady)
             }
         }
     }

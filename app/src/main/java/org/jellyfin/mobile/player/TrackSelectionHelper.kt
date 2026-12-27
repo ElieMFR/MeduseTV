@@ -35,7 +35,7 @@ class TrackSelectionHelper(
      */
     suspend fun selectAudioTrack(mediaStreamIndex: Int): Boolean {
         val mediaSource = mediaSourceOrNull ?: return false
-        val selectedMediaStream = mediaSource.mediaStreams[mediaStreamIndex]
+        val selectedMediaStream = mediaSource.mediaStreams.getOrNull(mediaStreamIndex) ?: return false
         require(selectedMediaStream.type == MediaStreamType.AUDIO)
 
         // For transcoding and external streams, we need to restart playback
@@ -77,8 +77,8 @@ class TrackSelectionHelper(
         val sortedTrackGroups = player.currentTracks.groups.sortedBy { group ->
             val formatId = group.mediaTrackGroup.getFormat(0).id
 
-            // Sort by format ID, but pad number string with zeroes to ensure proper sorting
-            formatId?.toIntOrNull()?.let { id -> "%05d".format(id) } ?: formatId
+            // Sort by format ID, but pad every number with zeroes: merged sources prefix their IDs ("0:2", "0:10")
+            formatId?.replace(NUMBER) { number -> number.value.padStart(ID_NUMBER_WIDTH, '0') }
         }
         val audioGroup = sortedTrackGroups.getOrNull(embeddedStreamIndex) ?: return false
 
@@ -184,5 +184,10 @@ class TrackSelectionHelper(
         selectSubtitleTrack(newSubtitleIndex)
         // Media source may have changed by now
         return mediaSourceOrNull?.selectedSubtitleStream != null
+    }
+
+    private companion object {
+        private val NUMBER = Regex("\\d+")
+        private const val ID_NUMBER_WIDTH = 5
     }
 }

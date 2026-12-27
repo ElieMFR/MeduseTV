@@ -502,15 +502,21 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         _decoderType.postValue(type)
         analyticsCollector.release()
         val playedTime = (playerOrNull?.currentPosition ?: 0L).milliseconds
-        // Stop and release the player without ending playback
-        playerOrNull?.run {
-            removeListener(this@PlayerViewModel)
-            release()
+        val oldPlayer = playerOrNull
+        val recreate = {
+            // Stop and release the player without ending playback
+            oldPlayer?.run {
+                removeListener(this@PlayerViewModel)
+                release()
+            }
+            analyticsCollector = buildAnalyticsCollector()
+            setupPlayer()
+            playerOrNull
         }
-        analyticsCollector = buildAnalyticsCollector()
-        setupPlayer()
-        queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
-        queueManager.tryRestartPlayback()
+        recreatePlayer(oldPlayer, recreate) { playWhenReady ->
+            queueManager.getCurrentMediaSourceOrNull()?.startTime = playedTime
+            queueManager.tryRestartPlayback(playWhenReady)
+        }
     }
 
     private suspend fun Player.reportPlaybackStart(mediaSource: RemoteJellyfinMediaSource) {

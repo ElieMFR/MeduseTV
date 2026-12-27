@@ -78,7 +78,10 @@ sealed class JellyfinMediaSource(
                     // In the latter case, subtitles are extracted from the source file by the server.
                     if (mediaStream.deliveryMethod == SubtitleDeliveryMethod.EXTERNAL) {
                         val deliveryUrl = mediaStream.deliveryUrl
-                        val mimeType = CodecHelpers.getSubtitleMimeType(mediaStream.codec)
+                        // TV build: the delivered format may differ from the source codec (mov_text comes as SRT)
+                        val extension = deliveryUrl?.substringBefore('?')?.substringAfterLast('.', "")?.lowercase()
+                        val mimeType = CodecHelpers.getSubtitleMimeType(extension)
+                            ?: CodecHelpers.getSubtitleMimeType(mediaStream.codec)
                         if (deliveryUrl != null && mimeType != null) {
                             externalSubtitles += ExternalSubtitleStream(
                                 index = mediaStream.index,
@@ -110,7 +113,7 @@ sealed class JellyfinMediaSource(
      */
     fun selectAudioStream(stream: MediaStream): Boolean {
         require(stream.type == MediaStreamType.AUDIO)
-        if (mediaStreams[stream.index] !== stream) {
+        if (mediaStreams.getOrNull(stream.index) !== stream) {
             return false
         }
 
@@ -131,7 +134,7 @@ sealed class JellyfinMediaSource(
         }
 
         require(stream.type == MediaStreamType.SUBTITLE)
-        if (mediaStreams[stream.index] !== stream) {
+        if (mediaStreams.getOrNull(stream.index) !== stream) {
             return false
         }
 
