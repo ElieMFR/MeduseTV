@@ -47,6 +47,7 @@ import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.queue.ZapKind
 import org.jellyfin.mobile.player.queue.channelLabel
 import org.jellyfin.mobile.player.queue.episodeLabel
+import org.jellyfin.mobile.webapp.TvPlugins
 import org.jellyfin.mobile.player.queue.isChannelEpisode
 import org.jellyfin.mobile.player.queue.seasonTitle
 import org.jellyfin.mobile.player.queue.zapKind
@@ -286,6 +287,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     /** TV build: OK sur la cloche ouvre les nouveautés, une ligne choisie quitte le lecteur pour la fiche. */
     private fun setUpBell() {
+        // NotifySync désactivé sur cette télé : la cloche reste masquée
+        if (!TvPlugins.isEnabled(requireContext(), "NotifySync")) return
         bell = PlayerBell(
             playerControlsBinding.notificationsBell,
             playerControlsBinding.notificationsBadge,

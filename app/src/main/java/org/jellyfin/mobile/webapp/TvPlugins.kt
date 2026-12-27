@@ -38,6 +38,9 @@ object TvPlugins {
 
     fun enabledKey(plugin: String) = PREF_ENABLED_PREFIX + plugin
 
+    /** Pour ce que l'appli affiche elle-même d'un plugin (la cloche du lecteur), qu'aucun script bloqué ne couvre. */
+    fun isEnabled(context: Context, plugin: String) = prefs(context).getBoolean(enabledKey(plugin), true)
+
     fun label(context: Context, plugin: String) =
         LABELS[plugin]?.let(context::getString) ?: NAMES[plugin] ?: plugin
 
