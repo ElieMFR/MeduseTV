@@ -61,6 +61,7 @@ import org.jellyfin.mobile.player.ui.DisplayPreferences
 import org.jellyfin.mobile.player.ui.PlayState
 import org.jellyfin.mobile.player.ui.isLiveChannel
 import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
+import org.jellyfin.mobile.player.ui.unseenNotifications
 import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.mobile.utils.Constants.SUPPORTED_VIDEO_PLAYER_PLAYBACK_ACTIONS
 import org.jellyfin.mobile.utils.applyDefaultAudioAttributes
@@ -755,6 +756,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application),
         Timber.w(e, "Failed to load the current programme of channel $channelId")
         null
     }
+
+    /** TV build: the number on the NotifySync bell, null without the plugin or on error. */
+    suspend fun loadUnseenNotifications(): Int? = apiClient.unseenNotifications()
 
     fun rewind() {
         playerOrNull?.seekToOffset(displayPreferences.skipBackLength.unaryMinus())

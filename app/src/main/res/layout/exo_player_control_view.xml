@@ -49,6 +49,24 @@
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
+
+        <!-- TV build: nouveautés NotifySync, en haut à droite, jamais sélectionnable -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/notifications_bell"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginStart="@dimen/player_text_spacing"
+            android:drawablePadding="6dp"
+            android:focusable="false"
+            android:gravity="center_vertical"
+            android:textColor="@android:color/white"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_notifications_white_24dp"
+            tools:text="3"
+            tools:visibility="visible" />
     </androidx.appcompat.widget.Toolbar>
 
     <!-- TV build: rangée des boutons au-dessus de la barre, ordre de sélection explicite -->

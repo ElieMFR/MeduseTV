@@ -80,6 +80,11 @@
     <string name="next_up_hide">Cacher</string>
     <string name="player_ends_at">Se termine à %s</string>
     <string name="player_live_badge">EN DIRECT</string>
+    <plurals name="player_bell_description">
+        <item quantity="one">%d nouveauté non vue</item>
+        <item quantity="many">%d de nouveautés non vues</item>
+        <item quantity="other">%d nouveautés non vues</item>
+    </plurals>
     <string name="player_season">Saison %1$d</string>
     <string name="player_episode_numbering">Saison %1$d, épisode %2$s</string>
     <string name="player_subtitle_forced">forcés</string>

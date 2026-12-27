@@ -85,6 +85,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     private val toolbar: Toolbar get() = playerControlsBinding.toolbar
     private var playerMenus: PlayerMenus? = null
     private var seekPill: SeekPill? = null
+    private var bell: PlayerBell? = null
     private var liveBadge: View? = null
     private val liveProgram = LiveProgram()
     private var liveProgramJob: Job? = null
@@ -252,6 +253,11 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerMenus = PlayerMenus(this, playerBinding, playerControlsBinding)
         seekPill = SeekPill(playerBinding.seekPill)
         liveBadge = playerControlsBinding.liveBadge
+        bell = PlayerBell(
+            playerControlsBinding.notificationsBell,
+            viewLifecycleOwner.lifecycleScope,
+            viewModel::loadUnseenNotifications,
+        ).also { it.refresh(SystemClock.elapsedRealtime()) }
 
         // Set controller timeout
         suppressControllerAutoHide(false)
@@ -264,6 +270,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
             PlayerView.ControllerVisibilityListener { visibility ->
                 playerMenus?.onControlsVisibilityChanged(visibility == View.VISIBLE)
                 placeOverlays(visibility == View.VISIBLE)
+                if (visibility == View.VISIBLE) bell?.refresh(SystemClock.elapsedRealtime())
             },
         )
 
@@ -700,6 +707,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         liveProgramJob?.cancel()
         seekPill?.hide()
         seekPill = null
+        bell = null
         liveBadge = null
         playerMenus?.dismissMenu()
 
