@@ -36,7 +36,8 @@
     <dimen name="player_next_up_compact_buttons_margin">4dp</dimen>
     <dimen name="exo_chapter_marking_width">3dp</dimen>
     <dimen name="exo_chapter_marking_height">12dp</dimen>
-    <dimen name="trickplay_thumbnail_height">160dp</dimen>
+    <!-- La taille réelle des vignettes du serveur (320 x 180 px) : agrandies, elles se pixelisent -->
+    <dimen name="trickplay_thumbnail_height">90dp</dimen>
 
     <!-- TV build: menus du lecteur intégré -->
     <dimen name="player_bubble_width">300dp</dimen>

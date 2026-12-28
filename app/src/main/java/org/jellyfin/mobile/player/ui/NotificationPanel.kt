@@ -166,7 +166,8 @@ internal class NotificationPanel(
 
     private fun showTabs(tabs: LinearLayout, shown: NotificationView) {
         tabs.removeAllViews()
-        // « Tout » seul n'est pas un choix
+        // « Tout » seul n'est pas un choix : pas de bande vide à sa place
+        (tabs.parent as View).isVisible = shown.filters.size > 1
         if (shown.filters.size < 2) return
         shown.filters.forEach { name ->
             val tab = inflate(R.layout.player_notification_tab, tabs) as TextView
@@ -245,8 +246,12 @@ internal class NotificationPanel(
                 else -> false
             }
         }
+        // Hors de sa carte la croix n'est pas atteignable : depuis un onglet, la droite tombait sur elle
+        cross.isFocusable = false
         val reveal = View.OnFocusChangeListener { _, _ ->
-            cross.alpha = if (card.isFocused || cross.isFocused) 1f else 0f
+            val active = card.isFocused || cross.isFocused
+            cross.isFocusable = active
+            cross.alpha = if (active) 1f else 0f
         }
         card.onFocusChangeListener = reveal
         cross.onFocusChangeListener = reveal

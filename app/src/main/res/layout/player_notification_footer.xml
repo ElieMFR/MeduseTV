@@ -7,5 +7,5 @@
     android:foreground="@drawable/player_notification_frame"
     android:gravity="center"
     android:padding="7.5dp"
-    android:textColor="#FF888888"
+    android:textColor="@color/player_notification_footer_text"
     android:textSize="8.25sp" />
