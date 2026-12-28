@@ -28,17 +28,16 @@
     <string name="tv_update_pref_title">Rechercher des mises à jour</string>
     <string name="tv_update_pref_summary">Version installée : %1$s</string>
     <string name="tv_plugins_category">Plugins sur cette TV</string>
-    <string name="tv_plugins_summary_on">Activé</string>
-    <string name="tv_plugins_summary_off">Désactivé sur cette TV (pas chargé)</string>
     <string name="tv_developer_category">Développeur</string>
-    <string name="tv_webview_debugging_title">Débogage de l\'interface (ADB)</string>
-    <string name="tv_webview_debugging_summary">Permet d\'inspecter la page depuis un PC par ADB. Donne accès à la session : à laisser désactivé.</string>
-    <string name="tv_plugin_label_jellyfin_enhanced">Jellyfin Enhanced (Seerr, écran de pause, raccourcis…)</string>
-    <string name="tv_plugin_label_editors_choice">Editor\'s Choice (bannière d\'accueil)</string>
-    <string name="tv_plugin_label_notifysync">NotifySync (cloche de notifications)</string>
-    <string name="tv_plugin_label_in_player_preview">Aperçu des épisodes dans le lecteur</string>
-    <string name="tv_plugin_label_xfusion">XFusion (recherche, épisodes, favoris)</string>
-    <string name="tv_plugin_label_javascript_injector">JavaScript Injector (scripts personnalisés)</string>
-    <string name="tv_plugin_label_intro_skipper">Intro Skipper (bouton Passer)</string>
+    <string name="tv_webview_debugging_title">Laisser un PC inspecter l\'appli</string>
+    <string name="tv_webview_debugging_summary">Réservé aux développeurs, donne accès à votre compte</string>
+    <string name="tv_app_category">Application</string>
+    <string name="tv_plugin_desc_jellyfin_enhanced">Raccourcis et demandes</string>
+    <string name="tv_plugin_desc_editors_choice">Bannière d\'accueil</string>
+    <string name="tv_plugin_desc_media_carousel">Rangées automatiques</string>
+    <string name="tv_plugin_desc_notifysync">Centre de notifications</string>
+    <string name="tv_plugin_desc_xfusion">TV</string>
+    <string name="tv_plugin_desc_javascript_injector">Scripts ajoutés</string>
+    <string name="tv_plugin_desc_intro_skipper">Passe les génériques</string>
 </resources>
 

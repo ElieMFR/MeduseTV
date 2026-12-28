@@ -86,19 +86,19 @@
 
     <string name="activity_name_settings">Méduse TV settings</string>
     <string name="pref_category_video_player">Video player</string>
-    <string name="pref_exoplayer_direct_play_ass">Allow SSA/ASS subtitles in direct play</string>
-    <string name="pref_exoplayer_direct_play_ass_summary">Prevent transcoding and show subtitles with basic styling only. Advanced subtitle styling will not be available if enabled.</string>
-    <string name="pref_exoplayer_network_buffer">Playback buffer size</string>
-    <string name="network_buffer_auto">Auto</string>
-    <string name="network_buffer_auto_description">Default buffer, suitable for most playback scenarios</string>
-    <string name="network_buffer_large">Large</string>
-    <string name="network_buffer_large_description">Larger buffer, may help on moderate or variable connections</string>
-    <string name="network_buffer_extra_large">Extra large</string>
-    <string name="network_buffer_extra_large_description">Maximum buffer, intended for slow or satellite connections</string>
+    <string name="pref_exoplayer_direct_play_ass">Simplified subtitles</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">The video is not converted, but effects are lost.</string>
+    <string name="pref_exoplayer_network_buffer">Video loaded in advance</string>
+    <string name="network_buffer_auto">Normal</string>
+    <string name="network_buffer_auto_description">Suits most videos</string>
+    <string name="network_buffer_large">Up to 2 minutes</string>
+    <string name="network_buffer_large_description">If playback stops now and then</string>
+    <string name="network_buffer_extra_large">Up to 4 minutes</string>
+    <string name="network_buffer_extra_large_description">For a slow or satellite connection</string>
 
 
-    <string name="pref_subtitle_style">Customize subtitle style</string>
-    <string name="pref_subtitle_style_summary">You can change the subtitle style in the Android settings</string>
+    <string name="pref_subtitle_style">Subtitle appearance</string>
+    <string name="pref_subtitle_style_summary">Size and color, in the TV settings</string>
 
     <string name="special_episode">Special</string>
     <string name="player_episodes">Episodes</string>

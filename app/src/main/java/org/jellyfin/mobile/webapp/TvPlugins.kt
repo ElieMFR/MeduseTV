@@ -22,18 +22,28 @@ object TvPlugins {
     private val CDN_PLUGINS = mapOf("cdn.jsdelivr.net/gh/intro-skipper/" to "IntroSkipper")
     // « videos » : le lecteur web demande les sous-titres sous la forme /Videos/.../Stream.js
     private val NOT_PLUGINS = setOf("web", "native", "videos")
+    // Plugins du lecteur web, que l'appli remplace par le sien : les couper ne changerait rien à l'écran
+    private val WEB_PLAYER_ONLY = setOf("InPlayerPreview")
     private val SCRIPT_NAMES = setOf("script", "clientscript")
 
-    // Noms propres, sans description à traduire
-    private val NAMES = mapOf("MediaCarousel" to "Media Carousel", "JellyTweaks" to "JellyTweaks")
-    private val LABELS = mapOf(
-        "JellyfinEnhanced" to R.string.tv_plugin_label_jellyfin_enhanced,
-        "EditorsChoice" to R.string.tv_plugin_label_editors_choice,
-        "NotifySync" to R.string.tv_plugin_label_notifysync,
-        "InPlayerPreview" to R.string.tv_plugin_label_in_player_preview,
-        "XFusion" to R.string.tv_plugin_label_xfusion,
-        "JavaScriptInjector" to R.string.tv_plugin_label_javascript_injector,
-        "IntroSkipper" to R.string.tv_plugin_label_intro_skipper,
+    // Noms propres, ceux des projets : rien à traduire
+    private val NAMES = mapOf(
+        "JellyfinEnhanced" to "Jellyfin Enhanced",
+        "EditorsChoice" to "Editor's Choice",
+        "MediaCarousel" to "Media Carousel",
+        "JavaScriptInjector" to "JavaScript Injector",
+        "IntroSkipper" to "Intro Skipper",
+    )
+
+    // Quelques mots sous le nom, d'après la présentation de chaque projet
+    private val DESCRIPTIONS = mapOf(
+        "JellyfinEnhanced" to R.string.tv_plugin_desc_jellyfin_enhanced,
+        "EditorsChoice" to R.string.tv_plugin_desc_editors_choice,
+        "MediaCarousel" to R.string.tv_plugin_desc_media_carousel,
+        "NotifySync" to R.string.tv_plugin_desc_notifysync,
+        "XFusion" to R.string.tv_plugin_desc_xfusion,
+        "JavaScriptInjector" to R.string.tv_plugin_desc_javascript_injector,
+        "IntroSkipper" to R.string.tv_plugin_desc_intro_skipper,
     )
 
     fun enabledKey(plugin: String) = PREF_ENABLED_PREFIX + plugin
@@ -41,14 +51,16 @@ object TvPlugins {
     /** Pour ce que l'appli affiche elle-même d'un plugin (la cloche du lecteur), qu'aucun script bloqué ne couvre. */
     fun isEnabled(context: Context, plugin: String) = prefs(context).getBoolean(enabledKey(plugin), true)
 
-    fun label(context: Context, plugin: String) =
-        LABELS[plugin]?.let(context::getString) ?: NAMES[plugin] ?: plugin
+    fun label(plugin: String) = NAMES[plugin] ?: plugin
+
+    /** Null pour un plugin inconnu : son nom reste seul. */
+    fun description(context: Context, plugin: String) = DESCRIPTIONS[plugin]?.let(context::getString)
 
     fun seen(context: Context): List<String> =
         prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty()
             // Une version précédente a pu retenir un nom qui n'est pas un plugin
-            .filterNot { it.lowercase(Locale.ROOT) in NOT_PLUGINS }
-            .sortedBy { label(context, it).lowercase(Locale.ROOT) }
+            .filterNot { it.lowercase(Locale.ROOT) in NOT_PLUGINS || it in WEB_PLAYER_ONLY }
+            .sortedBy { label(it).lowercase(Locale.ROOT) }
 
     /** @return une réponse vide si [url] appartient à un plugin désactivé sur cette TV, null sinon */
     fun intercept(context: Context, server: Uri, url: Uri): WebResourceResponse? {

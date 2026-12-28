@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView
 import de.Maxr1998.modernpreferences.Preference
 import de.Maxr1998.modernpreferences.PreferencesAdapter
 import de.Maxr1998.modernpreferences.helpers.categoryHeader
-import de.Maxr1998.modernpreferences.helpers.checkBox
 import de.Maxr1998.modernpreferences.helpers.defaultOnCheckedChange
 import de.Maxr1998.modernpreferences.helpers.defaultOnClick
 import de.Maxr1998.modernpreferences.helpers.defaultOnSelectionChange
@@ -24,6 +23,7 @@ import de.Maxr1998.modernpreferences.helpers.onClick
 import de.Maxr1998.modernpreferences.helpers.pref
 import de.Maxr1998.modernpreferences.helpers.screen
 import de.Maxr1998.modernpreferences.helpers.singleChoice
+import de.Maxr1998.modernpreferences.helpers.switch
 import de.Maxr1998.modernpreferences.preferences.choice.SelectionItem
 import org.jellyfin.mobile.BuildConfig
 import org.jellyfin.mobile.R
@@ -106,35 +106,10 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     @Suppress("LongMethod")
     private fun buildSettingsScreen() = screen(requireContext()) {
         collapseIcon = true
-        // TV build: manual update check (also done automatically at startup)
-        pref(PREF_TV_UPDATE) {
-            titleRes = R.string.tv_update_pref_title
-            summary = getString(R.string.tv_update_pref_summary, BuildConfig.VERSION_NAME)
-            onClick {
-                TvUpdateChecker(requireMainActivity()).check(userInitiated = true)
-                false
-            }
-        }
-        // TV build: server plugins can be turned off on this TV (lighter on slow TVs)
-        val plugins = TvPlugins.seen(requireContext())
-        if (plugins.isNotEmpty()) {
-            categoryHeader(PREF_CATEGORY_TV_PLUGINS) {
-                titleRes = R.string.tv_plugins_category
-            }
-            for (plugin in plugins) {
-                checkBox(TvPlugins.enabledKey(plugin)) {
-                    title = TvPlugins.label(requireContext(), plugin)
-                    summaryRes = R.string.tv_plugins_summary_off
-                    summaryOnRes = R.string.tv_plugins_summary_on
-                    defaultValue = true
-                    defaultOnCheckedChange { pluginsChanged = true }
-                }
-            }
-        }
         categoryHeader(PREF_CATEGORY_VIDEO_PLAYER) {
             titleRes = R.string.pref_category_video_player
         }
-        checkBox(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
+        switch(Constants.PREF_EXOPLAYER_DIRECT_PLAY_ASS) {
             titleRes = R.string.pref_exoplayer_direct_play_ass
             summaryRes = R.string.pref_exoplayer_direct_play_ass_summary
             defaultValue = true
@@ -170,11 +145,38 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
                 }
             }
         }
+        // TV build: server plugins can be turned off on this TV (lighter on slow TVs)
+        val plugins = TvPlugins.seen(requireContext())
+        if (plugins.isNotEmpty()) {
+            categoryHeader(PREF_CATEGORY_TV_PLUGINS) {
+                titleRes = R.string.tv_plugins_category
+            }
+            for (plugin in plugins) {
+                switch(TvPlugins.enabledKey(plugin)) {
+                    title = TvPlugins.label(plugin)
+                    summary = TvPlugins.description(requireContext(), plugin)
+                    defaultValue = true
+                    defaultOnCheckedChange { pluginsChanged = true }
+                }
+            }
+        }
+        categoryHeader(PREF_CATEGORY_TV_APP) {
+            titleRes = R.string.tv_app_category
+        }
+        // TV build: manual update check (also done automatically at startup)
+        pref(PREF_TV_UPDATE) {
+            titleRes = R.string.tv_update_pref_title
+            summary = getString(R.string.tv_update_pref_summary, BuildConfig.VERSION_NAME)
+            onClick {
+                TvUpdateChecker(requireMainActivity()).check(userInitiated = true)
+                false
+            }
+        }
         // TV build: inspect the web client over ADB (Chrome DevTools); it can read the session, so off by default
         categoryHeader(PREF_CATEGORY_TV_DEVELOPER) {
             titleRes = R.string.tv_developer_category
         }
-        checkBox(Constants.PREF_TV_WEBVIEW_DEBUGGING) {
+        switch(Constants.PREF_TV_WEBVIEW_DEBUGGING) {
             titleRes = R.string.tv_webview_debugging_title
             summaryRes = R.string.tv_webview_debugging_summary
             defaultOnCheckedChange { checked -> WebView.setWebContentsDebuggingEnabled(checked) }
@@ -184,6 +186,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
     companion object {
         const val PREF_CATEGORY_VIDEO_PLAYER = "pref_category_video"
         const val PREF_TV_UPDATE = "pref_tv_update"
+        const val PREF_CATEGORY_TV_APP = "pref_category_tv_app"
         const val PREF_CATEGORY_TV_PLUGINS = "pref_category_tv_plugins"
         const val PREF_CATEGORY_TV_DEVELOPER = "pref_category_tv_developer"
     }

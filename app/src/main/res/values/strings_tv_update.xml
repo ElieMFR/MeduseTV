@@ -28,17 +28,16 @@
     <string name="tv_update_pref_title">Check for updates</string>
     <string name="tv_update_pref_summary">Installed version: %1$s</string>
     <string name="tv_plugins_category">Plugins on this TV</string>
-    <string name="tv_plugins_summary_on">Enabled</string>
-    <string name="tv_plugins_summary_off">Disabled on this TV (not loaded)</string>
     <string name="tv_developer_category">Developer</string>
-    <string name="tv_webview_debugging_title">Interface debugging (ADB)</string>
-    <string name="tv_webview_debugging_summary">Lets a computer inspect the page over ADB. Gives access to the session: keep it off.</string>
-    <string name="tv_plugin_label_jellyfin_enhanced">Jellyfin Enhanced (Seerr, pause screen, shortcuts…)</string>
-    <string name="tv_plugin_label_editors_choice">Editor\'s Choice (home banner)</string>
-    <string name="tv_plugin_label_notifysync">NotifySync (notification bell)</string>
-    <string name="tv_plugin_label_in_player_preview">Episode preview in the player</string>
-    <string name="tv_plugin_label_xfusion">XFusion (search, episodes, favourites)</string>
-    <string name="tv_plugin_label_javascript_injector">JavaScript Injector (custom scripts)</string>
-    <string name="tv_plugin_label_intro_skipper">Intro Skipper (Skip button)</string>
+    <string name="tv_webview_debugging_title">Let a computer inspect the app</string>
+    <string name="tv_webview_debugging_summary">For developers, gives access to your account</string>
+    <string name="tv_app_category">App</string>
+    <string name="tv_plugin_desc_jellyfin_enhanced">Shortcuts and requests</string>
+    <string name="tv_plugin_desc_editors_choice">Home banner</string>
+    <string name="tv_plugin_desc_media_carousel">Automatic rows</string>
+    <string name="tv_plugin_desc_notifysync">Notification center</string>
+    <string name="tv_plugin_desc_xfusion">TV</string>
+    <string name="tv_plugin_desc_javascript_injector">Custom scripts</string>
+    <string name="tv_plugin_desc_intro_skipper">Skips intros</string>
 </resources>
 
