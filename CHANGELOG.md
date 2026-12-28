@@ -17,8 +17,10 @@
 - ✨ SyncPlay works with the integrated player
 - ✨ NotifySync bell and list inside the player, with the time
 - ✨ Notification list, seek thumbnail and Skip button look like the web
+- ✨ Clearer player menus and a new app settings screen
 - 🐛 Live TV quality, time bar and channel change fixed
 - 🐛 Sharp seek thumbnails, notification list fixed
+- 🐛 Removed plugins leave the list, useless subtitle options hidden
 
 ### 1.6 · Moving to GitHub
 <sub>26 to 27 December 2026</sub>
@@ -89,8 +91,10 @@
 - ✨ SyncPlay fonctionne avec le lecteur intégré
 - ✨ Cloche et liste NotifySync dans le lecteur, avec l'heure
 - ✨ La liste des nouveautés, la vignette d'avance rapide et le bouton Passer ressemblent au web
+- ✨ Menus du lecteur plus clairs et nouvel écran de réglages de l'appli
 - 🐛 Qualité, barre de temps et changement de chaîne en direct corrigés
 - 🐛 Vignettes d'avance rapide nettes, liste des nouveautés corrigée
+- 🐛 Les plugins retirés quittent la liste, réglages de sous-titres inutiles masqués
 
 ### 1.6 · Passage sur GitHub
 <sub>du 26 au 27 décembre 2026</sub>
