@@ -3,6 +3,7 @@ package org.jellyfin.mobile.app
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import org.jellyfin.mobile.player.qualityoptions.QualityOptionsProvider
 import org.jellyfin.mobile.player.mediasegments.MediaSegmentAction
 import org.jellyfin.mobile.player.mediasegments.toMediaSegmentActionsString
 import org.jellyfin.mobile.utils.Constants
@@ -29,7 +30,7 @@ class AppPreferences(context: Context) {
         }
 
     var playerBitrate: Int?
-        get() = sharedPreferences.getInt(Constants.PREF_PLAYER_BITRATE, 0).takeIf { it > 0 }
+        get() = sharedPreferences.getInt(Constants.PREF_PLAYER_BITRATE, 0).takeIf(QualityOptionsProvider()::isOffered)
         set(value) {
             sharedPreferences.edit {
                 if (value != null) putInt(Constants.PREF_PLAYER_BITRATE, value) else remove(Constants.PREF_PLAYER_BITRATE)

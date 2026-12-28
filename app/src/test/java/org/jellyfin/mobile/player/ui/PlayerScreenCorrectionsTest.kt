@@ -13,11 +13,11 @@ class PlayerScreenCorrectionsTest {
     private fun res(path: String) = File("src/main/res/$path").readText()
 
     @Test
-    fun `sans la taille de l'image, le menu Qualité a Automatique et des débits`() {
+    fun `sans la taille de l'image, le menu Qualité a Automatique en premier`() {
         val bitrates = QualityOptionsProvider().getApplicableQualityOptions(null, null).map { it.bitrate }
 
-        bitrates.last() shouldBe 0
-        bitrates.count { it > 0 } shouldBe 14
+        bitrates.first() shouldBe 0
+        bitrates.count { it > 0 } shouldBe 4
     }
 
     /** « #AARRGGBB » posé sur un fond, en composantes de 0 à 255. */

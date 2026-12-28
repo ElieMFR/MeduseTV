@@ -491,15 +491,16 @@ class PlayerMenus(
         menu.clear()
         val options = qualityOptionsProvider.getApplicableQualityOptions(videoWidth, videoHeight)
         options.forEach { option ->
-            val title = when (val bitrate = option.bitrate) {
+            val title = when (option.maxHeight) {
                 0 -> context.getString(R.string.menu_item_auto)
-                else -> "${option.maxHeight}p - ${formatBitrate(bitrate.toDouble())}"
+                HEIGHT_4K -> "4K"
+                else -> "${option.maxHeight}p"
             }
             menu.add(QUALITY_MENU_GROUP, option.bitrate, Menu.NONE, title)
         }
         menu.setGroupCheckable(QUALITY_MENU_GROUP, true, true)
 
-        val selection = maxStreamingBitrate?.let(menu::findItem) ?: menu[menu.size - 1] // Last element is "auto"
+        val selection = maxStreamingBitrate?.let(menu::findItem) ?: menu[0] // First element is "auto"
         selection.isChecked = true
     }
 
@@ -536,6 +537,7 @@ class PlayerMenus(
     companion object {
         private const val SEEK_PREVIEW_DURATION_MS = 1500L
         private const val SUBTITLES_MENU_GROUP = 0
+        private const val HEIGHT_4K = 2160
         private const val AUDIO_MENU_GROUP = 1
         private const val SPEED_MENU_GROUP = 2
         private const val QUALITY_MENU_GROUP = 3
