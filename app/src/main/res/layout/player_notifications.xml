@@ -12,6 +12,7 @@
         android:background="#4D000000"
         android:paddingHorizontal="15dp"
         android:paddingVertical="12dp"
+        android:letterSpacing="0.033"
         android:text="@string/player_notifications_title"
         android:textColor="#DEFFFFFF"
         android:textSize="11.25sp"
@@ -49,7 +50,7 @@
         android:layout_weight="1"
         android:fadeScrollbars="false"
         android:scrollbarSize="6dp"
-        android:scrollbarStyle="insideInset"
+        android:scrollbarStyle="insideOverlay"
         android:scrollbarThumbVertical="@drawable/player_notification_scrollbar">
 
         <LinearLayout

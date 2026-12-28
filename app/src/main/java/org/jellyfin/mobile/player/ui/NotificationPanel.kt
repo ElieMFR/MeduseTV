@@ -1,5 +1,6 @@
 package org.jellyfin.mobile.player.ui
 
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.text.format.DateFormat
 import android.view.Gravity
@@ -11,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
@@ -29,6 +31,10 @@ import java.util.Date
 import java.util.Locale
 
 private const val MAX_HEIGHT_PERCENT = 80
+private const val CROSS_ALPHA = 0.8f
+
+// Sur le web, les étiquettes de la grande image sont un peu plus grandes que celles de la liste
+private const val HERO_BADGE_SP = 7.5f
 
 /** Ce que le panneau demande au lecteur. */
 internal class NotificationPanelHost(
@@ -161,6 +167,10 @@ internal class NotificationPanel(
             MeasureSpec.makeMeasureSpec(popup.width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         )
+        // La place de la barre n'est prise que si la liste défile, comme sur le web : sinon les images sont décalées
+        val scroll = view.findViewById<View>(R.id.notification_list).parent as ScrollView
+        scroll.scrollBarStyle =
+            if (view.measuredHeight > room) View.SCROLLBARS_INSIDE_INSET else View.SCROLLBARS_INSIDE_OVERLAY
         popup.update(popup.width, view.measuredHeight.coerceAtMost(room))
     }
 
@@ -174,6 +184,7 @@ internal class NotificationPanel(
             tab.text = filterName(tabs, name)
             tab.tag = name
             tab.isSelected = name == shown.filter
+            tab.typeface = Typeface.defaultFromStyle(if (tab.isSelected) Typeface.BOLD else Typeface.NORMAL)
             tab.setOnClickListener {
                 filter = name
                 render(PanelFocus.Tab(name))
@@ -251,7 +262,12 @@ internal class NotificationPanel(
         val reveal = View.OnFocusChangeListener { _, _ ->
             val active = card.isFocused || cross.isFocused
             cross.isFocusable = active
-            cross.alpha = if (active) 1f else 0f
+            // Comme sur le web : un peu transparente tant qu'elle n'est pas choisie
+            cross.alpha = when {
+                cross.isFocused -> 1f
+                active -> CROSS_ALPHA
+                else -> 0f
+            }
         }
         card.onFocusChangeListener = reveal
         cross.onFocusChangeListener = reveal
@@ -283,7 +299,7 @@ internal class NotificationPanel(
         row.findViewById<TextView>(R.id.notification_subtitle).text =
             if (subtitle.isEmpty()) time else "$time • $subtitle"
         val badges = cardBadges(card, seen, filter, badgeWords(row))
-        showBadges(row.findViewById(R.id.notification_badges), badges)
+        showBadges(row.findViewById(R.id.notification_badges), badges, hero)
         // Le liseré de gauche dit la même chose que le premier badge
         row.findViewById<View>(R.id.notification_stripe)?.run {
             val first = badges.firstOrNull()
@@ -316,11 +332,16 @@ internal class NotificationPanel(
         BadgeColor.COLLECTION -> R.color.player_notification_collection
     }
 
-    private fun showBadges(container: LinearLayout, badges: List<CardBadge>) {
+    private fun showBadges(container: LinearLayout, badges: List<CardBadge>, hero: Boolean) {
         container.isVisible = badges.isNotEmpty()
         badges.forEach { badge ->
             val view = inflate(R.layout.player_notification_badge, container) as TextView
             view.text = badge.text
+            if (hero) {
+                view.textSize = HERO_BADGE_SP
+                val side = view.paddingTop * 3
+                view.setPadding(side, view.paddingTop, side, view.paddingBottom)
+            }
             view.background.mutate().setTint(ContextCompat.getColor(container.context, colorOf(badge.color)))
             container.addView(view)
         }

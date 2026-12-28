@@ -73,12 +73,12 @@
         android:layout_gravity="top|end"
         android:layout_margin="7.5dp"
         android:alpha="0"
-        android:background="@drawable/player_button_background"
+        android:background="@drawable/player_notification_dismiss_hero"
         android:contentDescription="@string/player_notifications_dismiss"
         android:focusable="true"
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="✕"
-        android:textColor="@color/player_button_content"
-        android:textSize="9sp" />
+        android:textColor="@color/player_notification_dismiss_hero"
+        android:textSize="10.5sp" />
 </FrameLayout>
