@@ -30,6 +30,12 @@ import java.util.UUID
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
+/** Taille à l'écran : celle du thème, sans jamais agrandir l'image du serveur (les films larges seraient flous). */
+internal fun trickplayDisplaySize(width: Int, height: Int, maxHeight: Int): Pair<Int, Int> {
+    val scale = minOf(1f, maxHeight.toFloat() / height)
+    return (width * scale).roundToInt() to (height * scale).roundToInt()
+}
+
 class TrickplayHelper(
     private val thumbnailContainer: View,
     private val thumbnailView: AppCompatImageView,
@@ -76,8 +82,13 @@ class TrickplayHelper(
         itemId = item.id
         mediaSourceId = resolvedMediaSourceId
         durationMs = source.runTime.inWholeMilliseconds
-        thumbnailDisplayWidth = (thumbnailDisplayHeight * resolvedTrickPlayInfo.width.toFloat() / resolvedTrickPlayInfo.height).roundToInt()
-        thumbnailView.updateLayoutParams<ViewGroup.LayoutParams> { width = thumbnailDisplayWidth }
+        val (shownWidth, shownHeight) =
+            trickplayDisplaySize(resolvedTrickPlayInfo.width, resolvedTrickPlayInfo.height, thumbnailDisplayHeight)
+        thumbnailDisplayWidth = shownWidth
+        thumbnailView.updateLayoutParams<ViewGroup.LayoutParams> {
+            width = shownWidth
+            height = shownHeight
+        }
     }
 
     fun onScrubMove(position: Long) {

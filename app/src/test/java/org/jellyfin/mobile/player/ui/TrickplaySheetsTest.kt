@@ -11,6 +11,13 @@ class TrickplaySheetsTest {
     private fun started() = loads.map { it.first }
 
     @Test
+    fun `la vignette n'est jamais agrandie, même sur un film large`() {
+        assertEquals(320 to 134, trickplayDisplaySize(320, 134, 180))
+        assertEquals(320 to 180, trickplayDisplaySize(320, 180, 180))
+        assertEquals(240 to 180, trickplayDisplaySize(320, 240, 180))
+    }
+
+    @Test
     fun `les pas suivants n'interrompent pas le chargement commencé`() {
         repeat(5) { sheets.request(0) }
         assertEquals(listOf(0), started())
