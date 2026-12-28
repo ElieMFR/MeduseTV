@@ -4,13 +4,17 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.ImageButton
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import de.Maxr1998.modernpreferences.Preference
@@ -68,6 +72,7 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             setSupportActionBar(binding.toolbar)
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
+        styleBackArrow(binding.toolbar)
         binding.recyclerView.adapter = settingsAdapter
         // TV build: highlight the row focused with the remote
         binding.recyclerView.addOnChildAttachStateChangeListener(
@@ -89,6 +94,21 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
             (first ?: binding.recyclerView).requestFocus()
         }
         return binding.root
+    }
+
+    /** TV build: la flèche Retour comme celle du lecteur (disque blanc quand elle est choisie), alignée sur le titre. */
+    private fun styleBackArrow(toolbar: Toolbar) {
+        val arrow = toolbar.children.filterIsInstance<ImageButton>().firstOrNull() ?: return
+        arrow.setBackgroundResource(R.drawable.player_button_background)
+        arrow.imageTintList = ContextCompat.getColorStateList(arrow.context, R.color.player_button_content)
+        val size = resources.getDimensionPixelSize(R.dimen.player_button_size)
+        arrow.minimumWidth = size
+        arrow.layoutParams = (arrow.layoutParams as Toolbar.LayoutParams).also { params ->
+            params.width = size
+            params.height = size
+            params.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            params.marginEnd = size / 4
+        }
     }
 
     override fun onInterceptBackPressed(): Boolean {

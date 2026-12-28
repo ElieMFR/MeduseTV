@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="connect_button_text">Se connecter</string>
-    <string name="host_input_hint">Hôte</string>
-    <string name="connect_host_help">Adresse de ton serveur Jellyfin, par exemple http://192.168.1.10:8096</string>
+    <string name="host_input_hint">Adresse</string>
+    <string name="connect_host_help">Adresse de votre serveur Jellyfin, par exemple http://192.168.1.10:8096</string>
     <string name="connect_to_server_title">Se connecter au serveur</string>
     <string name="pref_category_video_player">Lecteur de la TV</string>
     <string name="activity_name_settings">Paramètres de Méduse TV</string>
@@ -13,7 +13,7 @@
     <string name="playback_info_play_method">Méthode de lecture : %s</string>
     <string name="connection_error_invalid_address">Cette adresse n\'est pas reconnue. Vérifiez-la, par exemple 192.168.1.10:8096</string>
     <string name="connection_error_cannot_connect">La connexion n\'a pas pu être établie. 
-\nVérifiez le nom de l\'hôte et votre connexion réseau.</string>
+\nVérifiez l\'adresse et votre connexion réseau.</string>
     <string name="notification_action_stop">Arrêter</string>
     <string name="notification_action_next">Suivant</string>
     <string name="notification_action_fast_forward">Avance rapide</string>

@@ -11,10 +11,10 @@
     <string name="toast_update_web_view">Please update Android System WebView</string>
 
     <string name="connect_to_server_title">Connect to Server</string>
-    <string name="host_input_hint">Host</string>
+    <string name="host_input_hint">Address</string>
     <string name="connect_host_help">Address of your Jellyfin server, for example http://192.168.1.10:8096</string>
     <string name="connection_error_invalid_address">This address is not valid. Please check it.</string>
-    <string name="connection_error_cannot_connect">Connection cannot be established.\nPlease check the hostname and your network connection.</string>
+    <string name="connection_error_cannot_connect">Connection cannot be established.\nPlease check the address and your network connection.</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">Tried %d candidate for input, without success.</item>
         <item quantity="other">Tried %d candidates for input, without success.</item>

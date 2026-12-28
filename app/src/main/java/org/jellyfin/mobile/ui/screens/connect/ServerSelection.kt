@@ -324,6 +324,8 @@ private fun ServerUrlField(
             backgroundColor = if (focused) Color(0xFF1E293B) else Color.Transparent,
             unfocusedBorderColor = Color(0xFF475569),
             focusedBorderColor = Color.White,
+            // En erreur, le cadre blanc dit encore que le champ est choisi ; le message reste rouge
+            errorBorderColor = if (focused) Color.White else MaterialTheme.colors.error,
             focusedLabelColor = Color.White,
             cursorColor = Color.White,
         ),
