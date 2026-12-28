@@ -18,9 +18,11 @@
 - ✨ NotifySync bell and list inside the player, with the time
 - ✨ Notification list, seek thumbnail and Skip button look like the web
 - ✨ Clearer player menus and a new app settings screen
+- ✨ Selection easier to see on the settings and server address screens
 - 🐛 Live TV quality, time bar and channel change fixed
 - 🐛 Sharp seek thumbnails, notification list fixed
 - 🐛 Removed plugins leave the list, useless subtitle options hidden
+- 🐛 A spinner shows while a video is prepared, chapters start at the right place
 
 ### 1.6 · Moving to GitHub
 <sub>26 to 27 December 2026</sub>
@@ -92,9 +94,11 @@
 - ✨ Cloche et liste NotifySync dans le lecteur, avec l'heure
 - ✨ La liste des nouveautés, la vignette d'avance rapide et le bouton Passer ressemblent au web
 - ✨ Menus du lecteur plus clairs et nouvel écran de réglages de l'appli
+- ✨ Sélection plus visible dans les réglages et sur l'adresse du serveur
 - 🐛 Qualité, barre de temps et changement de chaîne en direct corrigés
 - 🐛 Vignettes d'avance rapide nettes, liste des nouveautés corrigée
 - 🐛 Les plugins retirés quittent la liste, réglages de sous-titres inutiles masqués
+- 🐛 Un rond s'affiche pendant la préparation d'une vidéo, les chapitres démarrent au bon endroit
 
 ### 1.6 · Passage sur GitHub
 <sub>du 26 au 27 décembre 2026</sub>
