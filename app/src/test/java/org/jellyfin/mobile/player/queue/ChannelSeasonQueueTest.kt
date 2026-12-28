@@ -120,6 +120,25 @@ class ChannelSeasonQueueTest {
         subtitleStreamIndex = null,
     )
 
+    // Vu à la revue du 2026-12-28 : écran noir sans rond pendant que le serveur prépare la vidéo
+    @Test
+    fun `l'attente est signalée au lancement et au changement de qualité, de son et de sous-titres`() = runBlocking<Unit> {
+        val manager = queue(episode(season[1], 2), published = true)
+        coEvery { viewModel.getStateAndPause() } returns PlayState(true, Duration.ZERO)
+        val audio = mockk<org.jellyfin.sdk.model.api.MediaStream> {
+            every { type } returns org.jellyfin.sdk.model.api.MediaStreamType.AUDIO
+            every { index } returns 1
+        }
+
+        manager.initializePlaybackQueue(options(season[1]))
+        manager.changeBitrate(1_000_000)
+        manager.selectAudioStreamAndRestartPlayback(audio)
+        manager.selectSubtitleStreamAndRestartPlayback(null)
+
+        verify(exactly = 4) { viewModel.onSwitching(true) }
+        verify(exactly = 4) { viewModel.onSwitching(false) }
+    }
+
     @Test
     fun `un épisode de chaîne a un précédent et un suivant dans sa saison`() = runBlocking<Unit> {
         val manager = queue(episode(season[1], 2))

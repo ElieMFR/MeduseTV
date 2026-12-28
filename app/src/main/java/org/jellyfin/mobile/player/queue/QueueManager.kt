@@ -128,20 +128,17 @@ class QueueManager(
             }.getOrNull()
         }
 
-        val error = startRemotePlayback(
-            itemId = itemId,
-            mediaSourceId = playOptions.mediaSourceId,
-            maxStreamingBitrate = maxStreamingBitrate,
-            // TV build: en groupe la position est celle du groupe, sans recul de reprise
-            startTime = if (playOptions.syncPlayId == null) {
-                resumePosition(playOptions.startPosition)
-            } else {
-                playOptions.startPosition
-            },
-            audioStreamIndex = playOptions.audioStreamIndex,
-            subtitleStreamIndex = playOptions.subtitleStreamIndex,
-            playWhenReady = true,
-        )
+        val error = showingWait {
+            startRemotePlayback(
+                itemId = itemId,
+                mediaSourceId = playOptions.mediaSourceId,
+                maxStreamingBitrate = maxStreamingBitrate,
+                startTime = initialPosition(playOptions),
+                audioStreamIndex = playOptions.audioStreamIndex,
+                subtitleStreamIndex = playOptions.subtitleStreamIndex,
+                playWhenReady = true,
+            )
+        }
         if (error == null) completeChannelQueue(loadedItem, queueTimeoutMs)
         return error
     }
@@ -405,6 +402,16 @@ class QueueManager(
         return error
     }
 
+    /** TV build: le rond d'attente reste à l'écran tant que le serveur prépare la vidéo. */
+    private suspend fun <T> showingWait(block: suspend () -> T): T {
+        viewModel.onSwitching(true)
+        return try {
+            block()
+        } finally {
+            viewModel.onSwitching(false)
+        }
+    }
+
     /**
      * Change the maximum bitrate to the specified value.
      */
@@ -420,15 +427,17 @@ class QueueManager(
 
         val currentPlayState = viewModel.getStateAndPause() ?: return false
 
-        val error = startRemotePlayback(
-            itemId = currentMediaSource.itemId,
-            mediaSourceId = currentMediaSource.id,
-            maxStreamingBitrate = bitrate,
-            startTime = currentPlayState.position,
-            audioStreamIndex = currentMediaSource.selectedAudioStreamIndex,
-            subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
-            playWhenReady = currentPlayState.playWhenReady,
-        )
+        val error = showingWait {
+            startRemotePlayback(
+                itemId = currentMediaSource.itemId,
+                mediaSourceId = currentMediaSource.id,
+                maxStreamingBitrate = bitrate,
+                startTime = currentPlayState.position,
+                audioStreamIndex = currentMediaSource.selectedAudioStreamIndex,
+                subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
+                playWhenReady = currentPlayState.playWhenReady,
+            )
+        }
         return keepPlayingOnFailure(error, currentPlayState).also { changed -> if (changed) loweredForRefusal = false }
     }
 
@@ -765,15 +774,17 @@ class QueueManager(
         resetPlaybackFallback()
 
         val error = when (val currentMediaSource = getCurrentMediaSourceOrNull()) {
-            is RemoteJellyfinMediaSource -> startRemotePlayback(
-                itemId = currentMediaSource.itemId,
-                mediaSourceId = currentMediaSource.id,
-                maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
-                startTime = currentPlayState.position,
-                audioStreamIndex = stream.index,
-                subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
-                playWhenReady = currentPlayState.playWhenReady,
-            )
+            is RemoteJellyfinMediaSource -> showingWait {
+                startRemotePlayback(
+                    itemId = currentMediaSource.itemId,
+                    mediaSourceId = currentMediaSource.id,
+                    maxStreamingBitrate = currentMediaSource.maxStreamingBitrate,
+                    startTime = currentPlayState.position,
+                    audioStreamIndex = stream.index,
+                    subtitleStreamIndex = currentMediaSource.selectedSubtitleStreamIndex,
+                    playWhenReady = currentPlayState.playWhenReady,
+                )
+            }
             null -> return false
         }
         return keepPlayingOnFailure(error, currentPlayState)
@@ -792,15 +803,17 @@ class QueueManager(
         resetPlaybackFallback()
 
         val error = when (val mediaSource = getCurrentMediaSourceOrNull()) {
-            is RemoteJellyfinMediaSource -> startRemotePlayback(
-                itemId = mediaSource.itemId,
-                mediaSourceId = mediaSource.id,
-                maxStreamingBitrate = mediaSource.maxStreamingBitrate,
-                startTime = currentPlayState.position,
-                audioStreamIndex = mediaSource.selectedAudioStreamIndex,
-                subtitleStreamIndex = stream?.index ?: -1, // -1 disables subtitles, null would select the default subtitle
-                playWhenReady = currentPlayState.playWhenReady,
-            )
+            is RemoteJellyfinMediaSource -> showingWait {
+                startRemotePlayback(
+                    itemId = mediaSource.itemId,
+                    mediaSourceId = mediaSource.id,
+                    maxStreamingBitrate = mediaSource.maxStreamingBitrate,
+                    startTime = currentPlayState.position,
+                    audioStreamIndex = mediaSource.selectedAudioStreamIndex,
+                    subtitleStreamIndex = stream?.index ?: -1, // -1 disables subtitles, null would select the default subtitle
+                    playWhenReady = currentPlayState.playWhenReady,
+                )
+            }
             null -> return false
         }
         return keepPlayingOnFailure(error, currentPlayState)

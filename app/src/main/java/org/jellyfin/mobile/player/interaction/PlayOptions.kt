@@ -3,6 +3,7 @@ package org.jellyfin.mobile.player.interaction
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -25,6 +26,8 @@ data class PlayOptions(
     val subtitleStreamIndex: Int?,
     /** TV build: lecture en groupe (SyncPlay), numéro donné par la page. Null hors groupe. */
     val syncPlayId: Int? = null,
+    /** TV build: la position est un endroit choisi (chapitre), pas la reprise enregistrée. */
+    val exactStart: Boolean = false,
 ) : Parcelable {
     companion object {
         fun fromJson(json: String): PlayOptions? = try {
@@ -37,6 +40,7 @@ data class PlayOptions(
                 audioStreamIndex = jsonObject["audioStreamIndex"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
                 subtitleStreamIndex = jsonObject["subtitleStreamIndex"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
                 syncPlayId = jsonObject["syncPlayId"]?.jsonPrimitive?.intOrNull,
+                exactStart = jsonObject["exactStart"]?.jsonPrimitive?.booleanOrNull == true,
             )
         } catch (e: Exception) {
             Timber.e(e, "Failed to parse playback options: %s", json)

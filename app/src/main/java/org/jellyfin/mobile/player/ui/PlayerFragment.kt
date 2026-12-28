@@ -125,7 +125,9 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         viewModel.channelLost.observe(this) { lost ->
             if (lost && channelLostDialog?.isShowing != true) showChannelLost()
         }
-        viewModel.switching.observe(this) {
+        viewModel.switching.observe(this) { active ->
+            // Un nouveau chargement repart de zéro, phrase comprise
+            if (active) waitShown = false
             updateLoadingScreen(viewModel.playerOrNull?.playbackState == Player.STATE_BUFFERING)
         }
         viewModel.waitingForServer.observe(this) { waiting ->
@@ -725,10 +727,14 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
 
     /** TV build: rien la première seconde, puis le rond, puis au lancement une phrase après 5 s (voir [LoadingStages]) */
     private fun updateLoadingScreen(buffering: Boolean) {
+        val loading = buffering || viewModel.switching.value == true
+        // Une attente déjà en cours garde son compte à rebours, sinon chaque changement d'état le repousse
+        if (loading && waitShown) return
+        waitShown = loading
         loadingIndicator.removeCallbacks(showSpinner)
         loadingIndicator.removeCallbacks(showHint)
         // Un changement d'épisode ou de chaîne est une attente, même si la vidéo quittée joue encore
-        if (!buffering && viewModel.switching.value != true) {
+        if (!loading) {
             loadingIndicator.isVisible = false
             playerBinding.loadingHint.isVisible = false
             return
@@ -736,6 +742,8 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         loadingIndicator.postDelayed(showSpinner, LoadingStages.SPINNER_DELAY_MS)
         loadingIndicator.postDelayed(showHint, LoadingStages.HINT_DELAY_MS)
     }
+
+    private var waitShown = false
 
     private val showSpinner = Runnable { _playerBinding?.loadingIndicator?.isVisible = true }
     private val showHint = Runnable {
@@ -751,6 +759,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
     override fun onDestroyView() {
         _playerBinding?.loadingIndicator?.removeCallbacks(showSpinner)
         _playerBinding?.loadingIndicator?.removeCallbacks(showHint)
+        waitShown = false
         _playerBinding?.serverMessage?.removeCallbacks(hideServerMessage)
         stillWatchingDialog?.dismiss()
         stillWatchingDialog = null

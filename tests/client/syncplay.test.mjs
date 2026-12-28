@@ -80,6 +80,16 @@ function lecteur({ groupe } = {}) {
     };
 }
 
+test('un chapitre choisi est marqué comme endroit précis, pas une reprise', async () => {
+    const items = [{ Id: 'a', UserData: { PlaybackPositionTicks: 900_000_000 } }];
+    const chapitre = lecteur();
+    await chapitre.player.play({ items: items.slice(), startIndex: 0, startPositionTicks: 300_000_000 });
+    assert.equal(chapitre.options().exactStart, true);
+    const reprise = lecteur();
+    await reprise.player.play({ items: items.slice(), startIndex: 0, startPositionTicks: 900_000_000 });
+    assert.equal(reprise.options().exactStart, undefined);
+});
+
 test('hors groupe, ou sans accès à SyncPlay, la lecture est celle d’avant', async () => {
     const l = lecteur();
     assert.equal(l.player.canPlayItem({}, { fullscreen: true }), true);

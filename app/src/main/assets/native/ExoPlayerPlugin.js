@@ -31,6 +31,11 @@ export class ExoPlayerPlugin {
         // Sanitize input
         const items = options.items;
         options.ids = items.map(item => item.Id);
+        // Autre position que la reprise enregistrée = endroit choisi (chapitre) : pas de recul
+        const resumeTicks = (items[options.startIndex || 0] || items[0])?.UserData?.PlaybackPositionTicks;
+        if (options.startPositionTicks && resumeTicks !== undefined && Number(options.startPositionTicks) !== resumeTicks) {
+            options.exactStart = true;
+        }
         delete options.items;
 
         // Posé par jellyfin-web seulement une fois dans un groupe
