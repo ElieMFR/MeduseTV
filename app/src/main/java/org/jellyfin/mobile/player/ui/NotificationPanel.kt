@@ -3,6 +3,7 @@ package org.jellyfin.mobile.player.ui
 import android.graphics.drawable.ColorDrawable
 import android.text.format.DateFormat
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.MeasureSpec
@@ -13,6 +14,7 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import coil3.ImageLoader
@@ -206,7 +208,8 @@ internal class NotificationPanel(
             val layout = if (hero) R.layout.player_notification_hero else R.layout.player_notification_card
             val row = inflate(layout, list)
             bind(row, card, now, hero)
-            row.findViewById<View>(R.id.notification_dismiss).setOnClickListener { dismissCard(card, index) }
+            val cross = row.findViewById<View>(R.id.notification_dismiss)
+            cross.setOnClickListener { dismissCard(card, index) }
             list.addView(row)
             row.findViewById<View>(R.id.notification_card).apply {
                 setOnClickListener {
@@ -214,8 +217,34 @@ internal class NotificationPanel(
                     dismiss()
                     host.onOpen(target)
                 }
+                linkCross(this, cross)
             }
         }
+    }
+
+    /** Comme sur le web : la croix n'apparaît que sur la carte sélectionnée, on y va par la droite. */
+    private fun linkCross(card: View, cross: View) {
+        val rtl = card.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val towards = if (rtl) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        val back = if (rtl) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+        card.setOnKeyListener { _, key, event ->
+            key == towards && event.action == KeyEvent.ACTION_DOWN && cross.requestFocus()
+        }
+        // Haut et bas repartent de la carte : de croix en croix, un OK de trop retirerait un titre
+        cross.setOnKeyListener { _, key, event ->
+            if (event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+            when (key) {
+                back -> card.requestFocus()
+                KeyEvent.KEYCODE_DPAD_UP -> card.focusSearch(View.FOCUS_UP)?.requestFocus() == true
+                KeyEvent.KEYCODE_DPAD_DOWN -> card.focusSearch(View.FOCUS_DOWN)?.requestFocus() == true
+                else -> false
+            }
+        }
+        val reveal = View.OnFocusChangeListener { _, _ ->
+            cross.alpha = if (card.isFocused || cross.isFocused) 1f else 0f
+        }
+        card.onFocusChangeListener = reveal
+        cross.onFocusChangeListener = reveal
     }
 
     private fun sectionName(section: NotificationSection) = when (section) {
@@ -248,7 +277,8 @@ internal class NotificationPanel(
         // Le liseré de gauche dit la même chose que le premier badge
         row.findViewById<View>(R.id.notification_stripe)?.run {
             val first = badges.firstOrNull()
-            isVisible = first != null
+            // Invisible plutôt qu'absent : les vignettes restent alignées
+            isInvisible = first == null
             if (first != null) setBackgroundColor(ContextCompat.getColor(context, colorOf(first.color)))
         }
         val image = row.findViewById<ImageView>(R.id.notification_image)

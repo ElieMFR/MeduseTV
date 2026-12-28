@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV build: panneau de la cloche NotifySync, même bulle que les menus du lecteur -->
+<!-- TV build: panneau de la cloche NotifySync, fond opaque comme sur le web -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/player_bubble_background"
+    android:background="@drawable/player_notification_background"
     android:orientation="vertical"
     android:padding="8dp">
 
