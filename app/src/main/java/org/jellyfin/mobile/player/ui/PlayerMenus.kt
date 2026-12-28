@@ -72,7 +72,6 @@ class PlayerMenus(
     private val seekBarContainer: View by playerControlsBinding::seekBarContainer
     private val trickplayContainer: View by playerControlsBinding::trickplayContainer
     private val trickplayThumbnail: AppCompatImageView by playerControlsBinding::trickplayThumbnail
-    private val trickplayChapterName: AppCompatTextView by playerControlsBinding::trickplayChapterName
     private val trickplayTime: AppCompatTextView by playerControlsBinding::trickplayTime
     private val skipSegmentButton: Button by playerBinding::skipSegmentButton
 
@@ -84,7 +83,6 @@ class PlayerMenus(
         trickplayContainer,
         trickplayThumbnail,
         seekBarContainer,
-        trickplayChapterName,
         trickplayTime,
     )
 

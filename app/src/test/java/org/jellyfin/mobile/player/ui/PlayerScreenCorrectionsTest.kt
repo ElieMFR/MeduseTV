@@ -37,16 +37,15 @@ class PlayerScreenCorrectionsTest {
 
     @Test
     fun `le texte du bouton sélectionné se lit sur la jauge`() {
-        val gauge = res("drawable/skip_media_segment_countdown.xml")
-            .substringAfter("skip_countdown_fill")
-            .substringAfter("state_focused=\"true\"")
-            .substringAfter("<solid android:color=\"")
-            .substringBefore('"')
-        val white = blend(color("skip_button_focused_background"), listOf(0.0, 0.0, 0.0))
-        val text = luminance(blend(color("skip_button_focused_content"), white))
-        val background = luminance(blend(gauge, white))
+        val sheet = color("skip_button_focused_background")
+        val navy = blend(sheet, listOf(0.0, 0.0, 0.0))
+        val text = luminance(blend(color("skip_button_focused_content"), navy))
 
-        (background + 0.05) / (text + 0.05) shouldBeGreaterThan 4.5
+        // Avant et après le passage de la jauge
+        listOf(navy, blend(color("skip_button_gauge"), navy)).forEach { background ->
+            val (dark, light) = listOf(text, luminance(background)).sorted()
+            (light + 0.05) / (dark + 0.05) shouldBeGreaterThan 4.5
+        }
     }
 
     @Test

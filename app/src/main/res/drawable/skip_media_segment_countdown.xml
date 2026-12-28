@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV build: le bouton « Passer… » comme avec ElegantFin sur le web, et la jauge violette qui le remplit -->
+<!-- TV build: le bouton « Passer… » comme avec ElegantFin sur le web, et la jauge violette qui le remplit.
+     Sélectionné, il reste bleu nuit (comme sur la télé côté web) : la jauge s'y lit sans pâlir -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <selector>
@@ -24,21 +25,23 @@
         <clip
             android:clipOrientation="horizontal"
             android:gravity="start">
-            <!-- Sur le bouton blanc sélectionné, la jauge reste pâle pour que le texte se lise -->
-            <selector>
-                <item android:state_focused="true">
-                    <shape android:shape="rectangle">
-                        <solid android:color="#595D55E7" />
-                        <corners android:radius="@dimen/player_skip_button_radius" />
-                    </shape>
-                </item>
-                <item>
-                    <shape android:shape="rectangle">
-                        <solid android:color="@color/skip_button_gauge" />
-                        <corners android:radius="@dimen/player_skip_button_radius" />
-                    </shape>
-                </item>
-            </selector>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/skip_button_gauge" />
+                <corners android:radius="@dimen/player_skip_button_radius" />
+            </shape>
         </clip>
+    </item>
+    <!-- Liseré blanc du bouton sélectionné, par-dessus la jauge -->
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape android:shape="rectangle">
+                    <stroke
+                        android:width="2dp"
+                        android:color="@android:color/white" />
+                    <corners android:radius="@dimen/player_skip_button_radius" />
+                </shape>
+            </item>
+        </selector>
     </item>
 </layer-list>

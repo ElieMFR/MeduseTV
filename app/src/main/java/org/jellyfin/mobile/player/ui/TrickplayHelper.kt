@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
-import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import coil3.ImageLoader
 import coil3.network.NetworkHeaders
@@ -20,11 +19,9 @@ import coil3.size.Size
 import coil3.toBitmap
 import org.jellyfin.mobile.R
 import org.jellyfin.mobile.player.source.JellyfinMediaSource
-import org.jellyfin.mobile.utils.Constants
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.trickplayApi
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
-import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.TrickplayInfoDto
 import org.jellyfin.sdk.model.serializer.toUUIDOrNull
 import org.koin.core.component.KoinComponent
@@ -37,7 +34,6 @@ class TrickplayHelper(
     private val thumbnailContainer: View,
     private val thumbnailView: AppCompatImageView,
     private val seekBarContainer: View,
-    private val chapterNameView: AppCompatTextView,
     private val timeView: AppCompatTextView,
 ) : KoinComponent {
     private val api: ApiClient by inject()
@@ -54,7 +50,11 @@ class TrickplayHelper(
     private var frameX = 0
     private var frameY = 0
     private val sheets = TrickplaySheets<Bitmap>(::loadSheet, ::showFrame)
-    private var chapters: List<ChapterInfo>? = null
+
+    init {
+        // L'image et le bandeau suivent les coins arrondis du cadre
+        thumbnailContainer.clipToOutline = true
+    }
 
     fun onMediaSourceChanged(source: JellyfinMediaSource?) {
         trickPlayInfo = null
@@ -64,7 +64,6 @@ class TrickplayHelper(
         currentRequest?.dispose()
         currentRequest = null
         sheets.reset()
-        chapters = null
         thumbnailContainer.visibility = View.GONE
 
         val item = source?.item
@@ -77,7 +76,6 @@ class TrickplayHelper(
         itemId = item.id
         mediaSourceId = resolvedMediaSourceId
         durationMs = source.runTime.inWholeMilliseconds
-        chapters = item.chapters
         thumbnailDisplayWidth = (thumbnailDisplayHeight * resolvedTrickPlayInfo.width.toFloat() / resolvedTrickPlayInfo.height).roundToInt()
         thumbnailView.updateLayoutParams<ViewGroup.LayoutParams> { width = thumbnailDisplayWidth }
     }
@@ -105,10 +103,6 @@ class TrickplayHelper(
         val clampMax = (seekBarContainer.x + seekBarContainer.width - thumbnailDisplayWidth).coerceAtLeast(clampMin)
         thumbnailContainer.x = (scrubberX - thumbnailDisplayWidth / 2f).coerceIn(clampMin, clampMax)
 
-        // Update chapter name and timestamp on every move
-        val chapterName = chapters?.lastOrNull { it.startPositionTicks <= position * Constants.TICKS_PER_MILLISECOND }?.name
-        chapterNameView.isVisible = !chapterName.isNullOrEmpty()
-        if (!chapterName.isNullOrEmpty()) chapterNameView.text = chapterName
         timeView.text = formatPositionAsElapsedTime(position)
 
         sheets.request(tileIndex)
