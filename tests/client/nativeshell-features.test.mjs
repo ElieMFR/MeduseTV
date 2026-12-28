@@ -14,7 +14,11 @@ test('les liens externes ne sont pas annoncés (lien « contribuer aux traductio
 });
 
 test('les fonctions dont la TV se sert restent annoncées', () => {
-    for (const feature of ['clientsettings', 'exit', 'multiserver', 'subtitleappearancesettings']) {
+    for (const feature of ['clientsettings', 'exit', 'multiserver', 'subtitleburnsettings']) {
         assert.ok(features.includes(feature), feature);
     }
+});
+
+test('l’apparence des sous-titres du web n’est pas annoncée (sans effet sur le lecteur de la TV)', () => {
+    assert.ok(!features.includes('subtitleappearancesettings'));
 });
