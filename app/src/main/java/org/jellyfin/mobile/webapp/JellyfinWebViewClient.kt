@@ -81,6 +81,7 @@ abstract class JellyfinWebViewClient(
     override fun shouldInterceptRequest(webView: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
         val path = url.path?.lowercase(Locale.ROOT) ?: return null
+        if (request.isForMainFrame && isWebAppIndex(path)) TvPlugins.onWebAppLoad()
         // TV build: plugins turned off on this TV are not loaded
         TvPlugins.intercept(webView.context, serverUri, url)?.let { return it }
         return when {
@@ -167,6 +168,9 @@ abstract class JellyfinWebViewClient(
 }
 
 /** Une page du serveur hors du client web (ni sa racine, ni /web/) */
+/** La page du client web elle-même, pas une page de plugin. [path] en minuscules. */
+internal fun isWebAppIndex(path: String) = path.endsWith("/web/") || path.endsWith("/web/index.html")
+
 internal fun isSecondaryPage(path: String?, serverPath: String?): Boolean {
     val page = path.orEmpty().trimEnd('/').removeSuffix("/index.html")
     return page != serverPath.orEmpty().trimEnd('/') && !page.endsWith("/web")

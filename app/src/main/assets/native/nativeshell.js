@@ -41,7 +41,8 @@ const features = [
     "multiserver",
     "physicalvolumecontrol",
     "remotecontrol",
-    "subtitleappearancesettings",
+    // « subtitleappearancesettings » absent : le lecteur de la TV prend son style dans les réglages de la TV,
+    // la page Sous-titres du web n'y changeait rien
     "subtitleburnsettings"
 ];
 

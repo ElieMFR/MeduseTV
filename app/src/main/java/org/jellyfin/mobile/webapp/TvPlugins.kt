@@ -16,6 +16,7 @@ import java.util.Locale
  */
 object TvPlugins {
     private const val PREF_SEEN = "tv_plugins_seen"
+    private const val PREF_SEEN_BEFORE = "tv_plugins_seen_before"
     private const val PREF_ENABLED_PREFIX = "tv_plugin_"
 
     // Scripts servis par un CDN mais appartenant à un plugin
@@ -56,8 +57,9 @@ object TvPlugins {
     /** Null pour un plugin inconnu : son nom reste seul. */
     fun description(context: Context, plugin: String) = DESCRIPTIONS[plugin]?.let(context::getString)
 
+    /** Les plugins vus au dernier chargement du client web ou au précédent : un plugin retiré du serveur disparaît. */
     fun seen(context: Context): List<String> =
-        prefs(context).getStringSet(PREF_SEEN, emptySet()).orEmpty()
+        stored(prefs(context))
             // Une version précédente a pu retenir un nom qui n'est pas un plugin
             .filterNot { it.lowercase(Locale.ROOT) in NOT_PLUGINS || it in WEB_PLAYER_ONLY }
             .sortedBy { label(it).lowercase(Locale.ROOT) }
@@ -99,18 +101,37 @@ object TvPlugins {
     }
 
     @Volatile
+    private var newLoad = false
+
+    @Volatile
     private var knownPlugins: Set<String> = emptySet()
 
-    private fun remember(prefs: SharedPreferences, plugin: String) {
-        if (plugin in knownPlugins) return
-        val seen = prefs.getStringSet(PREF_SEEN, emptySet()).orEmpty()
-        knownPlugins = seen + plugin
-        if (plugin !in seen) prefs.edit().putStringSet(PREF_SEEN, seen + plugin).apply()
+    /** Le client web se recharge : ce qu'il demande désormais remplace l'ancienne liste. */
+    fun onWebAppLoad() {
+        newLoad = true
     }
+
+    // Deux listes : un script qui manque à un seul chargement (réseau) ne retire pas son plugin. La liste ne
+    // tourne qu'au premier script reçu, un chargement raté n'efface donc rien
+    @Synchronized
+    private fun remember(prefs: SharedPreferences, plugin: String) {
+        val current = prefs.getStringSet(PREF_SEEN, emptySet()).orEmpty()
+        if (newLoad) {
+            newLoad = false
+            prefs.edit().putStringSet(PREF_SEEN_BEFORE, current).putStringSet(PREF_SEEN, setOf(plugin)).apply()
+        } else if (plugin !in current) {
+            prefs.edit().putStringSet(PREF_SEEN, current + plugin).apply()
+        }
+        knownPlugins = stored(prefs)
+    }
+
+    private fun stored(prefs: SharedPreferences): Set<String> =
+        prefs.getStringSet(PREF_SEEN, emptySet()).orEmpty() +
+            prefs.getStringSet(PREF_SEEN_BEFORE, emptySet()).orEmpty()
 
     private fun prefs(context: Context): SharedPreferences {
         val prefs = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
-        if (knownPlugins.isEmpty()) knownPlugins = prefs.getStringSet(PREF_SEEN, emptySet()).orEmpty()
+        if (knownPlugins.isEmpty()) knownPlugins = stored(prefs)
         return prefs
     }
 }

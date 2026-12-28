@@ -35,6 +35,29 @@ class TvPluginsTest {
     }
 
     @Test
+    fun `un plugin retire du serveur quitte la liste au second chargement`() {
+        val sets = mutableMapOf<String, Set<String>>()
+        val editor = mockk<SharedPreferences.Editor>(relaxed = true)
+        every { editor.putStringSet(any(), any()) } answers {
+            sets[firstArg()] = secondArg<Set<String>>().toSet()
+            editor
+        }
+        every { preferences.getStringSet(any(), any()) } answers { sets[firstArg()] ?: emptySet() }
+        every { preferences.edit() } returns editor
+        fun load(vararg plugins: String) {
+            TvPlugins.onWebAppLoad()
+            plugins.forEach { TvPlugins.intercept(context, address(), address(it, "script.js")) }
+        }
+
+        load("NotifySync", "XFusion")
+        load("NotifySync")
+        TvPlugins.seen(context) shouldBe listOf("NotifySync", "XFusion")
+
+        load("NotifySync")
+        TvPlugins.seen(context) shouldBe listOf("NotifySync")
+    }
+
+    @Test
     fun `les sous-titres ne sont jamais bloques`() {
         val subtitles = address("Videos", "abc", "def", "Subtitles", "2", "0", "Stream.js")
         TvPlugins.intercept(context, address(), subtitles) shouldBe null
