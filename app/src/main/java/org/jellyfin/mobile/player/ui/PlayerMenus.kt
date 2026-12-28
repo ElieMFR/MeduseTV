@@ -221,8 +221,12 @@ class PlayerMenus(
             mediaStreams = listOfNotNull(videoStream),
             prefix = R.string.playback_info_video_streams,
             maxStreams = MAX_VIDEO_STREAMS_DISPLAY,
-            // Le titre de la piste (« E13 ») ne dit rien de l'image
-            streamName = { stream -> stream.displayTitle?.removePrefix("${stream.title} - ") },
+            // Le titre de la piste (« E13 ») ne dit rien de l'image, mais il peut porter la taille : on la remet
+            streamName = { stream ->
+                val name = stream.displayTitle?.removePrefix("${stream.title} - ")
+                val size = qualityOptionsProvider.sizeName(stream.width, stream.height)
+                if (name == null || size == null || size in name) name else "$size - $name"
+            },
             streamSuffix = { stream ->
                 stream.bitRate?.let { bitrate -> " (${formatBitrate(bitrate.toDouble())})" }.orEmpty()
             },
