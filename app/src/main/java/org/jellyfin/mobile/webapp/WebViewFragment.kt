@@ -250,6 +250,8 @@ class WebViewFragment : Fragment(), BackPressInterceptor {
         addJavascriptInterface(nativePlayer, "NativePlayer")
         addJavascriptInterface(mediaSegments, "MediaSegments")
 
+        // La redirection de « / » vers « web/ » n'est pas interceptée : le chargement se compte ici
+        TvPlugins.onWebAppLoad()
         loadUrl("${server.hostname.trimEnd('/')}/")
         postDelayed(timeoutRunnable, Constants.INITIAL_CONNECTION_TIMEOUT)
         postDelayed(showLoadingContainerRunnable, Constants.SHOW_PROGRESS_BAR_DELAY)
