@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV build: le bouton « Passer… » comme avec ElegantFin sur le web, et la jauge violette qui le remplit.
-     Sélectionné, il reste bleu nuit (comme sur la télé côté web) : la jauge s'y lit sans pâlir -->
+<!-- TV build: le bouton « Passer… » comme sur le web (thème ElegantFin + Intro Skipper) : bleu nuit bordé
+     de gris, blanc quand il est sélectionné, et la même jauge violette dans les deux cas -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <selector>
             <item android:state_focused="true">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/skip_button_focused_background" />
-                    <corners android:radius="@dimen/player_skip_button_radius" />
+                    <corners android:radius="@dimen/player_skip_countdown_radius" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
                     <solid android:color="@color/skip_button_background" />
                     <stroke
-                        android:width="1dp"
-                        android:color="@color/player_border" />
-                    <corners android:radius="@dimen/player_skip_button_radius" />
+                        android:width="1.5dp"
+                        android:color="@color/skip_button_text" />
+                    <corners android:radius="@dimen/player_skip_countdown_radius" />
                 </shape>
             </item>
         </selector>
@@ -27,21 +27,8 @@
             android:gravity="start">
             <shape android:shape="rectangle">
                 <solid android:color="@color/skip_button_gauge" />
-                <corners android:radius="@dimen/player_skip_button_radius" />
+                <corners android:radius="@dimen/player_skip_countdown_radius" />
             </shape>
         </clip>
-    </item>
-    <!-- Liseré blanc du bouton sélectionné, par-dessus la jauge -->
-    <item>
-        <selector>
-            <item android:state_focused="true">
-                <shape android:shape="rectangle">
-                    <stroke
-                        android:width="2dp"
-                        android:color="@android:color/white" />
-                    <corners android:radius="@dimen/player_skip_button_radius" />
-                </shape>
-            </item>
-        </selector>
     </item>
 </layer-list>

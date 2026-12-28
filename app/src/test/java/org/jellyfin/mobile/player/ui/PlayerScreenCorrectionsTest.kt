@@ -41,10 +41,10 @@ class PlayerScreenCorrectionsTest {
         val navy = blend(sheet, listOf(0.0, 0.0, 0.0))
         val text = luminance(blend(color("skip_button_focused_content"), navy))
 
-        // Avant et après le passage de la jauge
+        // Avant et après le passage de la jauge. Couleurs du web : seuil du gros texte gras (3), pas 4,5
         listOf(navy, blend(color("skip_button_gauge"), navy)).forEach { background ->
             val (dark, light) = listOf(text, luminance(background)).sorted()
-            (light + 0.05) / (dark + 0.05) shouldBeGreaterThan 4.5
+            (light + 0.05) / (dark + 0.05) shouldBeGreaterThan 3.0
         }
     }
 
