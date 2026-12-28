@@ -46,7 +46,6 @@
     <string name="pref_exoplayer_direct_play_ass">SSA-/ASS-ondertitels toestaan bij direct afspelen</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Toon ondertiteling met enkel een basisstijl om transcoderen te voorkomen. Indien ingeschakeld zijn geavanceerde ondertitelstijlen niet beschikbaar.</string>
     <string name="pref_subtitle_style">Ondertitelingsstijl aanpassen</string>
-    <string name="pref_subtitle_style_summary">Je kunt de ondertitelingsstijl aanpassen in de Android-instellingen</string>
     <string name="player_error_unspecific_exception">Er is iets misgegaan met de speler</string>
     <string name="menu_item_hardware_decoding">Hardwarematig decoderen</string>
     <string name="menu_item_software_decoding">Softwarematig decoderen</string>

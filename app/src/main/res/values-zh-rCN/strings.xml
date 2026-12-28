@@ -46,7 +46,6 @@
     <string name="menu_item_auto">自动</string>
     <string name="player_error_unspecific_exception">播放器出了点问题</string>
     <string name="pref_subtitle_style">自定义字幕样式</string>
-    <string name="pref_subtitle_style_summary">您可以在 Android 设置中更改字幕样式</string>
     <string name="menu_item_hardware_decoding">硬件解码</string>
     <string name="menu_item_software_decoding">软件解码</string>
     <string name="button_use_different_server">使用其它服务器</string>

@@ -50,5 +50,4 @@
     <string name="player_error_unspecific_exception">برای پخش کننده مشکلی پیش آمده</string>
     <string name="menu_item_hardware_decoding">رمزگشایی سخت افزاری</string>
     <string name="pref_exoplayer_direct_play_ass_summary">جلوگیری از رمزگردانی و نمایش زیرنویس‌ها فقط با استایل ساده. اگر فغال باشد شیوه‌‎های پیشرفته زیرنویس غیر قابل استقاده هستند.</string>
-    <string name="pref_subtitle_style_summary">می‌توانید استایل زیرنویس را در تنظیمات اندروید تغییر دهید</string>
 </resources>

@@ -49,6 +49,5 @@
     <string name="activity_name_settings">ޖެލީފިން ސެޓިންގސް</string>
     <string name="pref_exoplayer_direct_play_ass">ޑައިރެކްޓްކޮށް ބަލާއިރު އެސްއެސްއޭ/އޭއެސްއެސް ސަބްޓައިޓަލް ދެއްކިޔަސް އޯކޭ</string>
     <string name="pref_exoplayer_direct_play_ass_summary">ޓްރާންސްކޯޑިން ހުއްޓާލައި ސަބްޓައިޓަލް ހަމައެކަނި ބޭސިކް ސްޓައިލްގައި ދައްކާ. މި އޮޕްޝަން ހިޔާރުކޮއްފިނަމަ ސަބްޓައިޓަލް ސްޓައިލަށް ގެނެވުނު މޮޅެތި ބަދަލުތަކެއް ނުފެންނާނެ.</string>
-    <string name="pref_subtitle_style_summary">އެންޑްރޮއިޑް ސެޓިންގސްއިން ސަބްޓައިޓަލް ސްޓައިލަށް ބަދަލުގެނެވޭނެ</string>
     <string name="pref_subtitle_style">ސަބްޓައިޓަލް ސްޓައިލަށް މޮޅެތި ބަދަލު ގެނޭ</string>
 </resources>

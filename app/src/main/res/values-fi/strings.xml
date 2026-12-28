@@ -49,7 +49,6 @@
     <string name="menu_item_hardware_decoding">Laitteistopurkaminen</string>
     <string name="menu_item_software_decoding">Ohjelmistopurkaminen</string>
     <string name="pref_subtitle_style">Mukauta tekstityksen tyyliä</string>
-    <string name="pref_subtitle_style_summary">Voit muuttaa tekstityksen tyyliä Androidin asetuksista</string>
     <string name="button_use_different_server">Käytä eri palvelinta</string>
     <string name="skip_media_segment">Ohita</string>
     <string name="special_episode">Erikoisjakso</string>

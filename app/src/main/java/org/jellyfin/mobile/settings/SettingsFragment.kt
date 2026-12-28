@@ -139,7 +139,6 @@ class SettingsFragment : Fragment(), BackPressInterceptor {
         if (subtitleSettingsIntent.resolveActivity(requireContext().packageManager) != null) {
             pref(Constants.PREF_SUBTITLE_STYLE) {
                 titleRes = R.string.pref_subtitle_style
-                summaryRes = R.string.pref_subtitle_style_summary
                 defaultOnClick {
                     startActivity(subtitleSettingsIntent)
                 }

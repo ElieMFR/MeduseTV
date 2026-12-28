@@ -38,7 +38,6 @@
     <string name="pref_exoplayer_direct_play_ass">براہ راست پلے میں ایس ایس اے/اے ایس ایس سب ٹائٹلز کی اجازت دیں</string>
     <string name="pref_exoplayer_direct_play_ass_summary">ٹرانس کوڈنگ کو روکیں اور صرف بنیادی اسٹائل کے ساتھ سب ٹائٹلز دکھائیں۔ فعال ہونے پر، اعلی درجے کی سب ٹائٹل اسٹائلنگ دستیاب نہیں ہوگی۔</string>
     <string name="pref_subtitle_style">ذیلی عنوان کے انداز کو حسب ضرورت بنائیں</string>
-    <string name="pref_subtitle_style_summary">آپ اینڈرائیڈ سیٹنگز میں سب ٹائٹل اسٹائل کو تبدیل کر سکتے ہیں</string>
     <plurals name="connection_error_prefix">
         <item quantity="one">کامیابی کے بغیر، ان پٹ کے لیے %d امیدوار کی کوشش کی۔</item>
         <item quantity="other">کامیابی کے بغیر، ان پٹ کے لیے %d امیدواروں کی کوشش کی۔</item>

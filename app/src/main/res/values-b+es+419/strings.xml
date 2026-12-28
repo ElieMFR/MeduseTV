@@ -51,7 +51,6 @@
     <string name="pref_subtitle_style">Personalizar estilo de subtítulos</string>
     <string name="pref_exoplayer_direct_play_ass">Permitir subtítulos SSA/ASS en reproducción directa</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Evitar transcodificar y solo mostrar subtítulos con estilo básico. Estilos avanzados de subtítulos no estarán disponibles si se habilita.</string>
-    <string name="pref_subtitle_style_summary">Puedes cambiar el estilo de subtítulos en las configuraciones de Android</string>
     <string name="skip_media_segment">Saltar</string>
     <string name="special_episode">Especial</string>
     <string name="pref_exoplayer_network_buffer">Tamaño del buffer de reproducción</string>

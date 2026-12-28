@@ -55,6 +55,5 @@
     <string name="network_buffer_extra_large">Çox böyük</string>
     <string name="network_buffer_extra_large_description">Maksimum bufer ölçüsü, yavaş və ya peyk internet bağlantıları üçün nəzərdə tutulub</string>
     <string name="pref_subtitle_style">Altyazı üslubunu fərdiləşdir</string>
-    <string name="pref_subtitle_style_summary">Altyazı üslubunu Android parametrlərində dəyişə bilərsiniz</string>
     <string name="special_episode">Xüsusi</string>
 </resources>

@@ -47,7 +47,6 @@
     <string name="menu_item_software_decoding">ソフトウェアデコード</string>
     <string name="menu_item_hardware_decoding">ハードウェアデコード</string>
     <string name="pref_subtitle_style">字幕スタイルのカスタマイズ</string>
-    <string name="pref_subtitle_style_summary">Androidの設定で字幕のスタイルを変更できます</string>
     <string name="pref_exoplayer_direct_play_ass_summary">トランスコーディングを防止し、基本的なスタイルの字幕のみを表示します。有効にすると、高度な字幕スタイルは使用できません。</string>
     <string name="pref_exoplayer_direct_play_ass">直接再生時にSSA/ASS字幕を許可する</string>
     <string name="skip_media_segment">スキップ</string>

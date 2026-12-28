@@ -50,7 +50,6 @@
     <string name="player_error_unspecific_exception">Щось пішло не так з плеєром</string>
     <string name="menu_item_software_decoding">Програмне декодування</string>
     <string name="button_use_different_server">Використовувати інший сервер</string>
-    <string name="pref_subtitle_style_summary">Ви можете змінити стиль субтитрів у налаштуваннях Android</string>
     <string name="skip_media_segment">Пропустити</string>
     <string name="special_episode">Спецвипуски</string>
     <string name="pref_exoplayer_network_buffer">Обсяг буферизації</string>

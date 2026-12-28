@@ -43,7 +43,6 @@
     <string name="dialog_web_view_not_supported">WebView가 지원되지 않음</string>
     <string name="menu_item_auto">자동</string>
     <string name="menu_item_software_decoding">소프트웨어 디코딩</string>
-    <string name="pref_subtitle_style_summary">안드로이드 설정에서 자막 스타일을 변경할 수 있습니다</string>
     <string name="pref_exoplayer_direct_play_ass">직접 플레이시 SSA/ASS 자막 허용</string>
     <string name="pref_subtitle_style">자막 스타일 변경</string>
     <string name="player_error_unspecific_exception">플레이어에 문제가 발생했습니다</string>

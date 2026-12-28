@@ -50,7 +50,6 @@
     <string name="pref_category_video_player">वीडियो प्लेयर</string>
     <string name="pref_exoplayer_direct_play_ass">Direct Play में SSA/ASS उपशीर्षक की अनुमति दें</string>
     <string name="pref_subtitle_style">उपशीर्षक स्टाइल कस्टमाइज करें</string>
-    <string name="pref_subtitle_style_summary">आप एंड्रॉयड सेटिंग में उपशीर्षक स्टाइल बदल सकते हैं</string>
     <string name="skip_media_segment">स्किप</string>
     <string name="pref_exoplayer_network_buffer">प्लेबैक बफ़र की लंबाई</string>
     <string name="network_buffer_auto">स्वतः</string>

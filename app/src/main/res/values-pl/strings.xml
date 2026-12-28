@@ -47,7 +47,6 @@
     <string name="pref_exoplayer_direct_play_ass_summary">Zablokuje transkodowanie i pokaż napisy z podstawowym stylem. Zaawansowane style napisów nie będą dostępne jeśli ustawienie jest włączone.</string>
     <string name="player_error_unspecific_exception">Problem z odtwarzaczem</string>
     <string name="pref_subtitle_style">Dostosuj styl napisów</string>
-    <string name="pref_subtitle_style_summary">Możesz zmienić styl napisów w ustawieniach Androida</string>
     <string name="button_use_different_server">Użyj innego serwera</string>
     <string name="menu_item_hardware_decoding">Dekodowanie sprzętowe</string>
     <string name="menu_item_software_decoding">Dekodowanie programowe</string>

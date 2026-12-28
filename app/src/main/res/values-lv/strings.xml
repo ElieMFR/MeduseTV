@@ -44,7 +44,6 @@
     <string name="pref_exoplayer_direct_play_ass">Atļaut SSA/ASS subtitrus tiešā atskaņošaņā</string>
     <string name="pref_category_video_player">Video atskaņotājs</string>
     <string name="host_input_hint">Host</string>
-    <string name="pref_subtitle_style_summary">Subtitru stilu varat mainīt Android iestatījumos</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Novērst pārkodēšanu un rādīt subtitrus tikai ar pamata stilu. Ja šī opcija ir iespējota, uzlabota subtitru stilizācija nebūs pieejama.</string>
     <string name="pref_subtitle_style">Pielāgot subtitru stilu</string>
     <plurals name="connection_error_prefix">

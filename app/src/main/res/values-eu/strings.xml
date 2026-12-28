@@ -51,7 +51,6 @@
     <string name="menu_item_hardware_decoding">Hardwarearen deskodetzea</string>
     <string name="menu_item_software_decoding">Softwarearen deskodetzea</string>
     <string name="pref_subtitle_style">Pertsonalizatu azpitituluen estiloa</string>
-    <string name="pref_subtitle_style_summary">Azpitituluen estiloa alda dezakezu Android ezarpenetan</string>
     <string name="special_episode">Berezia</string>
     <string name="pref_exoplayer_network_buffer">Erreprodukzio-bufferraren tamaina</string>
     <string name="network_buffer_auto">Auto</string>

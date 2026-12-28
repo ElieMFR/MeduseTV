@@ -53,7 +53,6 @@
     <string name="menu_item_hardware_decoding">يفك الترميز باستخدام كرت الشاشة</string>
     <string name="menu_item_software_decoding">يفك الترميز باستخدام المعالج</string>
     <string name="pref_subtitle_style">تعديل كيفية ظهور الترجمة</string>
-    <string name="pref_subtitle_style_summary">بإمكان تغيير إعدادات كيفية ظهور الترجمة في إعدادات الـ Android</string>
     <string name="skip_media_segment">تخطي</string>
     <string name="special_episode">متميز</string>
     <string name="pref_exoplayer_network_buffer">حجم مخزن التشغيل المؤقت</string>

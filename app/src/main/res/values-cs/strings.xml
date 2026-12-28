@@ -51,7 +51,6 @@
     <string name="menu_item_hardware_decoding">Hardwarové překódování</string>
     <string name="menu_item_software_decoding">Softwarové překódování</string>
     <string name="pref_subtitle_style">Přizpůsobit vzhled titulků</string>
-    <string name="pref_subtitle_style_summary">V nastavení Androidu můžete změnit vzhled titulků</string>
     <string name="button_use_different_server">Použít jiný server</string>
     <string name="skip_media_segment">Přeskočit</string>
     <string name="special_episode">Speciál</string>

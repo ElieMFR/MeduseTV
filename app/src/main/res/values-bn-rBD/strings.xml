@@ -50,6 +50,5 @@
     <string name="pref_category_video_player">ভিডিও প্লেয়ার</string>
     <string name="pref_exoplayer_direct_play_ass_summary">ট্রান্সকোডিং বাদ দিয়ে শুধুমাত্র বেসিক স্টাইলিং সহ সাবটাইটেল দেখান। চালু করা হলে উন্নত সাবটাইটেল স্টাইলিং এবেইলএবল হবে না।</string>
     <string name="pref_subtitle_style">সাবটাইটেল স্টাইল কাস্টমাইজ করুন</string>
-    <string name="pref_subtitle_style_summary">আপনি অ্যান্ড্রয়েড সেটিংসে সাবটাইটেল স্টাইল পরিবর্তন করতে পারবেন</string>
     <string name="skip_media_segment">এড়িয়ে যান</string>
 </resources>

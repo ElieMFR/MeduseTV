@@ -48,7 +48,6 @@
     <string name="pref_subtitle_style">Personalizar estilo de subtítulos</string>
     <string name="button_use_different_server">Usar otro servidor</string>
     <string name="pref_exoplayer_direct_play_ass">Permitir subtítulos SSA/ASS en preproducción directa</string>
-    <string name="pref_subtitle_style_summary">Podes cambiar el estilo de los subtítulos en la configuración de Android</string>
     <string name="menu_item_software_decoding">Decodificación por Software</string>
     <string name="menu_item_hardware_decoding">Decodificación por Hardware</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Evitae la transcodificación y mostrar los subtítulos sólo con un estilo básico. El estilo avanzado de los subtítulos no estará disponible si se activa.</string>

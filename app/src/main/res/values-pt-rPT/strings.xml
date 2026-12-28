@@ -50,7 +50,6 @@
     <string name="menu_item_software_decoding">Descodificação de Software</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Prevenir a transcodificação e mostrar legendas apenas com estilo básico. O estilo de legendas avançado não estará disponível se este estiver ativado.</string>
     <string name="pref_subtitle_style">Personalizar o estilo das legendas</string>
-    <string name="pref_subtitle_style_summary">Pode alterar o estilo das legendas nas definições do Android</string>
     <string name="pref_exoplayer_direct_play_ass">Permitir legendas SSA/ASS no direct play</string>
     <string name="skip_media_segment">Saltar</string>
     <string name="special_episode">Especial</string>

@@ -50,5 +50,4 @@
     <string name="menu_item_software_decoding">Софтверско декодирање</string>
     <string name="pref_exoplayer_direct_play_ass">Дозволете SSA/ASS преводи во директна репродукција</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Спречете транскодирање и прикажувајте преводи само со основен стил. Напредниот стил на титл нема да биде достапен ако е овозможено.</string>
-    <string name="pref_subtitle_style_summary">Можете да го промените стилот на преводот во поставките на Android</string>
 </resources>

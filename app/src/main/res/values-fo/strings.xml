@@ -53,7 +53,6 @@
         <item quantity="one">Royndi %d uppskot til ambætara uttan úrslit.</item>
         <item quantity="other">Royndi %d uppskot til ambætara uttan úrslit.</item>
     </plurals>
-    <string name="pref_subtitle_style_summary">Sniðið á undirtekstum kann tillagast í Android-stillingum</string>
     <string name="notification_action_pause">Pausa</string>
     <string name="pref_exoplayer_direct_play_ass">Loyv SSA/ASS undirtekstum undir beinleiðis spæling</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Hindrar umkoting og vísur undirtekstir uttan víðkað stavsnið. Er hetta virkja verður tillagað undirtekstastavsnið ikki brúkt.</string>

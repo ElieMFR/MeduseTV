@@ -47,7 +47,6 @@
     <string name="pref_exoplayer_direct_play_ass">直接播放嗰陣允許 SSA/ASS 字幕</string>
     <string name="pref_exoplayer_direct_play_ass_summary">防止轉碼並僅以基本樣式顯示字幕。啟用後將無法使用高級字幕樣式。</string>
     <string name="pref_subtitle_style">自訂字幕樣式</string>
-    <string name="pref_subtitle_style_summary">你可以在 Android 設定入面更改字幕樣式</string>
     <string name="special_episode">特輯</string>
     <string name="pref_exoplayer_network_buffer">播放緩衝大細</string>
     <string name="network_buffer_auto">自動</string>

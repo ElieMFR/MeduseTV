@@ -49,7 +49,6 @@
     <string name="button_use_different_server">Usar servidor diferente</string>
     <string name="menu_item_hardware_decoding">Decodificación con hardware</string>
     <string name="menu_item_software_decoding">Decodificacióon con software</string>
-    <string name="pref_subtitle_style_summary">Puedes cambiar el estilo de subtítulos en las configuraciones de Android</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Evitar transcodificar y solo mostrar subtítulos con estilo básico. Estilos avanzados de subtítulos no estarán disponibles si se habilita.</string>
     <string name="pref_subtitle_style">Personalizar estilo de subtítulos</string>
     <string name="skip_media_segment">Saltar</string>

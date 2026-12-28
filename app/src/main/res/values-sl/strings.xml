@@ -50,7 +50,6 @@
     <string name="menu_item_hardware_decoding">Dekodiranje s strojno opremo</string>
     <string name="menu_item_software_decoding">Dekodiranje s programsko opremo</string>
     <string name="pref_subtitle_style">Prilagodi slog podnapisov</string>
-    <string name="pref_subtitle_style_summary">Slog podnapisov lahko spremenite v nastavitvah sistema Android</string>
     <string name="pref_exoplayer_direct_play_ass">Dovoli SSA/ASS podnapise v neposrednem predvajanju</string>
     <string name="pref_exoplayer_direct_play_ass_summary">Prepreči prekodiranje in prikaže podnapise z osnovnimi slogi. Napredno oblikovanje podnapisov ne bo na voljo.</string>
     <string name="skip_media_segment">Preskoči</string>

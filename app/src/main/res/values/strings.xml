@@ -85,20 +85,19 @@
 
 
     <string name="activity_name_settings">Méduse TV settings</string>
-    <string name="pref_category_video_player">Video player</string>
-    <string name="pref_exoplayer_direct_play_ass">Simplified subtitles</string>
-    <string name="pref_exoplayer_direct_play_ass_summary">The video is not converted, but effects are lost.</string>
-    <string name="pref_exoplayer_network_buffer">Video loaded in advance</string>
+    <string name="pref_category_video_player">TV player</string>
+    <string name="pref_exoplayer_direct_play_ass">Subtitles without burn-in</string>
+    <string name="pref_exoplayer_direct_play_ass_summary">Better performance</string>
+    <string name="pref_exoplayer_network_buffer">Playback buffer</string>
     <string name="network_buffer_auto">Normal</string>
     <string name="network_buffer_auto_description">Suits most videos</string>
-    <string name="network_buffer_large">Up to 2 minutes</string>
+    <string name="network_buffer_large">Large (2 min)</string>
     <string name="network_buffer_large_description">If playback stops now and then</string>
-    <string name="network_buffer_extra_large">Up to 4 minutes</string>
+    <string name="network_buffer_extra_large">Very large (4 min)</string>
     <string name="network_buffer_extra_large_description">For a slow or satellite connection</string>
 
 
     <string name="pref_subtitle_style">Subtitle appearance</string>
-    <string name="pref_subtitle_style_summary">Size and color, in the TV settings</string>
 
     <string name="special_episode">Special</string>
     <string name="player_episodes">Episodes</string>
