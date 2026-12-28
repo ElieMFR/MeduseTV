@@ -31,9 +31,17 @@ class AudioLabelsTest {
         audioLabels(streams.toList(), words, Locale.FRANCE).values.toList()
 
     @Test
-    fun `langue, format et canaux en clair`() {
+    fun `langue et canaux en clair, sans le format`() {
         labels(stream(1, "fre", "dts", "stereo", default = true), stream(2, "eng", "eac3", "5.1")) shouldBe
-            listOf("Français · DTS · stéréo (par défaut)", "Anglais · Dolby Digital+ · 5.1")
+            listOf("Français · stéréo (par défaut)", "Anglais · 5.1")
+    }
+
+    @Test
+    fun `le format départage deux pistes, et reste dans les informations de lecture`() {
+        val twins = arrayOf(stream(1, "fre", "dts", "5.1"), stream(2, "fre", "ac3", "5.1"))
+        labels(*twins) shouldBe listOf("Français · DTS · 5.1", "Français · Dolby Digital · 5.1")
+        audioLabels(listOf(stream(1, "fre", "aac", "stereo")), words, Locale.FRANCE, withCodec = true)
+            .getValue(1) shouldBe "Français · AAC · stéréo"
     }
 
     @Test

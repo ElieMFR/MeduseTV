@@ -29,8 +29,16 @@ class EpisodeQueueTest {
 
     @Test
     fun `le libelle porte le numero, le titre et la coche`() {
-        episodeLabel(3, "Titre", played = false) shouldBe "3. Titre"
-        episodeLabel(3, "Titre", played = true) shouldBe "3. Titre  ✓"
-        episodeLabel(null, "Spécial", played = false) shouldBe "Spécial"
+        episodeLabel(3, "Titre") shouldBe "3. Titre"
+        episodeLabel(null, "Spécial") shouldBe "Spécial"
+    }
+
+    @Test
+    fun `le temps restant d'un épisode commencé, arrondi à la minute d'au-dessus`() {
+        val minute = 600_000_000L
+        minutesLeft(6 * minute, 24 * minute) shouldBe 18
+        minutesLeft(24 * minute - 1, 24 * minute) shouldBe 1
+        minutesLeft(0, 24 * minute) shouldBe null
+        minutesLeft(null, 24 * minute) shouldBe null
     }
 }

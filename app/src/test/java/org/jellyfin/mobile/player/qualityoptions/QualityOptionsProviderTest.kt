@@ -23,4 +23,13 @@ class QualityOptionsProviderTest {
         assertEquals(listOf(0, 480), heights(640, 360))
         assertEquals(listOf(0, 2160, 1080, 720, 480), heights(null, null))
     }
+
+    @Test
+    fun `la taille de l'image est nommée comme au menu`() {
+        val provider = QualityOptionsProvider()
+        assertEquals("4K", provider.sizeName(3840, 1600))
+        assertEquals("1080p", provider.sizeName(1920, 800))
+        assertEquals("480p", provider.sizeName(640, 480))
+        assertEquals(null, provider.sizeName(null, null))
+    }
 }

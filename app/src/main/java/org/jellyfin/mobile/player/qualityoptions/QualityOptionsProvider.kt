@@ -14,6 +14,19 @@ class QualityOptionsProvider {
         QualityOption(maxHeight = 480, bitrate = 1500000),
     )
 
+    /** « 4K », « 1080p »… : la taille de l'image telle qu'on la nomme, null si inconnue. */
+    @Suppress("MagicNumber")
+    fun sizeName(videoWidth: Int?, videoHeight: Int?): String? {
+        if (videoWidth == null || videoHeight == null || videoHeight <= 0) return null
+        val width = maxOf(videoWidth, videoHeight * 16 / 9)
+        return when {
+            width >= 3800 -> "4K"
+            width >= 1900 -> "1080p"
+            width >= 1260 -> "720p"
+            else -> "${videoHeight}p"
+        }
+    }
+
     @Suppress("MagicNumber")
     fun getApplicableQualityOptions(videoWidth: Int?, videoHeight: Int?): List<QualityOption> {
         // TV build: sans la taille de l'image, tous les choix sont proposés

@@ -73,17 +73,30 @@ private val CODEC_NAMES = mapOf(
     "vorbis" to "Vorbis",
 )
 
-private fun audioLabel(stream: MediaStream, words: AudioWords, locale: Locale): String {
+private fun audioLabel(stream: MediaStream, words: AudioWords, locale: Locale, withCodec: Boolean): String {
     val name = languageName(stream.language, locale) ?: stream.title?.trim()?.ifEmpty { null } ?: words.unknown
-    val codec = stream.codec?.lowercase(Locale.ROOT)?.let { CODEC_NAMES[it] ?: it.uppercase(Locale.ROOT) }
+    val codec = stream.codec?.takeIf { withCodec }?.lowercase(Locale.ROOT)?.let { CODEC_NAMES[it] ?: it.uppercase(Locale.ROOT) }
     val channels = stream.channelLayout?.let { if (it.equals("stereo", ignoreCase = true)) words.stereo else it }
     val label = listOfNotNull(name, codec, channels).joinToString(" · ")
     return if (stream.isDefault) "$label (${words.default})" else label
 }
 
-/** Noms des pistes son dans la langue de la TV : « Français · DTS · stéréo (par défaut) ». */
-fun audioLabels(streams: List<MediaStream>, words: AudioWords, locale: Locale): Map<Int, String> {
-    val plain = streams.associate { it.index to audioLabel(it, words, locale) }
+/**
+ * Noms des pistes son dans la langue de la TV : « Français · stéréo (par défaut) ».
+ * Le format (DTS, AAC…) n'est ajouté que s'il est demandé ou s'il départage deux pistes.
+ */
+fun audioLabels(
+    streams: List<MediaStream>,
+    words: AudioWords,
+    locale: Locale,
+    withCodec: Boolean = false,
+): Map<Int, String> {
+    val short = streams.associate { it.index to audioLabel(it, words, locale, withCodec) }
+    val twins = short.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    val plain = streams.associate { stream ->
+        val label = short.getValue(stream.index)
+        stream.index to if (label in twins) audioLabel(stream, words, locale, withCodec = true) else label
+    }
     val shared = plain.values.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
     val seen = mutableMapOf<String, Int>()
     return streams.associate { stream ->

@@ -30,8 +30,10 @@ import org.jellyfin.mobile.player.ui.playermenuhelper.PlayerMenuHelper
 import org.jellyfin.mobile.player.ui.playermenuhelper.SkipMediaSegmentButton
 import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.MediaStream
+import org.jellyfin.sdk.model.api.PlayMethod
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import java.text.DecimalFormat
 import java.util.Locale
 
 /**
@@ -59,6 +61,7 @@ class PlayerMenus(
     private val subtitlesMenu: PopupMenu = createSubtitlesMenu()
     private val speedMenu: PopupMenu = createSpeedMenu()
     private val qualityMenu: PopupMenu = createQualityMenu()
+    private var watchedSize: String? = null
     private val decoderMenu: PopupMenu = createDecoderMenu()
     private val settingsMenu: PopupMenu = createSettingsMenu()
     private val bubble = PlayerBubbleMenu()
@@ -182,15 +185,15 @@ class PlayerMenus(
             mediaSource.selectedAudioStream,
         )
         // TV build: the audio tracks are named in the language of the TV, like the subtitle tracks
-        val audioNames = audioLabels(
-            audioStreams,
-            AudioWords(
-                default = context.getString(R.string.player_audio_default),
-                stereo = context.getString(R.string.player_audio_stereo),
-                unknown = context.getString(R.string.player_subtitle_unknown_language),
-            ),
-            context.resources.configuration.locales[0],
+        val words = AudioWords(
+            default = context.getString(R.string.player_audio_default),
+            stereo = context.getString(R.string.player_audio_stereo),
+            unknown = context.getString(R.string.player_subtitle_unknown_language),
         )
+        val locale = context.resources.configuration.locales[0]
+        val audioNames = audioLabels(audioStreams, words, locale)
+        // Les informations de lecture gardent le format de chaque piste
+        val technicalNames = audioLabels(audioStreams, words, locale, withCodec = true)
         audioNames.forEach { (index, name) -> audioStreamsMenu.menu.findItem(index)?.title = name }
 
         val subtitleStreams = mediaSource.subtitleStreams
@@ -203,14 +206,23 @@ class PlayerMenus(
                 mediaSource.maxStreamingBitrate,
                 videoStream?.width,
                 videoStream?.height,
+                // Un flux converti n'a plus la taille d'origine, qu'on ne connaît alors pas
+                transcoding = mediaSource.playMethod == PlayMethod.TRANSCODE,
             )
         }
 
-        val playMethod = context.getString(R.string.playback_info_play_method, mediaSource.playMethod)
+        val methodName = when (mediaSource.playMethod) {
+            PlayMethod.DIRECT_PLAY -> R.string.player_method_direct_play
+            PlayMethod.DIRECT_STREAM -> R.string.player_method_direct_stream
+            PlayMethod.TRANSCODE -> R.string.player_method_transcode
+        }
+        val playMethod = context.getString(R.string.playback_info_play_method, context.getString(methodName))
         val videoTracksInfo = buildMediaStreamsInfo(
             mediaStreams = listOfNotNull(videoStream),
             prefix = R.string.playback_info_video_streams,
             maxStreams = MAX_VIDEO_STREAMS_DISPLAY,
+            // Le titre de la piste (« E13 ») ne dit rien de l'image
+            streamName = { stream -> stream.displayTitle?.removePrefix("${stream.title} - ") },
             streamSuffix = { stream ->
                 stream.bitRate?.let { bitrate -> " (${formatBitrate(bitrate.toDouble())})" }.orEmpty()
             },
@@ -219,7 +231,7 @@ class PlayerMenus(
             mediaStreams = audioStreams,
             prefix = R.string.playback_info_audio_streams,
             maxStreams = MAX_AUDIO_STREAMS_DISPLAY,
-            streamName = { stream -> audioNames[stream.index] },
+            streamName = { stream -> technicalNames[stream.index] },
         )
 
         playbackInfo.text = listOf(
@@ -261,7 +273,7 @@ class PlayerMenus(
         streamName: (MediaStream) -> String? = { it.displayTitle },
     ): String = mediaStreams.joinToString(
         "\n",
-        "${fragment.getString(prefix)}:\n",
+        "${fragment.getString(R.string.player_info_heading, fragment.getString(prefix))}\n",
         limit = maxStreams,
         truncated = fragment.getString(R.string.playback_info_and_x_more, mediaStreams.size - maxStreams),
     ) { stream ->
@@ -303,7 +315,7 @@ class PlayerMenus(
     private fun createSpeedMenu() = PopupMenu(context, settingsButton).apply {
         for (step in SPEED_MENU_STEP_MIN..SPEED_MENU_STEP_MAX) {
             val newSpeed = step * SPEED_MENU_STEP_SIZE
-            menu.add(SPEED_MENU_GROUP, step, Menu.NONE, "${newSpeed}x").isChecked = newSpeed == 1f
+            menu.add(SPEED_MENU_GROUP, step, Menu.NONE, "${DecimalFormat("0.##").format(newSpeed)}×").isChecked = newSpeed == 1f
         }
         menu.setGroupCheckable(SPEED_MENU_GROUP, true, true)
         setOnMenuItemClickListener { clickedItem: MenuItem ->
@@ -377,8 +389,13 @@ class PlayerMenus(
         else -> null
     }
 
-    private fun currentSetting(item: MenuItem): CharSequence =
-        submenuOf(item.itemId)?.menu?.checkedTitle() ?: ""
+    private fun currentSetting(item: MenuItem): CharSequence {
+        val choice = submenuOf(item.itemId)?.menu?.checkedTitle() ?: ""
+        // « Automatique (1080p) » sur la seule ligne des réglages : dans la liste, on le prendrait pour « 1080p »
+        val automaticQuality = item.itemId == R.string.menu_item_quality &&
+            choice.toString() == context.getString(R.string.menu_item_auto)
+        return if (automaticQuality && watchedSize != null) "$choice ($watchedSize)" else choice
+    }
 
     /** The Android menu only keeps the lines and their choice, the bubble shows them. */
     private fun open(
@@ -399,13 +416,18 @@ class PlayerMenus(
     fun showEpisodes(
         title: CharSequence,
         labels: List<String>,
+        notes: List<String>,
         current: Int,
         onSide: ((Int) -> Unit)? = null,
         onPick: (Int) -> Unit,
     ) {
         val rows = labels.mapIndexed { index, label ->
             val playing = index == current
-            val value = if (playing) context.getString(R.string.player_episode_current) else ""
+            val value = if (playing) {
+                context.getString(R.string.player_episode_current)
+            } else {
+                notes.getOrNull(index).orEmpty()
+            }
             BubbleRow(index, label, value, playing)
         }
         if (isEpisodeListShowing) bubble.keepOpen()
@@ -487,8 +509,15 @@ class PlayerMenus(
             ?: context.getString(R.string.player_subtitles_disabled)
     }
 
-    private fun buildQualityMenu(menu: Menu, maxStreamingBitrate: Int?, videoWidth: Int?, videoHeight: Int?) {
+    private fun buildQualityMenu(
+        menu: Menu,
+        maxStreamingBitrate: Int?,
+        videoWidth: Int?,
+        videoHeight: Int?,
+        transcoding: Boolean,
+    ) {
         menu.clear()
+        watchedSize = qualityOptionsProvider.sizeName(videoWidth, videoHeight).takeUnless { transcoding }
         val options = qualityOptionsProvider.getApplicableQualityOptions(videoWidth, videoHeight)
         options.forEach { option ->
             val title = when (option.maxHeight) {

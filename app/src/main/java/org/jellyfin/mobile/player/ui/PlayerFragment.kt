@@ -47,6 +47,7 @@ import org.jellyfin.mobile.player.interaction.PlayerWebPreferences
 import org.jellyfin.mobile.player.queue.ZapKind
 import org.jellyfin.mobile.player.queue.channelLabel
 import org.jellyfin.mobile.player.queue.episodeLabel
+import org.jellyfin.mobile.player.queue.minutesLeft
 import org.jellyfin.mobile.webapp.TvPlugins
 import org.jellyfin.mobile.player.queue.isChannelEpisode
 import org.jellyfin.mobile.player.queue.seasonTitle
@@ -488,6 +489,13 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         }
     }
 
+    /** « Vu » écrit en toutes lettres (la coche veut dire « choisi » ailleurs), ou ce qu'il reste à voir. */
+    private fun episodeNote(episode: BaseItemDto): String {
+        if (episode.userData?.played == true) return getString(R.string.player_episode_watched)
+        val left = minutesLeft(episode.userData?.playbackPositionTicks, episode.runTimeTicks) ?: return ""
+        return resources.getQuantityString(R.plurals.player_episode_minutes_left, left, left)
+    }
+
     /** TV build: [episodes] of the season at [season] in [seasons], left and right show the other seasons. */
     private fun showEpisodeList(episodes: List<BaseItemDto>, seasons: List<BaseItemDto>, season: Int) {
         val currentId = (viewModel.queueManager.getCurrentMediaSourceOrNull() as? RemoteJellyfinMediaSource)?.itemId
@@ -498,7 +506,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         val labels = episodes.map {
             when (kind) {
                 ZapKind.LIVE -> channelLabel(it.channelNumber, it.name, it.currentProgram?.name)
-                else -> episodeLabel(it.indexNumber, it.name, it.userData?.played == true)
+                else -> episodeLabel(it.indexNumber, it.name)
             }
         }
         // A channel names its seasons in English, the number is enough to say it in the TV language
@@ -518,6 +526,7 @@ class PlayerFragment : Fragment(), BackPressInterceptor {
         playerMenus?.showEpisodes(
             title = seasonTitle(title, season, seasons.size),
             labels = labels,
+            notes = episodes.map { if (kind == ZapKind.LIVE) "" else episodeNote(it) },
             current = current,
             onSide = switchSeason,
         ) { index -> if (index != current) viewModel.playEpisode(episodes[index], episodes) }

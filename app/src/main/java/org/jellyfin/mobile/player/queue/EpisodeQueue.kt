@@ -39,8 +39,14 @@ fun channelLabel(number: String?, name: String?, program: String?): String {
     return listOfNotNull(channel, program).joinToString(" · ")
 }
 
-/** « 3. Titre », avec une coche quand l'épisode est déjà vu */
-fun episodeLabel(number: Int?, name: String?, played: Boolean): String {
-    val title = listOfNotNull(number?.let { "$it." }, name).joinToString(" ")
-    return if (played) "$title  ✓" else title
+/** « 3. Titre » */
+fun episodeLabel(number: Int?, name: String?): String =
+    listOfNotNull(number?.let { "$it." }, name).joinToString(" ")
+
+private const val TICKS_PER_MINUTE = 600_000_000L
+
+/** Minutes qu'il reste à voir d'un épisode commencé, null s'il ne l'est pas. */
+fun minutesLeft(positionTicks: Long?, runTimeTicks: Long?): Int? {
+    if (positionTicks == null || runTimeTicks == null || positionTicks <= 0 || positionTicks >= runTimeTicks) return null
+    return ((runTimeTicks - positionTicks + TICKS_PER_MINUTE - 1) / TICKS_PER_MINUTE).toInt()
 }

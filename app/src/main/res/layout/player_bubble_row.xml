@@ -28,7 +28,7 @@
         android:duplicateParentState="true"
         android:maxLines="1"
         android:textColor="@color/player_bubble_value"
-        android:textSize="12sp" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/row_check"
