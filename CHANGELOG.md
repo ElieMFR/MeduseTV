@@ -12,11 +12,13 @@
 ✨ new or improved · 🐛 fixed
 
 ### 1.7 · Watch together and notifications
-<sub>27 December 2026</sub>
+<sub>27 to 28 December 2026</sub>
 
 - ✨ SyncPlay works with the integrated player
 - ✨ NotifySync bell and list inside the player, with the time
+- ✨ Notification list, seek thumbnail and Skip button look like the web
 - 🐛 Live TV quality, time bar and channel change fixed
+- 🐛 Sharp seek thumbnails, notification list fixed
 
 ### 1.6 · Moving to GitHub
 <sub>26 to 27 December 2026</sub>
@@ -82,11 +84,13 @@
 ✨ nouveau ou amélioré · 🐛 corrigé
 
 ### 1.7 · Visionnage à plusieurs et nouveautés
-<sub>27 décembre 2026</sub>
+<sub>du 27 au 28 décembre 2026</sub>
 
 - ✨ SyncPlay fonctionne avec le lecteur intégré
 - ✨ Cloche et liste NotifySync dans le lecteur, avec l'heure
+- ✨ La liste des nouveautés, la vignette d'avance rapide et le bouton Passer ressemblent au web
 - 🐛 Qualité, barre de temps et changement de chaîne en direct corrigés
+- 🐛 Vignettes d'avance rapide nettes, liste des nouveautés corrigée
 
 ### 1.6 · Passage sur GitHub
 <sub>du 26 au 27 décembre 2026</sub>
