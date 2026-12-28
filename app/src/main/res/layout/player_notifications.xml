@@ -1,22 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV build: panneau de la cloche NotifySync, fond opaque comme sur le web -->
+<!-- TV build: panneau de la cloche, mêmes tailles et traits que sur le web -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/player_notification_background"
-    android:orientation="vertical"
-    android:padding="8dp">
+    android:orientation="vertical">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="14dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="8dp"
+        android:background="#4D000000"
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="12dp"
         android:text="@string/player_notifications_title"
-        android:textColor="@android:color/white"
-        android:textSize="16sp"
+        android:textColor="#DEFFFFFF"
+        android:textSize="11.25sp"
         android:textStyle="bold" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:background="@color/player_notification_line" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -27,14 +31,24 @@
             android:id="@+id/notification_tabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="15dp"
+            android:paddingVertical="7.5dp" />
     </HorizontalScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:background="@color/player_notification_line" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:scrollbars="none">
+        android:fadeScrollbars="false"
+        android:scrollbarSize="6dp"
+        android:scrollbarStyle="insideInset"
+        android:scrollbarThumbVertical="@drawable/player_notification_scrollbar">
 
         <LinearLayout
             android:id="@+id/notification_list"

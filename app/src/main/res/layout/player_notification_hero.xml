@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="15dp">
 
             <LinearLayout
                 android:id="@+id/notification_badges"
@@ -41,40 +41,44 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
                 android:shadowColor="#FF000000"
                 android:shadowDy="2"
-                android:shadowRadius="4"
-                android:textColor="@android:color/white"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:shadowRadius="4" />
 
             <TextView
                 android:id="@+id/notification_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
+                android:textColor="#CCFFFFFF"
+                android:textSize="10.5sp"
+                android:layout_marginTop="3dp"
                 android:shadowColor="#FF000000"
                 android:shadowDy="1"
-                android:shadowRadius="3"
-                android:textColor="#FFDDDDDD"
-                android:textSize="12sp" />
+                android:shadowRadius="3" />
         </LinearLayout>
     </FrameLayout>
 
     <TextView
         android:id="@+id/notification_dismiss"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
         android:layout_gravity="top|end"
-        android:layout_margin="4dp"
+        android:layout_margin="7.5dp"
         android:alpha="0"
         android:background="@drawable/player_button_background"
         android:contentDescription="@string/player_notifications_dismiss"
         android:focusable="true"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="✕"
         android:textColor="@color/player_button_content"
-        android:textSize="12sp" />
+        android:textSize="9sp" />
 </FrameLayout>

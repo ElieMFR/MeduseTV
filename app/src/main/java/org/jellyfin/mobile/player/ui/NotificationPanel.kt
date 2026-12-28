@@ -28,6 +28,8 @@ import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
+private const val MAX_HEIGHT_PERCENT = 80
+
 /** Ce que le panneau demande au lecteur. */
 internal class NotificationPanelHost(
     val load: suspend () -> List<Notification>?,
@@ -73,11 +75,14 @@ internal class NotificationPanel(
         val context = anchor.context
         val resources = context.resources
         val view = LayoutInflater.from(context).inflate(R.layout.player_notifications, null) as ViewGroup
-        val width = resources.getDimensionPixelSize(R.dimen.player_bubble_width_wide)
+        val width = resources.getDimensionPixelSize(R.dimen.player_notification_width)
         val location = IntArray(2).also(anchor::getLocationInWindow)
         val top = location[1] + anchor.height + resources.getDimensionPixelSize(R.dimen.player_bubble_gap)
         val margin = resources.getDimensionPixelSize(R.dimen.player_safe_margin)
-        room = anchor.rootView.height - top - resources.getDimensionPixelSize(R.dimen.player_notification_bottom_margin)
+        val free = anchor.rootView.height - top - resources.getDimensionPixelSize(R.dimen.player_notification_bottom_margin)
+        // Comme sur le web : jamais plus de 80 % de l'écran
+        room = minOf(free, anchor.rootView.height * MAX_HEIGHT_PERCENT / 100)
+        view.clipToOutline = true
         content = view
 
         val popup = PopupWindow(context)
@@ -200,8 +205,8 @@ internal class NotificationPanel(
                 val current = sectionOf(card.latest.createdMs, now, ZoneId.systemDefault())
                 if (current != section) {
                     section = current
-                    val header = inflate(R.layout.player_notification_section, list) as TextView
-                    header.setText(sectionName(current))
+                    val header = inflate(R.layout.player_notification_section, list)
+                    header.findViewById<TextView>(R.id.notification_section_title).setText(sectionName(current))
                     list.addView(header)
                 }
             }
@@ -330,7 +335,7 @@ internal class NotificationPanel(
     private fun loadHeroImage(image: ImageView, card: NotificationCard) {
         val item = card.latest
         val resources = image.resources
-        val width = resources.getDimensionPixelSize(R.dimen.player_bubble_width_wide)
+        val width = resources.getDimensionPixelSize(R.dimen.player_notification_width)
         val height = resources.getDimensionPixelSize(R.dimen.player_notification_hero_height)
         val series = item.seriesId?.takeIf(String::isNotEmpty)
         val tag = item.backdropTags?.firstOrNull()
